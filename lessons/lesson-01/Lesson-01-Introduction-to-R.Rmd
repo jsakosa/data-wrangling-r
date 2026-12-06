@@ -1,0 +1,205 @@
+---
+title: \Huge Introduction to R
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4)
+```
+
+Students will get comfortable talking to R: running code, creating and naming objects, reading what the Console tells us, and finding help when we get stuck. We will use small, everyday numbers today and work with real datasets starting next class.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks under each task.
+
+
+## R as a Calculator
+R can do anything a calculator can. Try the examples below.
+
+```{r calculator}
+# Addition, subtraction, multiplication, division
+12 + 30
+100 - 37
+3 * 7
+45 / 9
+
+# Powers
+5^3
+
+# R follows the usual order of operations
+2 + 3 * 4
+(2 + 3) * 4
+```
+
+**Task 1:** Your phone plan costs \$45 a month and your streaming subscriptions cost \$11.99 and \$15.49 a month. How much do you spend in a year?
+
+```{r}
+
+```
+
+
+## Creating Objects
+Typing numbers again and again gets old fast. Instead, we store values in **objects** using the assignment operator `<-`.
+
+```{r objects}
+# Store a value in an object
+followers <- 1250
+
+# Print the object
+followers
+
+# Use the object in a calculation
+followers * 2
+```
+
+Notice that `followers` now appears in the **Environment** pane.
+
+**Task 2:** Create an object called `quiz_1` that stores your score of 72. Create `quiz_2` and `quiz_3` with scores of 85 and 91. Then calculate your average quiz score.
+
+```{r}
+
+```
+
+**Task 3:** You gained 340 new followers this month. Update `followers` so it holds the new total, then print it.
+
+```{r}
+
+```
+
+
+## Storing Several Values at Once
+The function `c()` (short for *combine*) stores several values in one object, called a **vector**. We will study vectors in detail in Lesson 3.
+
+```{r vectors}
+quiz_scores <- c(72, 85, 91)
+quiz_scores
+
+mean(quiz_scores)
+max(quiz_scores)
+length(quiz_scores)
+```
+
+**Task 4:** Create a vector called `minutes_listened` with the number of minutes you listened to music on each of the last five days: 45, 120, 30, 75, and 90. What was your total for the five days, and your daily average?
+
+```{r}
+
+```
+
+
+## Naming Your Objects
+R has a few rules for object names:
+
+1. Use letters, numbers (0--9), a period `.`, or an underscore `_`.
+2. A name **must** start with a letter, or a `.` followed by a letter.
+3. Be descriptive, but keep it short.
+4. Pick one style and stick with it. We will use `snake_case`.
+5. Don't reuse function names (like `mean` or `data`).
+
+**Task 5 (Quick check):** Try to assign the value 10 to each name below, one line at a time. Which ones work? For the ones that work, would you use them? Why or why not?
+
+`1trial`, `.day`, `.5day`, `my_var`, `#total`
+
+```{r}
+
+```
+
+
+## R Is Case Sensitive
+**Task 6:** Assign the value 4 to the object `my_number`. Then type each of the following and run it: `My_number`, `my_number`, `MY_NUMBER`. What do you observe?
+
+```{r}
+
+```
+
+**Task 7:** Run `ls()`. What does it return? Then run `rm(my_number)` and look at the Environment pane. What happened?
+
+```{r}
+
+```
+
+
+## When the Console Hangs
+These two examples are for the **Console**, not this file. Copy each one into the Console and press `Enter`.
+
+**Example A: an incomplete command.** Notice the missing `)`. R shows a `+` prompt and waits for the rest. Type `)` and press `Enter` to finish it.
+
+```{r incomplete, eval = FALSE}
+mean(c(72, 85, 91)
+```
+
+**Example B: a command that never stops.** Watch the STOP sign appear at the top right of the Console. Press `Esc` or click STOP to cancel it.
+
+```{r never_stops, eval = FALSE}
+x <- 0
+while (x >= 0) {
+  x <- x + 1
+}
+```
+
+**Task 8:** In the Console, type `table(iris$Species` and press `Enter`. What prompt do you see? How do you finish the command?
+
+```{r}
+
+```
+
+
+## Working Directory
+The working directory is the folder R reads files from and saves files to.
+
+```{r wd}
+# Where am I?
+getwd()
+```
+
+```{r set_wd, eval = FALSE}
+# Go somewhere else (replace the path with a folder on your computer)
+setwd("pathname")
+```
+
+**Task 9:** Run `getwd()` in the Console. Is that the folder where you saved this file?
+
+```{r}
+
+```
+
+
+## Getting Help
+R has a built-in help system. Run these in the Console.
+
+```{r help, eval = FALSE}
+help.start()      # general help
+?mean             # details for a specific function (same as help(mean))
+example(mean)     # runs examples for that function
+??mea             # searches help pages when you forget a name
+```
+
+**Task 10:** Use the help system to find out what the `round()` function does. Then round your average quiz score from Task 2 to one decimal place.
+
+```{r}
+
+```
+
+
+## Your Turn: Put It Together
+**Task 11:** A coffee shop sold 128 lattes on Monday, 96 on Tuesday, 143 on Wednesday, 110 on Thursday, and 175 on Friday. Each latte costs \$4.75.
+
+a. Store the daily sales in a well-named vector.
+b. How many lattes were sold in total?
+c. What was the total revenue for the week?
+d. On average, how many lattes were sold per day? Round to the nearest whole number.
+
+```{r}
+
+```
