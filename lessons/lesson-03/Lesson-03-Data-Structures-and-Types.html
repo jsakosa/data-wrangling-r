@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Structures and Types</title>
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code{white-space: pre-wrap;}
+span.underline{text-decoration: underline;}
+span.smallcaps{font-variant: small-caps;}
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:1.43; color:#555; background:#fff; }
+a { color:#2fa4e7; text-decoration:none; } a:hover { color:#157ab5; text-decoration:underline; }
+.container { max-width:1170px; margin:0 auto; padding:0 15px; display:flex; gap:30px; }
+#TOC { flex:0 0 260px; position:sticky; top:20px; align-self:flex-start; max-height:calc(100vh - 40px); overflow-y:auto;
+       margin-top:20px; border:1px solid #ddd; border-radius:4px; font-size:14px; }
+#TOC ul { list-style:none; margin:0; padding:0; }
+#TOC li a { display:block; padding:7px 14px; color:#555; border-bottom:1px solid #eee; }
+#TOC li li a { padding-left:28px; font-size:13px; }
+#TOC li li li a { padding-left:42px; font-size:12px; }
+#TOC li a:hover { background:#eee; text-decoration:none; }
+#TOC li a.active { background:#2fa4e7; color:#fff; }
+main { flex:1 1 auto; min-width:0; padding-bottom:60px; }
+h1,h2,h3,h4,h5,h6 { color:#317eac; font-weight:500; line-height:1.1; }
+h1.title { font-size:38px; margin:20px 0 10px; }
+h3.subtitle { font-size:24px; margin:10px 0; }
+h4.date { font-size:18px; margin:10px 0 30px; }
+h4.author { font-size:18px; margin:10px 0 24px; }
+hr { border:0; border-top:1px solid #eee; margin:20px 0; }
+main h2 { font-size:30px; margin:30px 0 12px; padding-top:6px; }
+main h3 { font-size:24px; margin:24px 0 10px; }
+p { margin:0 0 10px; }
+pre { background:#f5f5f5; border:1px solid #ccc; border-radius:4px; padding:9.5px; font-size:13px; line-height:1.43;
+      overflow-x:auto; margin:0 0 10px; color:#333; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+code { font-family:Menlo, Monaco, Consolas, "Courier New", monospace; font-size:90%; color:#c7254e; background:#f9f2f4; padding:2px 4px; border-radius:4px; }
+pre.sourceCode, div.sourceCode { background:#f5f5f5; }
+div.sourceCode { border:1px solid #ccc; border-radius:4px; margin:0 0 10px; overflow-x:auto; }
+div.sourceCode pre { border:0; margin:0; }
+table { border-collapse:collapse; margin:10px 0 20px; max-width:100%; }
+main table:not([class]) { width:auto; min-width:50%; }
+th, td { padding:5px 10px; border-top:1px solid #ddd; vertical-align:top; }
+thead th { border-bottom:2px solid #ddd; border-top:0; color:#333; }
+caption { color:#777; text-align:left; padding:6px 0; caption-side:top; }
+.table-striped tbody tr:nth-of-type(odd) { background:#f9f9f9; }
+.table-hover tbody tr:hover { background:#f5f5f5; }
+blockquote { margin:0 0 20px; padding:10px 20px; border-left:5px solid #eee; font-size:16px; }
+blockquote p:last-child { margin:0; }
+img { max-width:100%; height:auto; }
+.figure { margin:10px 0 20px; } .caption, figcaption { color:#777; font-style:italic; margin-top:6px; }
+figure { margin:10px 0 20px; } figure img { display:block; }
+ul, ol { margin:0 0 10px; padding-left:28px; }
+li > ul, li > ol { margin-bottom:0; }
+img[style*="display: block"] { margin:10px auto 16px !important; }
+main > p > img:only-child, section > p > img:only-child { display:block; margin:10px 0 6px; }
+@media (max-width: 900px) { .container { display:block; } #TOC { position:static; max-height:none; } }
+</style>
+<script
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+type="text/javascript"></script>
+</head>
+<body>
+<div class="container">
+<nav id="TOC">
+<ul>
+<li><a href="#vectors" id="toc-vectors">Vectors</a>
+<ul>
+<li><a href="#examining-features-of-vectors"
+id="toc-examining-features-of-vectors">Examining Features of
+Vectors</a></li>
+<li><a href="#your-turn-activity-3.1-the-virtual-die"
+id="toc-your-turn-activity-3.1-the-virtual-die">Your Turn: Activity 3.1,
+The Virtual Die</a></li>
+</ul></li>
+<li><a href="#attributes" id="toc-attributes">Attributes</a>
+<ul>
+<li><a href="#the-names-attribute" id="toc-the-names-attribute">The
+names Attribute</a></li>
+<li><a href="#the-dim-attribute" id="toc-the-dim-attribute">The dim
+Attribute</a></li>
+</ul></li>
+<li><a href="#vector-coercion" id="toc-vector-coercion">Vector
+Coercion</a></li>
+<li><a href="#accessing-elements-of-a-vector"
+id="toc-accessing-elements-of-a-vector">Accessing Elements of a
+Vector</a>
+<ul>
+<li><a href="#your-turn-activity-3.2-subsetting-data-in-r"
+id="toc-your-turn-activity-3.2-subsetting-data-in-r">Your Turn: Activity
+3.2, Subsetting Data in R</a></li>
+</ul></li>
+<li><a href="#matrices" id="toc-matrices">Matrices</a>
+<ul>
+<li><a href="#your-turn-activity-3.3-creating-matrices-in-r"
+id="toc-your-turn-activity-3.3-creating-matrices-in-r">Your Turn:
+Activity 3.3, Creating Matrices in R</a></li>
+</ul></li>
+<li><a href="#lists" id="toc-lists">Lists</a>
+<ul>
+<li><a href="#accessing-list-elements"
+id="toc-accessing-list-elements">Accessing List Elements</a></li>
+<li><a href="#your-turn-activity-3.4-investigating-lists"
+id="toc-your-turn-activity-3.4-investigating-lists">Your Turn: Activity
+3.4, Investigating Lists</a></li>
+</ul></li>
+<li><a href="#data-frames" id="toc-data-frames">Data Frames</a></li>
+</ul>
+</nav>
+<main>
+<header>
+<h1 class="title">Data Structures and Types</h1>
+<h3 class="subtitle">ITAO 30250 – Data Wrangling With R</h3>
+</header>
+<p>Every dataset you will ever wrangle in R is built from a handful of
+data structures. Today we start with the smallest one, the vector, and
+build up to matrices, lists, and data frames. Along the way, we will see
+how R decides what <em>type</em> your data is, and how to pull out
+exactly the values you need.</p>
+<p><strong>How to use this file:</strong> Run a code chunk by clicking
+the green arrow in its top-right corner, or place your cursor on a line
+and press <code>Ctrl + Enter</code> (Mac: <code>Cmd + Enter</code>).
+Type your answers in the empty chunks under each task.</p>
+<h2 id="vectors">Vectors</h2>
+<p>A vector is one of the most basic and commonly used data structures.
+It is a sequence of elements that are all of the same type, such as
+numeric, character, or logical. Vectors can be thought of as a
+one-dimensional array or a list of items, but they differ from lists
+because all elements in a vector must be of the same type.</p>
+<p>You can create a vector using the <code>c()</code> function, which
+stands for “combine” or “concatenate.”</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Creating vectors in R</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>dbl_vec <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="fl">5.4</span>, <span class="fl">6.8</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>int_vec <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span><span class="dt">L</span>, <span class="dv">5</span><span class="dt">L</span>, <span class="dv">7</span><span class="dt">L</span>, <span class="dv">0</span><span class="dt">L</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>log_vec <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>, F, T)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>chr_vec <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Hello world&quot;</span>, <span class="st">&quot;How are you?&quot;</span>)</span></code></pre></div>
+<h3 id="examining-features-of-vectors">Examining Features of
+Vectors</h3>
+<p>Every vector has a type and length.</p>
+<ul>
+<li>Use the function <code>typeof()</code> or <code>class()</code> to
+determine a vector’s data type.</li>
+<li>Use the function <code>length()</code> to determine the vector’s
+length.</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(dbl_vec)</span></code></pre></div>
+<pre><code>## [1] 3</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">typeof</span>(dbl_vec)</span></code></pre></div>
+<pre><code>## [1] &quot;double&quot;</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(dbl_vec)</span></code></pre></div>
+<pre><code>## [1] &quot;numeric&quot;</code></pre>
+<p>We can also use the functions <code>is.logical()</code>,
+<code>is.double()</code>, <code>is.character()</code>,
+<code>is.integer()</code>, and <code>is.list()</code> to test if a
+vector is of a certain data type.</p>
+<h3 id="your-turn-activity-3.1-the-virtual-die">Your Turn: Activity 3.1,
+The Virtual Die</h3>
+<p><strong>Task 1:</strong></p>
+<ol type="1">
+<li>Create a vector named <code>die</code> with the values 1 to 6.</li>
+<li>Write code to examine this vector:
+<ol type="i">
+<li>Is it an atomic vector?</li>
+<li>What kind of vector is it?</li>
+<li>How long is the vector?</li>
+</ol></li>
+<li>Look at the documentation for the <code>sample()</code> function
+(<code>?sample</code>).</li>
+<li>Use the <code>sample()</code> function to randomly roll the die
+once.</li>
+<li>Use the <code>sample()</code> function again to roll the die twice.
+Find the sum of the numbers rolled.</li>
+</ol>
+<h2 id="attributes">Attributes</h2>
+<p>Attributes are additional information that can be associated with an
+R object. They provide context about the object, such as its dimensions,
+names, or class, without altering the underlying data. Use
+<code>attributes()</code> to see an object’s attributes; it returns
+<code>NULL</code> if there are none.</p>
+<h3 id="the-names-attribute">The names Attribute</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inline, inside c()</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">one =</span> <span class="dv">1</span>, <span class="at">two =</span> <span class="dv">2</span>, <span class="at">three =</span> <span class="dv">3</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>x1</span></code></pre></div>
+<pre><code>##   one   two three 
+##     1     2     3 </code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># By assigning a character vector to names()</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(x2) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;one&quot;</span>, <span class="st">&quot;two&quot;</span>, <span class="st">&quot;three&quot;</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>x2</span></code></pre></div>
+<pre><code>##   one   two three 
+##     1     2     3 </code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inline, with setNames()</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>x3 <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">c</span>(<span class="st">&quot;one&quot;</span>, <span class="st">&quot;two&quot;</span>, <span class="st">&quot;three&quot;</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>x3</span></code></pre></div>
+<pre><code>##   one   two three 
+##     1     2     3 </code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove value names</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(x1) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(x1)</span></code></pre></div>
+<pre><code>## NULL</code></pre>
+<h3 id="the-dim-attribute">The dim Attribute</h3>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>die <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(die) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>die</span></code></pre></div>
+<pre><code>##      [,1] [,2] [,3]
+## [1,]    1    3    5
+## [2,]    2    4    6</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(die) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">2</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>die</span></code></pre></div>
+<pre><code>##      [,1] [,2]
+## [1,]    1    4
+## [2,]    2    5
+## [3,]    3    6</code></pre>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(die) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>die</span></code></pre></div>
+<pre><code>## , , 1
+##
+##      [,1] [,2]
+## [1,]    1    2
+##
+## , , 2
+##
+##      [,1] [,2]
+## [1,]    3    4
+##
+## , , 3
+##
+##      [,1] [,2]
+## [1,]    5    6
+##</code></pre>
+<p><strong>Task 2:</strong> Which of the values given to
+<code>dim()</code> defines the number of rows, and which defines the
+number of columns? In what order does R fill in the values?</p>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+<h2 id="vector-coercion">Vector Coercion</h2>
+<p>Vector coercion in R refers to the automatic conversion of elements
+within a vector to a common data type when they are combined. R moves
+everything to the most flexible type in the vector: logical, then
+integer, then double, then character. While R handles coercion
+automatically, you can also explicitly coerce data types using functions
+like <code>as.numeric()</code>, <code>as.character()</code>, and
+<code>as.logical()</code>.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Vector coercion</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(<span class="cn">FALSE</span>)</span></code></pre></div>
+<pre><code>## [1] 0</code></pre>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.logical</span>(<span class="dv">1</span>)</span></code></pre></div>
+<pre><code>## [1] TRUE</code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.character</span>(<span class="dv">21</span>)</span></code></pre></div>
+<pre><code>## [1] &quot;21&quot;</code></pre>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Math calculations with logicals (TRUE counts as 1, FALSE as 0)</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(log_vec)</span></code></pre></div>
+<pre><code>## [1] 2</code></pre>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(log_vec)</span></code></pre></div>
+<pre><code>## [1] 0.5</code></pre>
+<p><strong>Task 3:</strong> Without typing it out in R, what data type
+(low-level) do you think R will store <code>mix_data</code> as? Then
+check your answer in the empty chunk.</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>mix_data <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="dv">7</span>, <span class="dv">24</span>, <span class="cn">FALSE</span>)</span></code></pre></div>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+<h2 id="accessing-elements-of-a-vector">Accessing Elements of a
+Vector</h2>
+<p>Subsetting a vector means extracting specific elements based on their
+positions, names, or logical conditions. Elements are accessed using the
+<code>[ ]</code> operator (see <code>?"["</code>): place the position(s)
+of the element(s) inside the square brackets.</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>, <span class="st">&quot;d&quot;</span>, <span class="st">&quot;e&quot;</span>, <span class="st">&quot;f&quot;</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">4</span>]</span></code></pre></div>
+<pre><code>## [1] &quot;d&quot;</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span></code></pre></div>
+<pre><code>## [1] &quot;a&quot; &quot;b&quot; &quot;c&quot; &quot;d&quot;</code></pre>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>x[<span class="sc">-</span><span class="dv">1</span>]</span></code></pre></div>
+<pre><code>## [1] &quot;b&quot; &quot;c&quot; &quot;d&quot; &quot;e&quot; &quot;f&quot;</code></pre>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>)]</span></code></pre></div>
+<pre><code>## [1] &quot;a&quot; &quot;c&quot; &quot;e&quot;</code></pre>
+<h3 id="your-turn-activity-3.2-subsetting-data-in-r">Your Turn: Activity
+3.2, Subsetting Data in R</h3>
+<p><strong>Task 4:</strong> Run the setup chunk. Then, for each command
+in the second chunk, predict what it will return, run it line by line,
+and explain the output in a sentence. Which ones surprised you?</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">6749</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>my_vector <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="at">n =</span> <span class="dv">26</span>,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">mean =</span> <span class="dv">0</span>,</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">sd =</span> <span class="dv">5</span>)</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(my_vector) <span class="ot">&lt;-</span> letters</span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Investigate what the following commands do in R</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>my_vector[]</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>my_vector[<span class="dv">5</span>]</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>my_vector[<span class="dv">3</span><span class="sc">:</span><span class="dv">7</span>]</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>my_vector[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">6</span>)]</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>my_vector[<span class="sc">-</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">14</span>)]</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>my_vector[<span class="dv">0</span>]</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>my_vector[<span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>)]</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>my_vector[<span class="fu">c</span>(<span class="st">&quot;b&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;r&quot;</span>)]</span></code></pre></div>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+<h2 id="matrices">Matrices</h2>
+<p>Matrices store values of one type in a two-dimensional array of rows
+and columns. Elements are accessed using the syntax
+<code>matrix_name[row_position, column_position]</code>.</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span></code></pre></div>
+<pre><code>##      [,1]
+## [1,]    1
+## [2,]    2
+## [3,]    3
+## [4,]    4
+## [5,]    5</code></pre>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span>(<span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">2</span>)</span></code></pre></div>
+<pre><code>##      [,1] [,2]
+## [1,]    5    5
+## [2,]    5    5
+## [3,]    5    5</code></pre>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">ncol =</span> <span class="dv">4</span>)</span></code></pre></div>
+<pre><code>##      [,1] [,2] [,3] [,4]
+## [1,]    1    4    7   10
+## [2,]    2    5    8   11
+## [3,]    3    6    9   12</code></pre>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##      [,1] [,2] [,3] [,4]
+## [1,]    1    4    7   10
+## [2,]    2    5    8   11
+## [3,]    3    6    9   12</code></pre>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre><code>##      [,1] [,2] [,3] [,4]
+## [1,]    1    2    3    4
+## [2,]    5    6    7    8
+## [3,]    9   10   11   12</code></pre>
+<h3 id="your-turn-activity-3.3-creating-matrices-in-r">Your Turn:
+Activity 3.3, Creating Matrices in R</h3>
+<p><strong>Task 5:</strong></p>
+<ol type="1">
+<li>Look at the documentation for the <code>matrix()</code>
+function.</li>
+<li>Create a <span class="math inline">\(5 \times 4\)</span> matrix of
+integers from 1 to 20, filling by rows. Save the matrix as a variable
+called <code>my_matrix</code>.</li>
+<li>Examine the names, class, and dimensions of this matrix.</li>
+</ol>
+<h2 id="lists">Lists</h2>
+<p>Lists are a type of data structure that can hold objects of different
+data types. Unlike vectors, which can only contain elements of the same
+type, lists are highly flexible and can store various data structures,
+such as vectors, matrices, data frames, and even other lists. This makes
+them a fundamental and versatile tool for organizing complex,
+heterogeneous data.</p>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>my_list <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="st">&quot;Jane Doe&quot;</span>,</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">age =</span> <span class="dv">30</span>,</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">scores =</span> <span class="fu">c</span>(<span class="dv">97</span>, <span class="dv">82</span>, <span class="dv">71</span>),</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">is_student =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">mat =</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>my_list</span></code></pre></div>
+<pre><code>## $name
+## [1] &quot;Jane Doe&quot;
+##
+## $age
+## [1] 30
+##
+## $scores
+## [1] 97 82 71
+##
+## $is_student
+## [1] TRUE
+##
+## $mat
+##      [,1] [,2] [,3] [,4]
+## [1,]    1    4    7   10
+## [2,]    2    5    8   11
+## [3,]    3    6    9   12
+##</code></pre>
+<h3 id="accessing-list-elements">Accessing List Elements</h3>
+<p>You can access elements in a list using the dollar sign
+<code>$</code>, double square brackets <code>[[ ]]</code>, or single
+square brackets <code>[ ]</code>.</p>
+<ul>
+<li>Use the <code>$</code> operator to access a named element.</li>
+<li>Use <code>[[ ]]</code> to access elements by name or position.
+Returns the content of the element (e.g., a vector, data frame, or
+matrix). Can only accept a single index.</li>
+<li>Use <code>[ ]</code> to access elements by name or position. Returns
+a list. Can accept multiple indices (numbers or names) or a logical
+vector.</li>
+</ul>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>my_list<span class="sc">$</span>name</span></code></pre></div>
+<pre><code>## [1] &quot;Jane Doe&quot;</code></pre>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>my_list[[<span class="st">&quot;name&quot;</span>]]</span></code></pre></div>
+<pre><code>## [1] &quot;Jane Doe&quot;</code></pre>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>my_list[[<span class="dv">2</span>]]</span></code></pre></div>
+<pre><code>## [1] 30</code></pre>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>my_list[<span class="st">&quot;name&quot;</span>]</span></code></pre></div>
+<pre><code>## $name
+## [1] &quot;Jane Doe&quot;
+##</code></pre>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>my_list[<span class="dv">2</span>]</span></code></pre></div>
+<pre><code>## $age
+## [1] 30
+##</code></pre>
+<p><strong>Task 6:</strong> What do you think the code below will
+return? Write your prediction, then run the chunk to check.</p>
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>my_list<span class="sc">$</span>mat[<span class="dv">3</span>, <span class="dv">4</span>]</span></code></pre></div>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+<h3 id="your-turn-activity-3.4-investigating-lists">Your Turn: Activity
+3.4, Investigating Lists</h3>
+<p><strong>Task 7:</strong> Investigate what happens when you run each
+pair of commands below. What does each line return? How are
+<code>[[ ]]</code> and <code>[ ]</code> different here? One of these
+lines gives an error: what is R telling you?</p>
+<ol type="i">
+<li><code>my_list[[c(3, 2)]]</code> and
+<code>my_list[c(3, 2)]</code></li>
+<li><code>my_list[[c(4, 1)]]</code> and
+<code>my_list[c(4, 1)]</code></li>
+<li><code>my_list[[c(1, 2)]]</code> and
+<code>my_list[c(1, 2)]</code></li>
+</ol>
+<h2 id="data-frames">Data Frames</h2>
+<p>A data frame is the most common data structure for data analysis. It
+looks like a spreadsheet: each <strong>row</strong> is one observation,
+and each <strong>column</strong> is one variable. Under the hood, a data
+frame is a list of vectors that all have the same length, so each column
+can have its own type. You create one with
+<code>data.frame()</code>.</p>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>students <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Kim&quot;</span>, <span class="st">&quot;Leo&quot;</span>),</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">year =</span> <span class="fu">c</span>(<span class="dv">2</span><span class="dt">L</span>, <span class="dv">3</span><span class="dt">L</span>, <span class="dv">2</span><span class="dt">L</span>, <span class="dv">4</span><span class="dt">L</span>),</span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">gpa =</span> <span class="fu">c</span>(<span class="fl">3.6</span>, <span class="fl">3.2</span>, <span class="fl">3.9</span>, <span class="fl">3.4</span>),</span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">internship =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>)</span>
+<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb66-7"><a href="#cb66-7" aria-hidden="true" tabindex="-1"></a>students</span></code></pre></div>
+<pre><code>##   name year gpa internship
+## 1  Ana    2 3.6       TRUE
+## 2  Ben    3 3.2      FALSE
+## 3  Kim    2 3.9       TRUE
+## 4  Leo    4 3.4       TRUE</code></pre>
+<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The type of each column, in one view</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(students)</span></code></pre></div>
+<pre><code>## &#39;data.frame&#39;:    4 obs. of  4 variables:
+##  $ name      : chr  &quot;Ana&quot; &quot;Ben&quot; &quot;Kim&quot; &quot;Leo&quot;
+##  $ year      : int  2 3 2 4
+##  $ gpa       : num  3.6 3.2 3.9 3.4
+##  $ internship: logi  TRUE FALSE TRUE TRUE</code></pre>
+<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The tools we used today still work</span></span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>students<span class="sc">$</span>gpa          <span class="co"># one column, as a vector</span></span></code></pre></div>
+<pre><code>## [1] 3.6 3.2 3.9 3.4</code></pre>
+<div class="sourceCode" id="cb72"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>students[<span class="dv">2</span>, ]         <span class="co"># row 2, every column</span></span></code></pre></div>
+<pre><code>##   name year gpa internship
+## 2  Ben    3 3.2      FALSE</code></pre>
+<div class="sourceCode" id="cb74"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>students[, <span class="st">&quot;name&quot;</span>]    <span class="co"># the name column</span></span></code></pre></div>
+<pre><code>## [1] &quot;Ana&quot; &quot;Ben&quot; &quot;Kim&quot; &quot;Leo&quot;</code></pre>
+<p><strong>Task 8:</strong> The campus coffee cart tracked one morning
+of sales.</p>
+<ol type="a">
+<li>Create a data frame called <code>coffee</code> with four columns:
+<code>item</code> (“latte”, “cold brew”, “chai”, “mocha”),
+<code>price</code> (4.75, 4.25, 4.50, 5.00), <code>sold</code> (128, 96,
+143, 110, stored as integers), and <code>oat_milk</code> (TRUE, FALSE,
+TRUE, FALSE).</li>
+<li>Use <code>str()</code> to check that each column has the type you
+expect.</li>
+<li>Pull out the <code>price</code> column. What is the average
+price?</li>
+<li>Pull out the third row. Which item is it?</li>
+<li>Find the total revenue for the morning (price times number sold,
+added up).</li>
+</ol>
+</main>
+</div>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#TOC a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  function spy() {
+    var current = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', spy); spy();
+})();
+</script>
+</body>
+</html>

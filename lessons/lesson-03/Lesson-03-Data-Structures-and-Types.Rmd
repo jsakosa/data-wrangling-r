@@ -1,0 +1,290 @@
+---
+title: \Huge Data Structures and Types
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4)
+```
+
+Every dataset you will ever wrangle in R is built from a handful of data structures. Today we start with the smallest one, the vector, and build up to matrices, lists, and data frames. Along the way, we will see how R decides what *type* your data is, and how to pull out exactly the values you need.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks under each task.
+
+
+## Vectors
+A vector is one of the most basic and commonly used data structures. It is a sequence of elements that are all of the same type, such as numeric, character, or logical. Vectors can be thought of as a one-dimensional array or a list of items, but they differ from lists because all elements in a vector must be of the same type.
+
+You can create a vector using the `c()` function, which stands for "combine" or "concatenate."
+
+```{r atomic_vectors}
+# Creating vectors in R
+dbl_vec <- c(2, 5.4, 6.8)
+int_vec <- c(2L, 5L, 7L, 0L)
+log_vec <- c(TRUE, FALSE, F, T)
+chr_vec <- c("Hello world", "How are you?")
+```
+
+### Examining Features of Vectors
+Every vector has a type and length.
+
+* Use the function `typeof()` or `class()` to determine a vector's data type.
+* Use the function `length()` to determine the vector's length.
+
+```{r vector_types}
+length(dbl_vec)
+typeof(dbl_vec)
+class(dbl_vec)
+```
+
+We can also use the functions `is.logical()`, `is.double()`, `is.character()`, `is.integer()`, and `is.list()` to test if a vector is of a certain data type.
+
+### Your Turn: Activity 3.1, The Virtual Die
+**Task 1:**
+
+1. Create a vector named `die` with the values 1 to 6.
+2. Write code to examine this vector:
+    i. Is it an atomic vector?
+    ii. What kind of vector is it?
+    iii. How long is the vector?
+3. Look at the documentation for the `sample()` function (`?sample`).
+4. Use the `sample()` function to randomly roll the die once.
+5. Use the `sample()` function again to roll the die twice. Find the sum of the numbers rolled.
+
+```{r}
+
+```
+
+
+## Attributes
+Attributes are additional information that can be associated with an R object. They provide context about the object, such as its dimensions, names, or class, without altering the underlying data. Use `attributes()` to see an object's attributes; it returns `NULL` if there are none.
+
+### The names Attribute
+```{r names_attribute}
+# Inline, inside c()
+x1 <- c(one = 1, two = 2, three = 3)
+x1
+
+# By assigning a character vector to names()
+x2 <- 1:3
+names(x2) <- c("one", "two", "three")
+x2
+
+# Inline, with setNames()
+x3 <- setNames(1:3, c("one", "two", "three"))
+x3
+
+# Remove value names
+names(x1) <- NULL
+names(x1)
+```
+
+### The dim Attribute
+```{r dim_attribute}
+die <- 1:6
+dim(die) <- c(2, 3)
+die
+
+dim(die) <- c(3, 2)
+die
+
+dim(die) <- c(1, 2, 3)
+die
+```
+
+**Task 2:** Which of the values given to `dim()` defines the number of rows, and which defines the number of columns? In what order does R fill in the values?
+
+<span style="color:green"> **Answer:** </span>
+
+
+## Vector Coercion
+Vector coercion in R refers to the automatic conversion of elements within a vector to a common data type when they are combined. R moves everything to the most flexible type in the vector: logical, then integer, then double, then character. While R handles coercion automatically, you can also explicitly coerce data types using functions like `as.numeric()`, `as.character()`, and `as.logical()`.
+
+```{r coercion}
+# Vector coercion
+as.numeric(FALSE)
+as.logical(1)
+as.character(21)
+
+# Math calculations with logicals (TRUE counts as 1, FALSE as 0)
+sum(log_vec)
+mean(log_vec)
+```
+
+**Task 3:** Without typing it out in R, what data type (low-level) do you think R will store `mix_data` as? Then check your answer in the empty chunk.
+
+```{r, eval = FALSE}
+mix_data <- c(TRUE, 7, 24, FALSE)
+```
+
+<span style="color:green"> **Answer:** </span>
+
+```{r}
+
+```
+
+
+## Accessing Elements of a Vector
+Subsetting a vector means extracting specific elements based on their positions, names, or logical conditions. Elements are accessed using the `[ ]` operator (see `?"["`): place the position(s) of the element(s) inside the square brackets.
+
+```{r vector_subset}
+x <- c("a", "b", "c", "d", "e", "f")
+
+x[4]
+
+x[1:4]
+
+x[-1]
+
+x[c(1, 3, 5)]
+```
+
+### Your Turn: Activity 3.2, Subsetting Data in R
+**Task 4:** Run the setup chunk. Then, for each command in the second chunk, predict what it will return, run it line by line, and explain the output in a sentence. Which ones surprised you?
+
+```{r activity_2_setup}
+set.seed(6749)
+my_vector <- rnorm(n = 26,
+                   mean = 0,
+                   sd = 5)
+names(my_vector) <- letters
+```
+
+```{r activity_2, eval = FALSE}
+# Investigate what the following commands do in R
+my_vector[]
+my_vector[5]
+my_vector[3:7]
+my_vector[c(1, 3, 6)]
+my_vector[-(2:14)]
+my_vector[0]
+my_vector[c(TRUE, FALSE, TRUE, FALSE, FALSE)]
+my_vector[c("b", "n", "r")]
+```
+
+<span style="color:green"> **Answer:** </span>
+
+
+## Matrices
+Matrices store values of one type in a two-dimensional array of rows and columns. Elements are accessed using the syntax `matrix_name[row_position, column_position]`.
+
+```{r matrices}
+matrix(1:5)
+
+matrix(5, 3, 2)
+
+matrix(1:12, nrow = 3, ncol = 4)
+
+matrix(1:12, nrow = 3)
+
+matrix(1:12, nrow = 3, byrow = TRUE)
+```
+
+### Your Turn: Activity 3.3, Creating Matrices in R
+**Task 5:**
+
+1. Look at the documentation for the `matrix()` function.
+2. Create a $5 \times 4$ matrix of integers from 1 to 20, filling by rows. Save the matrix as a variable called `my_matrix`.
+3. Examine the names, class, and dimensions of this matrix.
+
+```{r}
+
+```
+
+
+## Lists
+Lists are a type of data structure that can hold objects of different data types. Unlike vectors, which can only contain elements of the same type, lists are highly flexible and can store various data structures, such as vectors, matrices, data frames, and even other lists. This makes them a fundamental and versatile tool for organizing complex, heterogeneous data.
+
+```{r lists}
+my_list <- list(
+  name = "Jane Doe",
+  age = 30,
+  scores = c(97, 82, 71),
+  is_student = TRUE,
+  mat = matrix(1:12, nrow = 3)
+)
+my_list
+```
+
+### Accessing List Elements
+You can access elements in a list using the dollar sign `$`, double square brackets `[[ ]]`, or single square brackets `[ ]`.
+
+* Use the `$` operator to access a named element.
+* Use `[[ ]]` to access elements by name or position. Returns the content of the element (e.g., a vector, data frame, or matrix). Can only accept a single index.
+* Use `[ ]` to access elements by name or position. Returns a list. Can accept multiple indices (numbers or names) or a logical vector.
+
+```{r access_lists}
+my_list$name
+
+my_list[["name"]]
+my_list[[2]]
+
+my_list["name"]
+my_list[2]
+```
+
+**Task 6:** What do you think the code below will return? Write your prediction, then run the chunk to check.
+
+```{r list_predict, eval = FALSE}
+my_list$mat[3, 4]
+```
+
+<span style="color:green"> **Answer:** </span>
+
+### Your Turn: Activity 3.4, Investigating Lists
+**Task 7:** Investigate what happens when you run each pair of commands below. What does each line return? How are `[[ ]]` and `[ ]` different here? One of these lines gives an error: what is R telling you?
+
+i. `my_list[[c(3, 2)]]` and `my_list[c(3, 2)]`
+ii. `my_list[[c(4, 1)]]` and `my_list[c(4, 1)]`
+iii. `my_list[[c(1, 2)]]` and `my_list[c(1, 2)]`
+
+```{r}
+
+```
+
+
+## Data Frames
+A data frame is the most common data structure for data analysis. It looks like a spreadsheet: each **row** is one observation, and each **column** is one variable. Under the hood, a data frame is a list of vectors that all have the same length, so each column can have its own type. You create one with `data.frame()`.
+
+```{r data_frames}
+students <- data.frame(
+  name = c("Ana", "Ben", "Kim", "Leo"),
+  year = c(2L, 3L, 2L, 4L),
+  gpa = c(3.6, 3.2, 3.9, 3.4),
+  internship = c(TRUE, FALSE, TRUE, TRUE)
+)
+students
+
+# The type of each column, in one view
+str(students)
+
+# The tools we used today still work
+students$gpa          # one column, as a vector
+students[2, ]         # row 2, every column
+students[, "name"]    # the name column
+```
+
+**Task 8:** The campus coffee cart tracked one morning of sales.
+
+a. Create a data frame called `coffee` with four columns: `item` ("latte", "cold brew", "chai", "mocha"), `price` (4.75, 4.25, 4.50, 5.00), `sold` (128, 96, 143, 110, stored as integers), and `oat_milk` (TRUE, FALSE, TRUE, FALSE).
+b. Use `str()` to check that each column has the type you expect.
+c. Pull out the `price` column. What is the average price?
+d. Pull out the third row. Which item is it?
+e. Find the total revenue for the morning (price times number sold, added up).
+
+```{r}
+
+```
