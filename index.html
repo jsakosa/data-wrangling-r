@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Wrangling with R | Josephine Sarpong Akosa</title>
+<meta name="description" content="Course materials for Data Wrangling with R (ITAO 30250), taught by Dr. Josephine Sarpong Akosa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0c2340; --gold:#c9972c; --red:#be1e2d; --green:#00803c; --blue:#005ab4;
+          --ink:#212121; --mute:#6e7681; --paper:#f4f6f9; --line:#d6dce4; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Roboto, Arial, sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+  a { color:var(--blue); }
+  header { background:var(--navy); color:#fff; }
+  .wrap { max-width:960px; margin:0 auto; padding-left:24px; padding-right:24px; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:18px 0; }
+  .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; letter-spacing:.04em; font-size:14px; }
+  .brand small { display:block; font-weight:400; letter-spacing:0; opacity:.8; }
+  .back { color:#fff; opacity:.8; font-size:14px; text-decoration:none; }
+  .back:hover { opacity:1; text-decoration:underline; }
+  .hero { padding:40px 0 48px; }
+  .hero .code { font-family:'Roboto Mono', monospace; font-size:13px; color:var(--gold); letter-spacing:.06em; }
+  .hero h1 { margin:6px 0 10px; font-size:40px; line-height:1.15; }
+  .hero p { margin:0; max-width:640px; opacity:.85; }
+  .bar { width:64px; height:4px; background:var(--gold); margin:20px 0 0; }
+  main { padding:40px 0 56px; }
+  h2 { color:var(--gold); font-size:24px; margin:0 0 14px; }
+  section { margin-bottom:44px; }
+  .card { border:1px solid var(--line); border-top:3px solid var(--navy); border-radius:8px; padding:20px 24px; background:#fff; }
+  .objectives { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; }
+  .objectives li { position:relative; padding-left:26px; }
+  .objectives li::before { content:"\2713"; position:absolute; left:0; top:0; color:var(--green); font-weight:700; }
+  .lessons { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:700px) { .lessons { grid-template-columns:1fr; } }
+  .lesson { display:flex; align-items:center; gap:18px; border:1px solid var(--line); border-radius:8px; padding:16px 20px; text-decoration:none; color:inherit; transition:border-color .15s, box-shadow .15s; }
+  .lesson:hover { border-color:var(--navy); box-shadow:0 2px 10px rgba(12,35,64,.08); }
+  .num { font-size:28px; font-weight:700; color:var(--blue); min-width:44px; }
+  .lesson h3 { margin:0; font-size:18px; color:var(--navy); }
+  .lesson p { margin:2px 0 0; color:var(--mute); font-size:14px; }
+  .note { color:var(--mute); font-size:14px; margin-top:12px; }
+  .books { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .books li { padding-left:16px; border-left:3px solid var(--line); }
+  footer { border-top:1px solid var(--line); padding:20px 0; color:var(--mute); font-size:13px; }
+  @media (max-width:700px) { .objectives { grid-template-columns:1fr; } .hero h1 { font-size:30px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="./">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <g fill="#fff">
+            <rect x="0.5" y="0.5" width="7" height="7" rx="1.2" transform="rotate(14 4 4)"/>
+            <rect x="9.5" y="0" width="7" height="7" rx="1.2" transform="rotate(-8 13 3.5)"/>
+            <rect x="18" y="0" width="7" height="7" rx="1.2"/>
+            <rect x="0" y="9" width="7" height="7" rx="1.2" transform="rotate(-12 3.5 12.5)"/>
+            <rect x="9" y="9" width="7" height="7" rx="1.2"/>
+            <rect x="18" y="9" width="7" height="7" rx="1.2"/>
+            <rect x="0" y="18" width="7" height="7" rx="1.2"/>
+            <rect x="9" y="18" width="7" height="7" rx="1.2"/>
+          </g>
+          <rect x="18" y="18" width="7" height="7" rx="1.2" fill="#c9972c"/>
+        </svg>
+        <span>DATA WRANGLING<small>with R</small></span>
+      </a>
+      <a class="back" href="https://jsakosa.github.io/">&larr; Josephine Sarpong Akosa</a>
+    </div>
+    <div class="hero">
+      <div class="code">ITAO 30250 &middot; UNIVERSITY OF NOTRE DAME</div>
+      <h1>Data Wrangling with R</h1>
+      <p>Course materials by Dr. Josephine Sarpong Akosa.</p>
+      <div class="bar"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>About the Course</h2>
+    <div class="card">
+      <p style="margin:0">Data can be found anywhere, but that does not mean it is ready for analysis.
+      As data grows in size and complexity, analysts need to be able to clean, reshape, and combine it
+      before they can learn anything from it. This hands-on course starts with the fundamentals of R
+      (vectors, lists, and data frames) and builds to tidying, transforming, iteration, functions, and
+      visualization. Every class mixes short lectures with live coding in R Markdown and small-group
+      wrangling problems.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Course Objectives</h2>
+    <p style="margin-top:0">By the end of the course, students will be able to:</p>
+    <ul class="objectives">
+      <li>Manage different types of data and data structures in R</li>
+      <li>Import and export data</li>
+      <li>Clean, preprocess, and transform data</li>
+      <li>Extract and filter data based on specific criteria</li>
+      <li>Merge and combine datasets for analysis</li>
+      <li>Summarize data and create insightful visualizations</li>
+      <li>Automate tasks with loops and functions</li>
+      <li>Follow best practices for efficient, reproducible workflows</li>
+      <li>Work effectively in teams</li>
+      <li>Communicate results clearly, orally and in writing</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Lessons</h2>
+    <div class="lessons">
+      <a class="lesson" href="lessons/lesson-01/">
+        <div class="num">01</div>
+        <div>
+          <h3>Introduction to Data Wrangling and R</h3>
+          <p>What data wrangling is, the RStudio workspace, and your first R objects.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-02/">
+        <div class="num">02</div>
+        <div>
+          <h3>Managing Workflow and Reproducibility</h3>
+          <p>Reproducible reports with R Markdown: text, code chunks, tables, and figures.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-03/">
+        <div class="num">03</div>
+        <div>
+          <h3>Data Structures and Types</h3>
+          <p>Vectors, attributes, coercion, matrices, lists, and data frames.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-04/">
+        <div class="num">04</div>
+        <div>
+          <h3>Importing Data and Understanding the Basics of It</h3>
+          <p>Reading CSV and Excel files, data dictionaries, and a first look at new data.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-05/">
+        <div class="num">05</div>
+        <div>
+          <h3>Data Pre-Processing Techniques Using Base R</h3>
+          <p>Subsetting data frames, logical tests, modifying values, and missing data.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-06/">
+        <div class="num">06</div>
+        <div>
+          <h3>Data Manipulation with the Tidyverse I</h3>
+          <p>The tidyverse and dplyr: filter(), arrange(), select(), and rename().</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-07/">
+        <div class="num">07</div>
+        <div>
+          <h3>Data Manipulation with the Tidyverse II</h3>
+          <p>mutate(), summarise(), group_by(), and chaining steps with the pipe.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-08/">
+        <div class="num">08</div>
+        <div>
+          <h3>Tidy Data I</h3>
+          <p>What makes data tidy, and lengthening data with pivot_longer().</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-09/">
+        <div class="num">09</div>
+        <div>
+          <h3>Tidy Data II</h3>
+          <p>More reshaping: pivot_wider(), separate(), and unite().</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-10/">
+        <div class="num">10</div>
+        <div>
+          <h3>Writing Efficient Code I</h3>
+          <p>Control structures: if-else statements, case_when(), and for loops.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-11/">
+        <div class="num">11</div>
+        <div>
+          <h3>Writing Efficient Code II</h3>
+          <p>Writing your own functions: arguments, defaults, and invalid input.</p>
+        </div>
+      </a>
+      <a class="lesson" href="lessons/lesson-12/">
+        <div class="num">12</div>
+        <div>
+          <h3>Data Visualization</h3>
+          <p>The grammar of graphics with ggplot2: data, aesthetics, and geometries.</p>
+        </div>
+      </a>
+    </div>
+    
+  </section>
+
+  <section>
+    <h2>Textbooks</h2>
+    <ul class="books">
+      <li>Wickham, H., &Ccedil;etinkaya-Rundel, M., &amp; Grolemund, G. (2023). <em>R for Data Science</em> (2nd ed.). O'Reilly Media.
+        Free online: <a href="https://r4ds.hadley.nz">r4ds.hadley.nz</a></li>
+      <li>Grolemund, G. (2014). <em>Hands-On Programming with R</em>. O'Reilly Media.
+        Free online: <a href="https://rstudio-education.github.io/hopr/">rstudio-education.github.io/hopr</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Josephine Sarpong Akosa &middot; <a href="https://jsakosa.github.io/">jsakosa.github.io</a></div>
+</footer>
+</body>
+</html>
