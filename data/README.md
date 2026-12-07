@@ -10,7 +10,7 @@ Datasets that come with R packages (such as `billboard` and `who2` from `tidyr`)
 
 | File | Used in | Description |
 |:-----|:--------|:------------|
-| `billionaires.csv` | Lessons 4–8, 12 | Billionaires from the Forbes World's Billionaires lists (1996, 2001, 2014): company, age, gender, country, and source of wealth. 2,614 rows, 22 columns. |
+| `billionaires.csv` | Lessons 4–8, 12 | Billionaires from the Forbes World's Billionaires lists (1996, 2001, 2014): company, age, gender, country, and source of wealth. 2,616 rows, 22 columns. |
 | `baseball_salaries.xlsx` | Lesson 4 | MLB player salaries (name, team, position, salary), one sheet per season, 2012–2018. |
 | `crime.csv` | Lessons 4, 6–7 | Offenses known to law enforcement by state and city, 2019. 8,105 cities, 13 columns; FBI notes sit above the column names. |
 | `accidents.csv` | Lessons 8–9 | Two-vehicle car accidents: each driver's date of birth, injury status (0 = not injured to 3 = died), and number of passengers. 500 rows, 7 columns. |
