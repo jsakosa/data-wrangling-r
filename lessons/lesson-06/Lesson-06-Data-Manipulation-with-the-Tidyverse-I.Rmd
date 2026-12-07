@@ -1,0 +1,513 @@
+---
+title: \Huge Data Manipulation with the Tidyverse I
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+In Lesson 5 you picked rows and columns with square brackets. It works, but the code gets long: the data frame's name is repeated before every column, columns go in quotes, and missing values need `which()`. Today you do the same jobs with four `dplyr` verbs from the tidyverse: `filter()`, `arrange()`, `select()`, and `rename()`. Each one does one job, and the code reads almost like a sentence.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Install and load the tidyverse, and explain the message it prints.
+2.  Keep the rows you need with `filter()`, using `,`, `&`, `|`, and `%in%`, and pick rows by position with `slice()`, `slice_head()`, and `slice_tail()`.
+3.  Sort rows with `arrange()`, including `desc()`, tie-breakers, missing values, and `.by_group`.
+4.  Keep, drop, and reorder columns with `select()` and its helpers.
+5.  Rename columns one at a time with `rename()`, or all at once with `janitor::clean_names()`.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens.
+:::
+
+## Before You Start
+
+Download `billionaires.csv` and `crime.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save them in a folder called `Data` next to this `.Rmd` file. They are the same files you used in Lessons 4 and 5.
+
+You also need two packages. Install them **once** by running these lines in the Console (not in this file):
+
+```{r, eval = FALSE}
+install.packages("tidyverse")
+install.packages("janitor")
+```
+
+## The Tidyverse
+
+The `tidyverse` is a collection of R packages for data science. The packages share one design: the same kind of data goes in, the same kind of data comes out, and the function names read like verbs. The core packages are:
+
+| Package | What it is for | In this course |
+|:---|:---|:---|
+| `dplyr` | picking, sorting, naming, and changing rows and columns | Lessons 6--7 |
+| `tidyr` | reshaping data (long to wide and back) | Lessons 8--9 |
+| `stringr` | working with text | |
+| `ggplot2` | plots | Lesson 12 |
+| `readr` | reading rectangular files such as CSVs | |
+| `purrr` | repeating a task over a list | |
+| `tibble` | a modern version of the data frame | |
+| `forcats` | working with categories (factors) | |
+
+### Install Once, Load Every Session
+
+`install.packages()` downloads a package to your computer; you do it once. `library()` loads it into your R session; you do it every time you start R. One `library(tidyverse)` loads all the core packages.
+
+```{r load}
+library(tidyverse)
+```
+
+The message lists the packages that were loaded. The **Conflicts** part is not an error: `dplyr` has its own `filter()` and `lag()`, so from now on `filter()` means the `dplyr` version. The older one is still there as `stats::filter()`.
+
+### Read the Data
+
+We read the billionaires data the same way as in Lesson 5, so blank cells become `NA`.
+
+```{r read_data}
+billionaires_df <-
+  read.csv("./Data/billionaires.csv",
+           na.strings = c("", "NA"),
+           stringsAsFactors = TRUE)
+
+dim(billionaires_df)
+names(billionaires_df)
+```
+
+## Why Tidyverse?
+
+Here is one question answered two ways: *North American billionaires who did not inherit their wealth and were 40 or younger (ages of 0 are data errors). Show name and age, youngest first.* Run both chunks.
+
+```{r why_base}
+# Base R (Lesson 5)
+young_base <- billionaires_df[which(
+  billionaires_df$location.region == "North America" &
+  billionaires_df$wealth.how.inherited == "not inherited" &
+  billionaires_df$demographics_age > 0 &
+  billionaires_df$demographics_age <= 40),
+  c("name", "demographics_age")]
+young_base <- young_base[order(young_base$demographics_age), ]
+nrow(young_base)
+```
+
+```{r why_dplyr}
+# dplyr (today)
+young <- filter(billionaires_df,
+                location.region == "North America",
+                wealth.how.inherited == "not inherited",
+                demographics_age > 0,
+                demographics_age <= 40)
+young <- select(young, name, demographics_age)
+young <- arrange(young, demographics_age)
+nrow(young)
+```
+
+Both give the same 28 rows. In the base R version the data frame's name appears six times; in the `dplyr` version each line starts with what it does.
+
+### How Every `dplyr` Verb Works
+
+1.  **The data comes first.** The first argument is always a data frame.
+2.  **Columns are written bare:** `year`, not `billionaires_df$year` or `"year"`.
+3.  **The result is a new data frame.** The original is never changed, so save the result with `<-` if you want to keep it.
+
+| Verb | Job | Works on |
+|:---|:---|:---|
+| `filter()` | keep the rows that pass a test | rows |
+| `arrange()` | sort the rows | rows |
+| `select()` | keep some columns | columns |
+| `rename()` | give columns new names | columns |
+
+`mutate()`, `summarise()`, `group_by()`, and the pipe come in Lesson 7.
+
+## `filter()`: Pick Rows
+
+`filter()` keeps the rows where a condition is `TRUE`. You use the same comparison operators as in Lesson 5 (`==`, `!=`, `>`, `>=`, `<`, `<=`, `%in%`), without the `billionaires_df$` in front of each column.
+
+```{r filter_one}
+under_60 <- filter(billionaires_df, demographics_age < 60)
+nrow(under_60)
+
+# Check: every age is below 60 (the impossible ages from Lesson 5 are still here)
+range(under_60$demographics_age)
+```
+
+### One Test or Many
+
+Separate several tests with a comma. A comma means *and*, so these two lines give the same result:
+
+```{r filter_and}
+dim(filter(billionaires_df, demographics_age < 60 & year == 2014))
+dim(filter(billionaires_df, demographics_age < 60, year == 2014))
+```
+
+Use `|` for *or*, with a complete test on each side. `%in%` is a shortcut for a chain of `|`:
+
+```{r filter_or}
+nrow(filter(billionaires_df, year == 1996 | year == 2014))
+
+gates_walton <- filter(billionaires_df,
+                       name %in% c("Bill Gates", "Christy Walton"))
+# Show three columns only; select() comes later today
+gates_walton[, c("name", "year", "demographics_age")]
+```
+
+### `filter()` and Missing Values
+
+`demographics_gender` has 34 missing values. Compare brackets with `filter()`:
+
+```{r filter_na}
+# Brackets: NA in the test gives a row of NAs
+nrow(billionaires_df[billionaires_df$demographics_gender == "female", ])
+
+# filter(): only TRUE rows are kept, so NA rows are dropped
+nrow(filter(billionaires_df, demographics_gender == "female"))
+
+# To see the missing ones, ask for them
+nrow(filter(billionaires_df, is.na(demographics_gender)))
+```
+
+::: {.callout .warn}
+<span class="callout-title">Watch out</span>
+Because `filter()` drops rows where the test is `NA`, those rows are not in your result, and they are not counted. If missing values matter for your question, look for them with `is.na()`.
+:::
+
+### Pick Rows by Position
+
+When you know *where* the rows are rather than what is in them, use the `slice()` family:
+
+| Function | Keeps | Base R version |
+|:---|:---|:---|
+| `slice(df, c(1, 5))` | rows 1 and 5 | `df[c(1, 5), ]` |
+| `slice_head(df, n = 10)` | the first 10 rows | `head(df, 10)` |
+| `slice_tail(df, n = 15)` | the last 15 rows | `tail(df, 15)` |
+
+```{r slice_demo}
+nrow(slice_head(billionaires_df, n = 10))
+slice(billionaires_df, c(1, 5, 10, 20))[, c("name", "year")]
+```
+
+## Your Turn: Activity 6.1, Filter the Superrich
+
+These are the checks from Lesson 5, now with `filter()`.
+
+**Task 1:** Extract billionaires below the age of 60 who appeared on the Forbes list in 2014. How many are there? Check the ages with `range()`.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 2:** Use `%in%` to extract every record for Bill Gates or Christy Walton.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 3:** According to the data dictionary, ages that were not available are represented as -1. Select those records. How many are there?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 4:** Select the records with impossible ages: less than or equal to zero, or greater than 120. How many are there?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 5:** Select the records with missing or odd gender values. Who are the married couples?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 6:** Use the `slice()` family to extract (a) the 1st, 5th, 10th, and 20th rows, (b) the first 10 rows, and (c) the last 15 rows.
+
+```{r}
+
+```
+
+## `arrange()`: Sort Rows
+
+`arrange()` changes the order of the rows; nothing is dropped. By default it sorts from smallest to largest: A to Z, low to high, oldest date to newest. Rows that tie keep their original order.
+
+```{r arrange_one}
+by_age <- arrange(billionaires_df, demographics_age)
+head(select(by_age, name, demographics_age))
+```
+
+### Descending, Tie-Breakers, and Missing Values
+
+* Wrap a column in `desc()` to sort largest first.
+* List more columns to break ties: the second column is sorted *within* each value of the first.
+* Missing values always go last, even with `desc()`.
+
+```{r arrange_more}
+head(select(arrange(billionaires_df, desc(year)), name, year), 3)
+
+head(select(arrange(billionaires_df, location.citizenship, name),
+            name, location.citizenship), 5)
+
+x <- tibble(x = c(5, NA, 2, 9))
+arrange(x, x)
+arrange(x, desc(x))
+```
+
+### Sorting Inside Groups: `.by_group`
+
+`group_by()` (Lesson 7) splits a data frame into groups. On grouped data, `arrange()` ignores the groups unless you set `.by_group = TRUE`, which sorts by the group column first.
+
+```{r arrange_group}
+by_year <- group_by(billionaires_df, year)
+
+# One sort over all rows: the years are mixed
+head(select(arrange(by_year, demographics_age), year, name, demographics_age))
+
+# Sorted by year first, then by age within each year
+head(select(arrange(by_year, demographics_age, .by_group = TRUE),
+            year, name, demographics_age))
+```
+
+The second result is the same as `arrange(billionaires_df, year, demographics_age)`.
+
+## `select()`: Pick Columns
+
+`select()` keeps the columns you list, in the order you list them. Every row stays. There are four ways to say which columns you want:
+
+| Way | Example | Keeps |
+|:---|:---|:---|
+| **By name** | `select(df, name, wealth.worth.in.billions)` | those two columns |
+| **A range** with `:` | `select(df, company.name:demographics_gender)` | every column from one to the other |
+| **By position** | `select(df, 1, 16)` or `select(df, 5:10)` | columns by number |
+| **Minus** | `select(df, -rank, -company.founded)` | every column except those |
+
+Names are safer than numbers: if a column is added or moved, `select(df, 1, 16)` quietly picks the wrong one.
+
+```{r select_demo}
+names(select(billionaires_df, -rank, -company.founded))
+```
+
+### Selection Helpers
+
+Helpers pick columns by a pattern in their names. Use them inside `select()`.
+
+| Helper | Example | Picks |
+|:---|:---|:---|
+| `starts_with()` | `starts_with("wealth")` | columns whose names start with "wealth" |
+| `ends_with()` | `ends_with("type")` | columns whose names end with "type" |
+| `contains()` | `contains("location")` | columns whose names contain "location" |
+| `num_range()` | `num_range("q", 1:3)` | q1, q2, q3 |
+| `one_of()` | `one_of(c("name", "year"))` | the names stored in a character vector |
+| `everything()` | `select(df, year, everything())` | all remaining columns (moves year to the front) |
+| `last_col()` | `select(df, last_col())` | the last column |
+
+```{r select_helpers}
+names(select(billionaires_df, starts_with("wealth")))
+names(select(billionaires_df, ends_with("type")))
+names(select(billionaires_df, contains("location")))
+names(select(billionaires_df, year, everything()))[1:3]
+names(select(billionaires_df, last_col()))
+
+# one_of(): the names are stored in a vector
+keep <- c("name", "year")
+names(select(billionaires_df, one_of(keep)))
+
+# num_range() needs numbered columns, so here is a small survey
+survey <- tibble(id = 1:3, q1 = c(4, 5, 3), q2 = c(2, 4, 4),
+                 q3 = c(5, 5, 1), q4 = c(1, 2, 3))
+select(survey, id, num_range("q", 1:3))
+```
+
+::: {.callout .tip}
+<span class="callout-title">Pro tip</span>
+`one_of()` still works, but newer code uses `all_of()` (every name must exist) or `any_of()` (names that don't exist are skipped).
+:::
+
+## `rename()`: Name Columns
+
+`rename()` changes column names and keeps every column. The new name goes on the left, like `x <- 5`: `rename(df, new_name = old_name)`.
+
+```{r rename_demo}
+renamed <- rename(billionaires_df,
+                  company = company.name,
+                  age = demographics_age)
+names(renamed)[1:10]
+```
+
+`select()` can rename too, but it keeps only the columns you list: `select(df, company = company.name)` returns one column.
+
+### Clean Every Name at Once
+
+The `clean_names()` function in the `janitor` package turns every column name into **snake_case**: lower case, with words joined by underscores. Run `install.packages("janitor")` once if you haven't yet.
+
+```{r clean_names}
+library(janitor)
+names(clean_names(billionaires_df))
+```
+
+## Your Turn: Activity 6.2, Sort, Pick, Rename
+
+**Task 7:** Complete the following:
+
+1. Order the data by citizenship, in alphabetical order.
+2. Order the data by year, newest first.
+3. Order the data by name within citizenship. Show only the name and citizenship columns so you can check the result.
+
+```{r}
+
+```
+
+**Task 8:** Select the `name` and `wealth.worth.in.billions` columns, first by name and then by position.
+
+```{r}
+
+```
+
+**Task 9:** Select all the columns from `company.name` to `demographics_gender`, first by name and then by position.
+
+```{r}
+
+```
+
+**Task 10:** Rename the following columns and save the result as `billionaires_renamed`. Check your work with `names()`.
+
+* `company.name` to `company`
+* `demographics_age` to `age`
+* `demographics_gender` to `gender`
+* `location.citizenship` to `citizenship`
+* `location.country.code` to `country_code`
+* `wealth.worth.in.billions` to `wealth_worth`
+
+```{r}
+
+```
+
+## Putting It Together
+
+One question, four verbs: young self-made North Americans, youngest first, with short column names. Each step saves its result and the next step starts from it.
+
+```{r together}
+young <- filter(billionaires_df,
+                location.region == "North America",
+                wealth.how.inherited == "not inherited",
+                demographics_age > 0,
+                demographics_age <= 40)
+young <- arrange(young, demographics_age)
+young <- select(young, name, demographics_age,
+                location.citizenship, company.name)
+young <- rename(young, age = demographics_age,
+                citizenship = location.citizenship,
+                company = company.name)
+dim(young)
+head(young)
+```
+
+Saving `young` four times to get one answer is clumsy. In Lesson 7 the pipe, `|>`, chains the steps together.
+
+## Your Turn: Activity 6.3, Crime Data Challenge
+
+The crime data has 2019 FBI counts of offenses for 8,105 U.S. cities. In Lesson 4 you found that the column names are on line 13.
+
+1.  Import `crime.csv` into R.
+2.  Convert the column names to a consistent format with `clean_names()` from the `janitor` package.
+3.  Rename the following columns:
+    * `violent_crime` to `violent`
+    * `murder_and_nonnegligent_manslaughter` to `murder`
+    * `aggravated_assualt` to `assault` (the file spells it "assualt")
+    * `property_crime` to `property`
+    * `motor_vehicle_theft` to `vehicle_theft`
+4.  Order the data by the number of murders, most first. Where do the cities with a missing murder count end up?
+5.  Extract the top 10 cities from part 4, keeping only the state, city, and murder columns.
+
+```{r activity_63}
+#1. Import the data
+
+
+#2. Clean the column names
+
+
+#3. Rename the columns
+
+
+#4. Order by murders, most first
+
+
+#5. Top 10: state, city, and murder only
+
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+## Recap
+
+-   `library(tidyverse)` in every session. Every verb takes the data first, uses bare column names, and returns a new data frame.
+-   `filter()` keeps the rows where the test is `TRUE`: a comma means *and*, and rows where the test is `NA` drop out. `slice()` picks rows by position.
+-   `arrange()` sorts: `desc()` for largest first, more columns to break ties, and `NA`s always last. On grouped data, add `.by_group = TRUE` to sort by the groups first.
+-   `select()` keeps columns by name, range, position, minus, or helper.
+-   `rename(new = old)` keeps every column; `clean_names()` fixes all the names at once.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  Why can you write `year` instead of `billionaires_df$year` inside `filter()`?
+2.  What is the difference between `filter(df, a > 1, b > 1)` and `filter(df, a > 1 | b > 1)`?
+3.  Why does `filter()` return fewer rows than square brackets when the column has `NA`s?
+4.  Where do missing values end up after `arrange(df, desc(x))`?
+5.  What is the difference between `rename(df, age = demographics_age)` and `select(df, age = demographics_age)`?
