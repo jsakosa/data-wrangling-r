@@ -1,0 +1,671 @@
+---
+title: \Huge Data Pre-Processing Techniques Using Base R
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+In Lesson 4 you learned to *find* problems in a new dataset: impossible ages, blanks, typos, repeated rows. Today you learn to *fix* them with base R. Almost every fix uses the same three tools: square brackets `[ ]` to pick out the values you care about, logical conditions to describe them, and the assignment arrow `<-` to change them.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Select rows and columns of a data frame by position, by name, and with logical conditions.
+2.  Combine conditions with `&`, `|`, `xor()`, and `!`, check them with `any()` and `all()`, and use `%in%` to test membership.
+3.  Change selected values with assignment: recode impossible values to `NA`, fix typos, rename columns, and add new columns.
+4.  Find, count, and handle missing values, and decide when it is safe to remove incomplete rows.
+5.  Find and remove duplicate records.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Several chunks are meant to give an error; read the message and figure out why. Change something and run it again to see what happens.
+:::
+
+## Before You Start
+
+Download `billionaires.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save it in a folder called `Data` next to this `.Rmd` file. It is the same file you used in Lesson 4.
+
+## Subsetting Data Frames
+
+Elements in a data frame are accessed using square brackets, `[ ]`. You can subset data based on rows, columns, or a combination of both. The general structure for subsetting a data frame is:
+
+```{r, eval = FALSE}
+data[row_condition, column_condition]
+```
+
+where:
+
+* `row_condition`: specifies which rows to select.
+* `column_condition`: specifies which columns to select.
+
+There are three ways to describe the rows or columns you want:
+
+| Way | Example | Read it as |
+|:---|:---|:---|
+| **By number** (count from the top or the left) | `df[c(1, 3), ]` | rows 1 and 3 |
+| **By name** | `df[, "age"]` | the age column |
+| **Minus** (leave it out) | `df[-2, ]` | every row except row 2 |
+
+If you want to select all rows or all columns, leave that side empty, but keep the comma: `df[1:2, ]` keeps every column.
+
+Here is a small data frame to practice on:
+
+```{r}
+# Create a sample data frame
+df <- data.frame(
+  name = c("John", "Jane", "Doe", "Alice"),
+  gender = c("Male", "Female", "male", "F"),
+  age = c(23, 25, 28, 22),
+  score = c(88, 90, 85, 95)
+)
+df
+```
+
+### Subsetting Rows
+
+You can use square brackets to subset specific rows. For example:
+
+```{r subset_row}
+#1. Select first and third rows
+
+
+#2. Select all rows but the last row
+
+
+```
+
+### Subsetting Columns
+
+You can also subset specific columns by specifying column positions or names:
+
+```{r subset_col}
+#1. Select the 'name', 'age', and 'score' columns
+
+
+#2. Using "$", "[ ]", and "[[ ]]"
+# [ ] preserves the data structure (you get a data frame back)
+df["name"]
+df[1]
+class(df["name"])
+
+# [[ ]] simplifies the data structure (you get a vector back)
+df[["name"]]
+df[[1]]
+class(df[["name"]])
+```
+
+```{r subset_col1}
+# "$" also simplifies the data structure, but only works with names
+df$name
+df$"name"
+class(df$name)
+```
+
+```{r subset_col_error}
+# A number after $ gives an error
+df$1
+```
+
+### Subsetting Both Rows and Columns
+
+You can subset both rows and columns at the same time:
+
+```{r subset_both}
+#1. Select first row and second column
+
+
+#2. Select all rows and columns two and three
+
+
+```
+
+## Subsetting with Logic
+
+### Logical Expressions
+
+You can use logical operators to describe the rows you want. Each comparison returns `TRUE` or `FALSE`. How is R interpreting the code below?
+
+```{r logic_exp}
+1 != 2
+
+3 > c(3, 1, 2, 5)
+
+c(5, 3, 1) == c(4, 3, 2)
+
+1 %in% c(5, 1, 3)
+
+c(19, 3) %in% c(5, 1, 3)
+
+c(1, 8, 0, 9) %in% c(5, 1, 3)
+
+"my" %in% c("my", "name", 1, "is")
+```
+
+<span style="color:green"> **Answer:** </span>
+
+### Boolean Operators
+
+Boolean operators let you filter on several conditions at once. Think of them as combining logical statements into one `TRUE` or `FALSE` for each row. When you subset a data frame with them, R keeps only the rows where the overall condition is `TRUE`.
+
+| Operator | Syntax | Tests |
+|:---|:---|:---|
+| `&` | `cond1 & cond2` | Are both `cond1` and `cond2` true? |
+| <code>&#124;</code> | <code>cond1 &#124; cond2</code> | Is one or more of `cond1` and `cond2` true? |
+| `xor()` | `xor(cond1, cond2)` | Is exactly one of `cond1` and `cond2` true? |
+| `!` | `!cond1` | Is `cond1` false? (`!` flips the result of a test) |
+| `any()` | `any(cond1, cond2, ...)` | Are any of the conditions true? |
+| `all()` | `all(cond1, cond2, ...)` | Are all of the conditions true? |
+
+```{r boolean_op}
+# Common mistake with boolean operators
+x <- 5
+
+# Correct expression: a complete test on each side of &
+x > 2 & x < 9
+```
+
+```{r boolean_error}
+# Incorrect expression
+x > 2 & < 9
+```
+
+::: {.callout .warn}
+<span class="callout-title">The most common mistake</span>
+R checks each side of `&` on its own, then combines the two answers. With `x > 2 & x < 9`, the left side is `TRUE` and the right side is `TRUE`, so the result is `TRUE`. With `x > 2 & < 9`, the right side is only `< 9`: 9 compared with what? R can't read half a test, so the whole line is an error. Write the variable on both sides.
+:::
+
+When used with vectors, Boolean operators work element by element, just like arithmetic and logical operators:
+
+```{r boolean_op1}
+a <- c(1, 2, 3)
+b <- c(1, 2, 3)
+c <- c(1, 2, 4)
+
+# Check whether a is equal to b element-wise
+a == b
+
+# Check whether b is equal to c element-wise
+b == c
+
+# How does this work?
+a == b & b == c
+```
+
+`xor()` is `TRUE` when exactly one side is `TRUE`. `any()` and `all()` collapse a whole vector of `TRUE`/`FALSE` values into a single answer, which is handy for checking data:
+
+```{r boolean_op2}
+# Exactly one of the two tests is TRUE
+xor(x > 2, x > 9)
+
+# Is at least one student older than 27?
+any(df$age > 27)
+
+# Did every student score above 80?
+all(df$score > 80)
+```
+
+### Your Turn: Activity 5.1, Predict the Output
+
+<span style="color:red"> **Question:** </span> Before you run each line, write down what you expect. Then run the chunk. Are any results unexpected? How do you think the code is being interpreted?
+
+```{r act51, eval = FALSE}
+"1" %in% c("my", "name", 1, "is")
+1 %in% c("my", "name", 1, "is")
+TRUE %in% c("my", "name", 1, "is")
+TRUE %in% c(0, 1, 5, 8)
+
+c(11, 6, 8) > c(1, 10, 14, 4, 2, 10)
+c(6, 18, 16) > c(2, 11, 9, 13, 7)
+```
+
+<span style="color:green"> **Answer:** </span>
+
+### Selecting Rows with Conditions
+
+Now let's use logical expressions to subset `df`. Put the condition in the *row* position: R keeps the rows where it is `TRUE`.
+
+```{r logic_subset}
+#1. Select rows where age is greater than 24
+
+
+#2. Select rows where age is greater than 24 and score is greater than 85
+
+
+#3. Select rows where age is greater than 24, score is greater than 85, and columns 'name' and 'score'
+
+
+#4. Select rows where age is greater than 24 or score is less than 90
+
+
+```
+
+::: {.callout .warn}
+<span class="callout-title">Watch out for NA in a condition</span>
+If the column you test has a missing value, the condition is `NA` for that row, and `[ ]` returns a row full of `NA`s. Wrap the condition in `which()`, which keeps only the positions that are `TRUE`.
+:::
+
+```{r which_na}
+scores <- data.frame(name = c("Kai", "Lee", "Max"), score = c(92, NA, 78))
+
+scores[scores$score > 80, ]          # an extra row of NAs
+scores[which(scores$score > 80), ]   # only the rows that are TRUE
+```
+
+## Fixing Values with Assignment
+
+### Overwrite Values in a Vector
+
+Describe the values you want to change with `[ ]`, then use `<-` to overwrite them. This changes the object itself; no copy is made, so be careful.
+
+```{r subset_assign}
+# Create a numeric vector
+my_vector <- c(10, 4, 8, 3, 5, 1)
+
+# Overwrite the third value with 12
+my_vector[3] <- 12
+my_vector
+
+# Overwrite the 1st and 3rd values with 86 and 59
+my_vector[c(1, 3)] <- c(86, 59)
+
+# Overwrite the other values with -1
+my_vector[c(2, 4, 5, 6)] <- -1
+my_vector
+```
+
+### Overwrite Values in a Data Frame
+
+The same idea works on a column of a data frame: select the column, select the elements to change, then assign the new values.
+
+```{r subset_assign_df}
+#1. Ensure gender values are coded as "Male" and "Female"
+
+
+```
+
+### Turn Codes into `NA`
+
+In Lesson 4 we saw that some datasets use codes such as `0` or `-7` for "unknown". R treats them as real numbers, so they distort every average. Replace them with `NA`:
+
+```{r codes_to_na}
+ages <- c(45, 0, 61, -7, 0)
+mean(ages)                 # wrong: the codes pull the mean down
+
+ages[ages <= 0] <- NA
+ages
+mean(ages, na.rm = TRUE)   # the mean of the real ages
+```
+
+### Clean a Text Column
+
+Also from Lesson 4: R compares text exactly, so `"new"`, `" new"`, and `"New"` are three different categories. Clean the spacing and case first, then fix the typos that are left:
+
+```{r clean_text}
+type <- c("new", " new", "New", "aquired", "acquired", "neew")
+table(type)
+
+# Step 1: remove extra spaces and use lower case
+type <- tolower(trimws(type))
+
+# Step 2: fix the typos by assignment
+type[type == "aquired"] <- "acquired"
+type[type == "neew"] <- "new"
+table(type)
+```
+
+### Rename Columns
+
+`names(df)` is just a character vector, so you can rename columns by assignment too:
+
+```{r rename}
+#1. Rename the 'score' column to 'marks'
+
+
+#2. Rename 'name' to 'student' and 'gender' to 'sex'
+
+
+#3. Assign new names to all columns at once
+
+
+```
+
+### Create a New Column
+
+Assigning to a column name that does not exist yet creates it. A condition gives a `TRUE`/`FALSE` column:
+
+```{r new_col}
+df$over_24 <- df$age > 24
+df
+```
+
+To create a column of labels, give everyone the first label, then overwrite the rows that should get the other one. You will use this pattern in Task 6.
+
+```{r new_col_labels}
+df$group <- "younger"
+df$group[df$age > 24] <- "older"
+df
+```
+
+## Missing Data
+
+Missing data is a common issue in data analysis, and handling it properly is essential to avoid biased results. Let's see how missing values mess with calculations, then how to find them and decide what to do with them.
+
+```{r missing_data}
+# Adding a missing value to a number results in NA
+6 + NA
+
+# Missing values mess up summary statistics
+x <- c(1, 5, 7, 8, NA)
+mean(x)
+sum(x)
+
+# na.rm = TRUE removes the NAs before computing
+mean(x, na.rm = TRUE)
+
+# A small dataset with missing values
+sales_data <- data.frame(
+  product_id = c(1, 2, 3, 4, 5),
+  product_name = c("Laptop", "Smartphone", "Tablet", "Headphones", "Monitor"),
+  quantity_sold = c(15, NA, 30, 20, NA),
+  price = c(1000, 800, NA, NA, 300))
+sales_data
+
+# Which values are missing?
+is.na(sales_data)
+
+# Count the missing values: in total, per column, and as a share of each column
+sum(is.na(sales_data))
+colSums(is.na(sales_data))
+colMeans(is.na(sales_data))
+
+# Which rows have no missing values?
+complete.cases(sales_data)
+```
+
+```{r missing_drop}
+#1. Select observations with complete records only
+
+
+#2. Use the ! (not) operator to select observations with incomplete records
+
+
+#3. Use na.omit() to keep only observations with complete records
+
+
+#4. Remove only the rows where price is missing
+
+
+```
+
+::: {.callout .check}
+<span class="callout-title">Before you delete anything</span>
+Removing incomplete rows can throw away a lot of good data and can bias your results, for example if one group is more likely to have missing values. Remove rows only for the variables your analysis needs, and when the data belongs to a client, ask them why the values are missing first.
+:::
+
+## Your Turn: Activity 5.2, The Superrich, Cleaned
+
+Let's apply these concepts to the billionaires dataset. This time we tell `read.csv()` that empty cells mean missing (`na.strings`), so the blanks we found in Lesson 4 become `NA` right away.
+
+```{r apply_concept}
+# Read data into R
+billionaires_df <-
+  read.csv("./Data/billionaires.csv",
+           na.strings = c("", "NA"),
+           stringsAsFactors = TRUE)
+
+# Get a quick look at the data
+dim(billionaires_df)
+
+# Check for inconsistencies in variable names
+names(billionaires_df)
+```
+
+**Task 1:** According to the data dictionary, ages that were not available when the data was collected are represented as -1. Select those records. How many records are there?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 2:** A person's age cannot be negative or zero. Select and inspect records where age value is less than or equal to zero, or greater than a biologically plausible age like 120. These values are physically impossible and represent data entry errors. How many records are there?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 2a:** Let's identify the billionaires with invalid ages so we can correct those data entry errors if possible.
+
+```{r}
+
+```
+
+**Task 2b:** We can't look up 386 ages in class. Replace the invalid ages with `NA` so they no longer distort calculations. Check your work with `summary()`.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 3:** Select records with missing gender or inappropriate gender values.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 3a:** Identify and inspect the names of billionaires with gender records listed as "married couple". Do you think these values need to be modified or excluded from the data?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 3b:** In Lesson 4 we found that `company.type` has the same category written several ways. Clean it: remove extra spaces, use lower case, and fix the typos `"aquired"` and `"neew"`. Check your work with `table()`.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 4:** Duplicate records can lead to double-counting and inflated statistics. It's important to check for both complete duplicates (where every column is identical) and duplicates based on a unique identifier. Check and inspect any duplicates in the data. Delete any duplicated records.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 5:** Remove all rows with missing values from the data. Note, you can choose to remove rows with missing values for a particular variable.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 6:** Create a new variable, `wealth_inherited`, to categorize each billionaire based on whether they inherited their wealth or not.
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+## Your Turn: Activity 5.3, Filter and Spot the Bug
+
+1. Extract the following from the billionaires dataset.
+   a. Billionaires with invalid age values.
+   b. Billionaires from the North American region whose wealth was not inherited and who were at most 40 years old when they first appeared on the Forbes list.
+   c. What percentage of North American billionaires whose wealth was not inherited and who were at most 40 years old when they first appeared on the Forbes list are from the United States?
+
+```{r practice}
+#a. Filter out billionaires with invalid age. How many records are there?
+
+
+#b. Filter out billionaires from the North American region whose wealth was not
+# inherited and were at most 40 years when they first appeared on the Forbes list.
+
+
+#c. What percentage of them are from the United States?
+
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+2. You are working with the dataset `billionaires_sub`, which contains the first 100 rows and the first 10 columns of `billionaires_df`. Fix each of the following common data frame subsetting errors.
+
+```{r practice_data}
+# Create a smaller subset of billionaires data
+billionaires_sub <- billionaires_df[1:100, 1:10]
+```
+
+a. What is wrong with the line of code below? How would you fix this error to properly filter for rows where the name column equals "Bill Gates"?
+
+```{r practice_1, eval = FALSE}
+billionaires_sub[billionaires_sub$name = Bill Gates, ]
+```
+
+```{r practice_1_fix}
+
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+b. What does `billionaires_sub[-10:100, ]` attempt to do, and why is it incorrect? How can you correctly exclude rows 10 through 100?
+
+```{r practice_2, eval = FALSE}
+billionaires_sub[-10:100, ]
+```
+
+```{r practice_2_fix}
+
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+c. What is wrong with the code below when filtering rows based on the age column? How would you properly subset the data to include only billionaires whose `demographics_age` is greater than 75?
+
+```{r practice_3, eval = FALSE}
+billionaires_sub[billionaires_sub$demographics_age > 75]
+```
+
+```{r practice_3_fix}
+
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+d. Explain why this line of code will not work as expected. How would you modify the code to properly filter for rows where the year is either 1996 or 2014?
+
+```{r practice_4, eval = FALSE}
+billionaires_sub[billionaires_sub$year == 1996 | 2014, ]
+```
+
+```{r practice_4_fix}
+
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+e. Why does `billionaires_sub[1:20]` return an error? How does it differ from the similar `billionaires_sub[1:20, ]`?
+
+```{r practice_5, eval = FALSE}
+billionaires_sub[1:20]
+billionaires_sub[1:20, ]
+```
+
+<span style="color:green"> **Answer:** </span>
+
+f. You are working with a data frame `sales_data` that contains missing values (`NA`) in the `quantity_sold` and `price` columns. What is the purpose of the code `sales_data[is.na(sales_data)] <- 0`? How does it work? Is it a good idea?
+
+```{r practice_6, eval = FALSE}
+sales_data <- data.frame(
+  product_id = c(1, 2, 3, 4, 5),
+  product_name = c("Laptop", "Smartphone", "Tablet", "Headphones", "Monitor"),
+  quantity_sold = c(15, NA, 30, 20, NA),
+  price = c(1000, 800, NA, NA, 300))
+
+sales_data[is.na(sales_data)] <- 0
+sales_data
+```
+
+<span style="color:green"> **Answer:** </span>
+
+## Recap
+
+-   `df[rows, columns]`: leave a side blank to keep everything, and never forget the comma.
+-   `[ ]` keeps a data frame; `[[ ]]` and `$` give you a vector.
+-   Conditions select rows. Combine them with `&`, `|`, and `!`, put a complete test on each side, and use `which()` when the column has `NA`s.
+-   To fix values, select them, then assign: `x[condition] <- new_value`. This works for codes, typos, names, and new columns.
+-   Count missing values before you remove anything, and remove rows only for the variables you need.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  What is the difference between `df["name"]` and `df[["name"]]`?
+2.  Why does `x > 2 & < 9` give an error?
+3.  What happens when you run `df[df$age > 24, ]` and `age` has a missing value?
+4.  Why is `ages[ages <= 0] <- NA` usually better than deleting those rows?
+5.  When would you *not* want to run `na.omit()` on a whole data frame?

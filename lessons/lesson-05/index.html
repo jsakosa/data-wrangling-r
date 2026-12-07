@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5: Data Pre-Processing Techniques Using Base R | Data Wrangling with R</title>
+<meta name="description" content="Course materials for Data Wrangling with R (ITAO 30250), taught by Dr. Josephine Sarpong Akosa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0c2340; --gold:#c9972c; --red:#be1e2d; --green:#00803c; --blue:#005ab4;
+          --ink:#212121; --mute:#6e7681; --paper:#f4f6f9; --line:#d6dce4; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Roboto, Arial, sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+  a { color:var(--blue); }
+  header { background:var(--navy); color:#fff; }
+  .wrap { max-width:960px; margin:0 auto; padding-left:24px; padding-right:24px; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:18px 0; }
+  .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; letter-spacing:.04em; font-size:14px; }
+  .brand small { display:block; font-weight:400; letter-spacing:0; opacity:.8; }
+  .back { color:#fff; opacity:.8; font-size:14px; text-decoration:none; }
+  .back:hover { opacity:1; text-decoration:underline; }
+  .hero { padding:40px 0 48px; }
+  .hero .code { font-family:'Roboto Mono', monospace; font-size:13px; color:var(--gold); letter-spacing:.06em; }
+  .hero h1 { margin:6px 0 10px; font-size:40px; line-height:1.15; }
+  .hero p { margin:0; max-width:640px; opacity:.85; }
+  .bar { width:64px; height:4px; background:var(--gold); margin:20px 0 0; }
+  main { padding:40px 0 56px; }
+  h2 { color:var(--gold); font-size:24px; margin:0 0 14px; }
+  section { margin-bottom:44px; }
+  .card { border:1px solid var(--line); border-top:3px solid var(--navy); border-radius:8px; padding:20px 24px; background:#fff; }
+  .objectives { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; }
+  .objectives li { position:relative; padding-left:26px; }
+  .objectives li::before { content:"\2713"; position:absolute; left:0; top:0; color:var(--green); font-weight:700; }
+  .lessons { display:grid; gap:14px; }
+  .lesson { display:flex; align-items:center; gap:18px; border:1px solid var(--line); border-radius:8px; padding:16px 20px; text-decoration:none; color:inherit; transition:border-color .15s, box-shadow .15s; }
+  .lesson:hover { border-color:var(--navy); box-shadow:0 2px 10px rgba(12,35,64,.08); }
+  .num { font-size:28px; font-weight:700; color:var(--blue); min-width:44px; }
+  .lesson h3 { margin:0; font-size:18px; color:var(--navy); }
+  .lesson p { margin:2px 0 0; color:var(--mute); font-size:14px; }
+  .note { color:var(--mute); font-size:14px; margin-top:12px; }
+  .books { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .books li { padding-left:16px; border-left:3px solid var(--line); }
+  footer { border-top:1px solid var(--line); padding:20px 0; color:var(--mute); font-size:13px; }
+  @media (max-width:700px) { .objectives { grid-template-columns:1fr; } .hero h1 { font-size:30px; } }
+  .mat { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .dl { display:flex; align-items:center; gap:14px; border:1px solid var(--line); border-radius:8px; padding:16px 18px; text-decoration:none; color:inherit; transition:border-color .15s, box-shadow .15s; }
+  .dl:hover { border-color:var(--navy); box-shadow:0 2px 10px rgba(12,35,64,.08); }
+  .ic { width:42px; height:42px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:12px; letter-spacing:.03em; flex:none; }
+  .dl h3 { margin:0; font-size:16px; color:var(--navy); }
+  .dl p { margin:2px 0 0; color:var(--mute); font-size:13px; }
+  main code { font-family:'Roboto Mono', monospace; font-size:.9em; background:#f1f3f6; padding:1px 4px; border-radius:3px; }
+  .mat3 { grid-template-columns:1fr 1fr 1fr; }
+  @media (max-width:700px) { .mat, .mat3 { grid-template-columns:1fr; } }
+  .pager { display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:18px; font-size:15px; }
+  .pager a { text-decoration:none; font-weight:500; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="../../">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <g fill="#fff">
+            <rect x="0.5" y="0.5" width="7" height="7" rx="1.2" transform="rotate(14 4 4)"/>
+            <rect x="9.5" y="0" width="7" height="7" rx="1.2" transform="rotate(-8 13 3.5)"/>
+            <rect x="18" y="0" width="7" height="7" rx="1.2"/>
+            <rect x="0" y="9" width="7" height="7" rx="1.2" transform="rotate(-12 3.5 12.5)"/>
+            <rect x="9" y="9" width="7" height="7" rx="1.2"/>
+            <rect x="18" y="9" width="7" height="7" rx="1.2"/>
+            <rect x="0" y="18" width="7" height="7" rx="1.2"/>
+            <rect x="9" y="18" width="7" height="7" rx="1.2"/>
+          </g>
+          <rect x="18" y="18" width="7" height="7" rx="1.2" fill="#c9972c"/>
+        </svg>
+        <span>DATA WRANGLING<small>with R</small></span>
+      </a>
+      <a class="back" href="../../">&larr; All lessons</a>
+    </div>
+    <div class="hero">
+      <div class="code">LESSON 05</div>
+      <h1>Data Pre-Processing Techniques Using Base R</h1>
+      <p>Data Wrangling with R &middot; Dr. Josephine Sarpong Akosa</p>
+      <div class="bar"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>About This Lesson</h2>
+    <div class="card">
+      <p style="margin:0">Finding problems in a new dataset is only half the job; this lesson fixes them with base R. Students select rows and columns of a data frame by position, by name, and with logical conditions, combine tests with <code>&amp;</code>, <code>|</code>, <code>xor()</code>, and <code>!</code>, and check them with <code>any()</code> and <code>all()</code>. They then change values in place with assignment: recoding impossible values to <code>NA</code>, cleaning inconsistent text, renaming columns, and creating new columns. The lesson closes with missing data and duplicate records, and three hands-on activities practice predicting output, cleaning a real dataset, and finding common subsetting bugs.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Learning Objectives</h2>
+    <p style="margin-top:0">By the end of this lesson, students will be able to:</p>
+    <ul class="objectives">
+<li>Subset data frames by rows, columns, or both, using positions, names, and the minus sign</li>
+<li>Explain the difference between <code>[ ]</code>, <code>[[ ]]</code>, and <code>$</code></li>
+<li>Filter rows with logical tests, <code>%in%</code>, and the Boolean operators <code>&amp;</code>, <code>|</code>, <code>xor()</code>, and <code>!</code></li>
+<li>Avoid the most common mistake with Boolean operators, and handle <code>NA</code> in conditions with <code>which()</code></li>
+<li>Change values with assignment: recode codes to <code>NA</code>, fix typos, rename columns, and add new columns</li>
+<li>Find, count, and remove missing values and duplicate records</li>
+</ul>
+  </section>
+
+  <section>
+    <h2>Materials</h2>
+    <div class="mat mat3">
+<a class="dl" href="Lesson-05-Slides.pdf">
+<div class="ic" style="background:var(--red)">PDF</div>
+<div><h3>Lecture Slides</h3><p>Data Pre-Processing Techniques Using Base R</p></div>
+</a>
+<a class="dl" href="Lesson-05-Data-Pre-Processing-Techniques-Using-Base-R.Rmd" download>
+<div class="ic" style="background:var(--blue)">.Rmd</div>
+<div><h3>Class Notebook</h3><p>Download it and complete the tasks in RStudio</p></div>
+</a>
+<a class="dl" href="Lesson-05-Data-Pre-Processing-Techniques-Using-Base-R.html">
+<div class="ic" style="background:var(--green)">HTML</div>
+<div><h3>Notebook Preview</h3><p>Read the class notebook in your browser, no download needed</p></div>
+</a>
+</div>
+</section>
+
+  <nav class="pager"><a href="../lesson-04/">&larr; Lesson 4</a><a href="../lesson-06/">Lesson 6 &rarr;</a></nav>
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Josephine Sarpong Akosa &middot; <a href="https://jsakosa.github.io/">jsakosa.github.io</a></div>
+</footer>
+</body>
+</html>
