@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Manipulation with the Tidyverse II</title>
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code{white-space: pre-wrap;}
+span.underline{text-decoration: underline;}
+span.smallcaps{font-variant: small-caps;}
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:1.43; color:#555; background:#fff; }
+a { color:#2fa4e7; text-decoration:none; } a:hover { color:#157ab5; text-decoration:underline; }
+.container { max-width:1170px; margin:0 auto; padding:0 15px; display:flex; gap:30px; }
+#TOC { flex:0 0 260px; position:sticky; top:20px; align-self:flex-start; max-height:calc(100vh - 40px); overflow-y:auto;
+       margin-top:20px; border:1px solid #ddd; border-radius:4px; font-size:14px; }
+#TOC ul { list-style:none; margin:0; padding:0; }
+#TOC li a { display:block; padding:7px 14px; color:#555; border-bottom:1px solid #eee; }
+#TOC li li a { padding-left:28px; font-size:13px; }
+#TOC li li li a { padding-left:42px; font-size:12px; }
+#TOC li a:hover { background:#eee; text-decoration:none; }
+#TOC li a.active { background:#2fa4e7; color:#fff; }
+main { flex:1 1 auto; min-width:0; padding-bottom:60px; }
+h1,h2,h3,h4,h5,h6 { color:#317eac; font-weight:500; line-height:1.1; }
+h1.title { font-size:38px; margin:20px 0 10px; }
+h3.subtitle { font-size:24px; margin:10px 0; }
+h4.date { font-size:18px; margin:10px 0 30px; }
+h4.author { font-size:18px; margin:10px 0 24px; }
+hr { border:0; border-top:1px solid #eee; margin:20px 0; }
+main h2 { font-size:30px; margin:30px 0 12px; padding-top:6px; }
+main h3 { font-size:24px; margin:24px 0 10px; }
+p { margin:0 0 10px; }
+pre { background:#f5f5f5; border:1px solid #ccc; border-radius:4px; padding:9.5px; font-size:13px; line-height:1.43;
+      overflow-x:auto; margin:0 0 10px; color:#333; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+code { font-family:Menlo, Monaco, Consolas, "Courier New", monospace; font-size:90%; color:#c7254e; background:#f9f2f4; padding:2px 4px; border-radius:4px; }
+pre.sourceCode, div.sourceCode { background:#f5f5f5; }
+div.sourceCode { border:1px solid #ccc; border-radius:4px; margin:0 0 10px; overflow-x:auto; }
+div.sourceCode pre { border:0; margin:0; }
+table { border-collapse:collapse; margin:10px 0 20px; max-width:100%; }
+main table:not([class]) { width:auto; min-width:50%; }
+th, td { padding:5px 10px; border-top:1px solid #ddd; vertical-align:top; }
+thead th { border-bottom:2px solid #ddd; border-top:0; color:#333; }
+caption { color:#777; text-align:left; padding:6px 0; caption-side:top; }
+.table-striped tbody tr:nth-of-type(odd) { background:#f9f9f9; }
+.table-hover tbody tr:hover { background:#f5f5f5; }
+blockquote { margin:0 0 20px; padding:10px 20px; border-left:5px solid #eee; font-size:16px; }
+blockquote p:last-child { margin:0; }
+img { max-width:100%; height:auto; }
+.figure { margin:10px 0 20px; } .caption, figcaption { color:#777; font-style:italic; margin-top:6px; }
+figure { margin:10px 0 20px; } figure img { display:block; }
+ul, ol { margin:0 0 10px; padding-left:28px; }
+li > ul, li > ol { margin-bottom:0; }
+img[style*="display: block"] { margin:10px auto 16px !important; }
+main > p > img:only-child, section > p > img:only-child { display:block; margin:10px 0 6px; }
+@media (max-width: 900px) { .container { display:block; } #TOC { position:static; max-height:none; } }
+</style>
+<script
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+type="text/javascript"></script>
+<style>
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tabs */
+.nav-pills > li > a { font-weight: 600; }
+.tab-content { padding: 10px 4px 0; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+.tabset-nav { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 14px; padding:0; list-style:none; }
+.tabset-nav button { font:inherit; font-weight:600; border:0; border-radius:4px; padding:8px 14px; background:none; color:#2fa4e7; cursor:pointer; }
+.tabset-nav button:hover { background:#eee; }
+.tabset-nav button.active { background:#2fa4e7; color:#fff; }
+.tabset > section { display:none; } .tabset > section.active { display:block; }
+.tabset > section > h3 { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+<nav id="TOC">
+<ul>
+<li><a href="#what-you-will-be-able-to-do"
+id="toc-what-you-will-be-able-to-do">What You Will Be Able to
+Do</a></li>
+<li><a href="#before-you-start" id="toc-before-you-start">Before You
+Start</a>
+<ul>
+<li><a href="#load-the-packages-and-read-the-data"
+id="toc-load-the-packages-and-read-the-data">Load the Packages and Read
+the Data</a></li>
+</ul></li>
+<li><a href="#the-pipe" id="toc-the-pipe">The Pipe</a>
+<ul>
+<li><a href="#how-the-pipe-works" id="toc-how-the-pipe-works">How the
+Pipe Works</a></li>
+<li><a href="#why-not-nest" id="toc-why-not-nest">Why Not Nest?</a></li>
+<li><a href="#two-pipes-and-a-shortcut"
+id="toc-two-pipes-and-a-shortcut">Two Pipes and a Shortcut</a></li>
+</ul></li>
+<li><a href="#your-turn-activity-7.1-pipe-it"
+id="toc-your-turn-activity-7.1-pipe-it">Your Turn: Activity 7.1, Pipe
+It</a></li>
+<li><a href="#mutate-create-modify-or-delete-columns"
+id="toc-mutate-create-modify-or-delete-columns"><code>mutate()</code>:
+Create, Modify, or Delete Columns</a>
+<ul>
+<li><a href="#create-a-column" id="toc-create-a-column">Create a
+Column</a></li>
+<li><a href="#modify-a-column" id="toc-modify-a-column">Modify a
+Column</a></li>
+<li><a href="#delete-a-column" id="toc-delete-a-column">Delete a
+Column</a></li>
+<li><a href="#useful-functions-inside-mutate"
+id="toc-useful-functions-inside-mutate">Useful Functions Inside
+<code>mutate()</code></a></li>
+<li><a href="#useful-string-functions"
+id="toc-useful-string-functions">Useful String Functions</a></li>
+</ul></li>
+<li><a href="#your-turn-activity-7.2-mutate-the-superrich"
+id="toc-your-turn-activity-7.2-mutate-the-superrich">Your Turn: Activity
+7.2, Mutate the Superrich</a>
+<ul>
+<li><a href="#before-you-go-on" id="toc-before-you-go-on">Before You Go
+On</a></li>
+</ul></li>
+<li><a href="#summarise-many-rows-to-one"
+id="toc-summarise-many-rows-to-one"><code>summarise()</code>: Many Rows
+to One</a>
+<ul>
+<li><a href="#the-na-trap" id="toc-the-na-trap">The <code>NA</code>
+Trap</a></li>
+<li><a href="#useful-summary-functions"
+id="toc-useful-summary-functions">Useful Summary Functions</a></li>
+</ul></li>
+<li><a href="#group_by-one-summary-per-group"
+id="toc-group_by-one-summary-per-group"><code>group_by()</code>: One
+Summary per Group</a>
+<ul>
+<li><a href="#what-group_by-stores" id="toc-what-group_by-stores">What
+<code>group_by()</code> Stores</a></li>
+<li><a href="#group_by-summarise"
+id="toc-group_by-summarise"><code>group_by()</code> +
+<code>summarise()</code></a></li>
+<li><a href="#two-ways-to-group-.by-or-group_by"
+id="toc-two-ways-to-group-.by-or-group_by">Two Ways to Group:
+<code>.by</code> or <code>group_by()</code></a></li>
+<li><a href="#two-groups-summarise-removes-only-the-last"
+id="toc-two-groups-summarise-removes-only-the-last">Two Groups:
+<code>summarise()</code> Removes Only the Last</a></li>
+<li><a href="#group_by-with-other-verbs"
+id="toc-group_by-with-other-verbs"><code>group_by()</code> with Other
+Verbs</a></li>
+</ul></li>
+<li><a href="#putting-it-together" id="toc-putting-it-together">Putting
+It Together</a></li>
+<li><a href="#your-turn-activity-7.3-crime-rates"
+id="toc-your-turn-activity-7.3-crime-rates">Your Turn: Activity 7.3,
+Crime Rates</a></li>
+<li><a href="#recap" id="toc-recap">Recap</a>
+<ul>
+<li><a href="#check-your-understanding"
+id="toc-check-your-understanding">Check your understanding</a></li>
+</ul></li>
+</ul>
+</nav>
+<main>
+<header>
+<h1 class="title">Data Manipulation with the Tidyverse II</h1>
+<h3 class="subtitle">ITAO 30250 – Data Wrangling With R</h3>
+</header>
+
+<div class="callout why">
+<p><span class="callout-title">Why this lesson</span> In Lesson 6 you
+used four <code>dplyr</code> verbs, <code>filter()</code>,
+<code>arrange()</code>, <code>select()</code>, and
+<code>rename()</code>, and saved the result after every step. Today you
+chain the steps together with the pipe, <code>|&gt;</code>, and add the
+verbs that do the real analysis: <code>mutate()</code> to create and
+change columns, <code>summarise()</code> to turn many rows into one
+summary, and <code>group_by()</code> to get one summary for each
+group.</p>
+</div>
+<h2 id="what-you-will-be-able-to-do">What You Will Be Able to Do</h2>
+<p>By the end of this lesson you should be able to:</p>
+<ol type="1">
+<li>Chain several steps together with the pipe, <code>|&gt;</code>, and
+read a pipe as “and then”.</li>
+<li>Create, modify, and delete columns with <code>mutate()</code>, one
+at a time or many at once with <code>across()</code>.</li>
+<li>Collapse many rows into one summary with <code>summarise()</code>,
+and handle missing values with <code>na.rm = TRUE</code>.</li>
+<li>Summarise each group with <code>group_by()</code> or
+<code>.by =</code>, and explain what <code>group_by()</code> stores and
+what <code>ungroup()</code> does.</li>
+<li>Combine all of these into one readable pipeline.</li>
+</ol>
+<p><strong>How to use this file:</strong> Run a code chunk by clicking
+the green arrow in its top-right corner, or place your cursor on a line
+and press <code>Ctrl + Enter</code> (Mac: <code>Cmd + Enter</code>).
+Type your answers in the empty chunks and under the numbered
+comments.</p>
+<div class="callout tip">
+<p><span class="callout-title">How to use this document outside of
+class</span> Run every code chunk yourself, in order, and read the
+output before moving on. Change something and run it again to see what
+happens.</p>
+</div>
+<h2 id="before-you-start">Before You Start</h2>
+<p>Download <code>billionaires.csv</code> and <code>crime.csv</code>
+from the course data page, <a
+href="https://jsakosa.github.io/data-wrangling-r/data/"
+class="uri">https://jsakosa.github.io/data-wrangling-r/data/</a>, and
+save them in a folder called <code>Data</code> next to this
+<code>.Rmd</code> file. They are the same files you used in Lessons 4 to
+6.</p>
+<p>You need the <code>tidyverse</code> and <code>janitor</code>
+packages. If you haven’t installed them yet, run these lines once in the
+Console (not in this file):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;tidyverse&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;janitor&quot;</span>)</span></code></pre></div>
+<h3 id="load-the-packages-and-read-the-data">Load the Packages and Read
+the Data</h3>
+<p>This time we clean the column names right away with
+<code>clean_names()</code>, so every name is lower case with underscores
+(<code>location.region</code> becomes <code>location_region</code>).
+<code>distinct()</code> is the <code>dplyr</code> version of
+<code>unique()</code>: it drops the 2 duplicate rows you found in Lesson
+5.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/billionaires.csv&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                            <span class="at">na.strings =</span> <span class="fu">c</span>(<span class="st">&quot;&quot;</span>, <span class="st">&quot;NA&quot;</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="ot">&lt;-</span> <span class="fu">clean_names</span>(billionaires_df)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="ot">&lt;-</span> <span class="fu">distinct</span>(billionaires_df)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(billionaires_df)</span></code></pre></div>
+<pre><code>## [1] 2614   22</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(billionaires_df)</span></code></pre></div>
+<pre><code>##  [1] &quot;name&quot;                     &quot;rank&quot;                     &quot;year&quot;
+##  [4] &quot;company_founded&quot;          &quot;company_name&quot;             &quot;company_relationship&quot;
+##  [7] &quot;company_sector&quot;           &quot;company_type&quot;             &quot;demographics_age&quot;
+## [10] &quot;demographics_gender&quot;      &quot;location_citizenship&quot;     &quot;location_country_code&quot;
+## [13] &quot;location_gdp&quot;             &quot;location_region&quot;          &quot;wealth_type&quot;
+## [16] &quot;wealth_worth_in_billions&quot; &quot;wealth_how_category&quot;      &quot;wealth_how_from_emerging&quot;
+## [19] &quot;wealth_how_industry&quot;      &quot;wealth_how_inherited&quot;     &quot;wealth_how_was_founder&quot;
+## [22] &quot;wealth_how_was_political&quot;</code></pre>
+<h2 id="the-pipe">The Pipe</h2>
+<p>Here is Lesson 6’s question again: <em>young self-made North
+Americans, youngest first, with short column names.</em> In Lesson 6 you
+saved the result after every step, so <code>young</code> was typed seven
+times.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>young_steps <span class="ot">&lt;-</span> <span class="fu">filter</span>(billionaires_df,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                      location_region <span class="sc">==</span> <span class="st">&quot;North America&quot;</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                      wealth_how_inherited <span class="sc">==</span> <span class="st">&quot;not inherited&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                      demographics_age <span class="sc">&gt;</span> <span class="dv">0</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                      demographics_age <span class="sc">&lt;=</span> <span class="dv">40</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>young_steps <span class="ot">&lt;-</span> <span class="fu">arrange</span>(young_steps, demographics_age)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>young_steps <span class="ot">&lt;-</span> <span class="fu">select</span>(young_steps, name, demographics_age,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                      location_citizenship, company_name)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>young_steps <span class="ot">&lt;-</span> <span class="fu">rename</span>(young_steps, <span class="at">age =</span> demographics_age,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                      <span class="at">citizenship =</span> location_citizenship,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                      <span class="at">company =</span> company_name)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(young_steps)</span></code></pre></div>
+<pre><code>##               name age   citizenship  company
+## 1  Mark Zuckerberg  29 United States Facebook
+## 2 Dustin Moskovitz  29 United States Facebook
+## 3     Drew Houston  30 United States  Dropbox
+## 4     Michael Dell  31 United States     Dell
+## 5       Jerry Yang  32 United States   Yahoo!
+## 6   Pierre Omidyar  33 United States     Ebay</code></pre>
+<h3 id="how-the-pipe-works">How the Pipe Works</h3>
+<p>The pipe, <code>|&gt;</code>, takes what is on its left and puts it
+into the <strong>first argument</strong> of the function on its
+right:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">You write</th>
+<th style="text-align: left;">R runs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>x |&gt; f()</code></td>
+<td style="text-align: left;"><code>f(x)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>x |&gt; f(y)</code></td>
+<td style="text-align: left;"><code>f(x, y)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>x |&gt; f(y) |&gt; g(z)</code></td>
+<td style="text-align: left;"><code>g(f(x, y), z)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Every <code>dplyr</code> verb takes the data frame first, so the
+verbs chain naturally. Read <code>|&gt;</code> as <strong>“and
+then”</strong>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Take billionaires_df, and then keep 2014, and then count the rows</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2014</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>()</span></code></pre></div>
+<pre><code>## [1] 1653</code></pre>
+<h3 id="why-not-nest">Why Not Nest?</h3>
+<p>Without saving each step, you could put one call inside another. R
+runs the innermost call first, so you have to read from the inside
+out:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">filter</span>(billionaires_df, year <span class="sc">==</span> <span class="dv">2014</span>))</span></code></pre></div>
+<pre><code>## [1] 1653</code></pre>
+<p>With four verbs, nesting gets hard to read: the first verb is buried
+in the middle, and its arguments end lines away from its name. The pipe
+writes the steps in the order they run.</p>
+<h3 id="two-pipes-and-a-shortcut">Two Pipes and a Shortcut</h3>
+<ul>
+<li><code>|&gt;</code> is the <strong>native pipe</strong>, built into R
+(version 4.1 and later). We use this one.</li>
+<li><code>%&gt;%</code> is the <strong>magrittr pipe</strong>, loaded
+with the tidyverse. It does the same job, and you will see it in older
+code online.</li>
+<li>Keyboard shortcut: <code>Ctrl + Shift + M</code> (Mac:
+<code>Cmd + Shift + M</code>). To make the shortcut type
+<code>|&gt;</code>, go to <em>Tools → Global Options → Code</em> and
+tick <strong>Use native pipe operator</strong>.</li>
+</ul>
+<div class="callout warn">
+<p><span class="callout-title">Watch out</span> Put one verb on each
+line and end each line with <code>|&gt;</code>. Don’t put
+<code>|&gt;</code> after the last step: R will wait for more, and the
+Console shows <code>+</code>. Press <code>Esc</code> to get out.</p>
+</div>
+<h2 id="your-turn-activity-7.1-pipe-it">Your Turn: Activity 7.1, Pipe
+It</h2>
+<p><strong>Task 1:</strong> The base R code below extracts young,
+self-made billionaires, excluding couples, from North America or Europe.
+They work in non-traded sectors and were on the Forbes list by the age
+of 40; invalid ages (0 or less) are excluded. Rewrite it with
+<code>filter()</code> and the pipe. How many rows are there?</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Base R approach</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>bil_under_40 <span class="ot">&lt;-</span> billionaires_df[</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  billionaires_df<span class="sc">$</span>wealth_how_category <span class="sc">==</span> <span class="st">&quot;Non-Traded Sectors&quot;</span> <span class="sc">&amp;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    billionaires_df<span class="sc">$</span>demographics_gender <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;female&quot;</span>, <span class="st">&quot;male&quot;</span>) <span class="sc">&amp;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    billionaires_df<span class="sc">$</span>location_region <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;North America&quot;</span>, <span class="st">&quot;Europe&quot;</span>) <span class="sc">&amp;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    billionaires_df<span class="sc">$</span>demographics_age <span class="sc">&lt;=</span> <span class="dv">40</span> <span class="sc">&amp;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    billionaires_df<span class="sc">$</span>demographics_age <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    billionaires_df<span class="sc">$</span>wealth_how_inherited <span class="sc">==</span> <span class="st">&quot;not inherited&quot;</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(bil_under_40)</span></code></pre></div>
+<pre><code>## [1] 4</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Now with the tidyverse and the pipe</span></span></code></pre></div>
+<p><strong>Task 2:</strong> Rewrite Lesson 6’s <code>young_steps</code>
+code above as <strong>one</strong> pipe, saved as <code>young</code>.
+Check that you get the same 28 rows.</p>
+<p><strong>Task 3:</strong> Rewrite this nested call as a pipe. Who is
+the oldest billionaire on the 2014 list?</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">select</span>(<span class="fu">arrange</span>(<span class="fu">filter</span>(billionaires_df, year <span class="sc">==</span> <span class="dv">2014</span>),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">desc</span>(demographics_age)),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>            name, demographics_age, location_citizenship), <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##                     name demographics_age location_citizenship
+## 1 David Rockefeller, Sr.               98        United States
+## 2          Karl Wlaschek               96              Austria
+## 3         Kirk Kerkorian               96        United States</code></pre>
+<p><strong>Task 4:</strong> Turn on the native pipe (<em>Tools → Global
+Options → Code → Use native pipe operator</em>). Then use the shortcut
+to write a pipe that counts the billionaires on the 1996 list.</p>
+<h2 id="mutate-create-modify-or-delete-columns"><code>mutate()</code>:
+Create, Modify, or Delete Columns</h2>
+<p><code>mutate()</code> adds columns that are functions of existing
+columns. The same function also <strong>modifies</strong> a column (use
+a name that already exists) and <strong>deletes</strong> a column (set
+it to <code>NULL</code>).</p>
+<p>For the small examples we use the seven 2014 billionaires from Lesson
+6, with short column names:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>top7 <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">name    =</span> <span class="fu">c</span>(<span class="st">&quot;Michele Ferrero&quot;</span>, <span class="st">&quot;Bill Gates&quot;</span>, <span class="st">&quot;Susanne Klatten&quot;</span>, <span class="st">&quot;Amancio Ortega&quot;</span>,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>              <span class="st">&quot;Christy Walton&quot;</span>, <span class="st">&quot;Li Ka-shing&quot;</span>, <span class="st">&quot;Yvonne Bauer&quot;</span>),</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">country =</span> <span class="fu">c</span>(<span class="st">&quot;ITA&quot;</span>, <span class="st">&quot;USA&quot;</span>, <span class="st">&quot;DEU&quot;</span>, <span class="st">&quot;ESP&quot;</span>, <span class="st">&quot;USA&quot;</span>, <span class="st">&quot;HKG&quot;</span>, <span class="st">&quot;DEU&quot;</span>),</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">age     =</span> <span class="fu">c</span>(<span class="dv">88</span>, <span class="dv">58</span>, <span class="dv">51</span>, <span class="dv">77</span>, <span class="dv">59</span>, <span class="dv">85</span>, <span class="dv">36</span>),</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">gender  =</span> <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>),</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">worth   =</span> <span class="fu">c</span>(<span class="fl">26.5</span>, <span class="fl">76.0</span>, <span class="fl">17.4</span>, <span class="fl">64.0</span>, <span class="fl">36.7</span>, <span class="fl">31.0</span>, <span class="fl">3.5</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>top7</span></code></pre></div>
+<pre><code>## # A tibble: 7 × 5
+##   name            country   age gender worth
+##   &lt;chr&gt;           &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;
+## 1 Michele Ferrero ITA        88 M       26.5
+## 2 Bill Gates      USA        58 M       76  
+## 3 Susanne Klatten DEU        51 F       17.4
+## 4 Amancio Ortega  ESP        77 M       64  
+## 5 Christy Walton  USA        59 F       36.7
+## 6 Li Ka-shing     HKG        85 M       31  
+## 7 Yvonne Bauer    DEU        36 F        3.5</code></pre>
+<h3 id="create-a-column">Create a Column</h3>
+<p>Write <code>new_name = formula</code>. The new column goes last
+unless you place it with <code>.after =</code> or
+<code>.before =</code>. Add <code>.keep = "none"</code> to keep only the
+new column (older code uses <code>transmute()</code> for this).</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(top7, <span class="at">born =</span> <span class="dv">2014</span> <span class="sc">-</span> age, <span class="at">.after =</span> age)</span></code></pre></div>
+<pre><code>## # A tibble: 7 × 6
+##   name            country   age  born gender worth
+##   &lt;chr&gt;           &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;
+## 1 Michele Ferrero ITA        88  1926 M       26.5
+## 2 Bill Gates      USA        58  1956 M       76  
+## 3 Susanne Klatten DEU        51  1963 F       17.4
+## 4 Amancio Ortega  ESP        77  1937 M       64  
+## 5 Christy Walton  USA        59  1955 F       36.7
+## 6 Li Ka-shing     HKG        85  1929 M       31  
+## 7 Yvonne Bauer    DEU        36  1978 F        3.5</code></pre>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(top7, <span class="at">born =</span> <span class="dv">2014</span> <span class="sc">-</span> age, <span class="at">.keep =</span> <span class="st">&quot;none&quot;</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 7 × 1
+##    born
+##   &lt;dbl&gt;
+## 1  1926
+## 2  1956
+## 3  1963
+## 4  1937
+## 5  1955
+## 6  1929
+## 7  1978</code></pre>
+<h3 id="modify-a-column">Modify a Column</h3>
+<p>Use a name that already exists, and the old values are replaced.
+<code>parse_number()</code> (from <code>readr</code>) drops everything
+that isn’t part of a number, such as <code>$</code> and commas:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">parse_number</span>(<span class="fu">c</span>(<span class="st">&quot;$18.50&quot;</span>, <span class="st">&quot;$58.70&quot;</span>, <span class="st">&quot;85,670&quot;</span>))</span></code></pre></div>
+<pre><code>## [1]    18.5    58.7 85670.0</code></pre>
+<p><code>across()</code> changes many columns at once:
+<code>across(which columns, what to do)</code>.
+<code>where(is.character)</code> picks every character column:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>top7 <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.character), as.factor)) <span class="sc">|&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">str</span>()</span></code></pre></div>
+<pre><code>## tibble [7 × 5] (S3: tbl_df/tbl/data.frame)
+##  $ name   : Factor w/ 7 levels &quot;Amancio Ortega&quot;,..: 5 2 6 1 3 4 7
+##  $ country: Factor w/ 5 levels &quot;DEU&quot;,&quot;ESP&quot;,&quot;HKG&quot;,..: 4 5 1 2 5 3 1
+##  $ age    : num [1:7] 88 58 51 77 59 85 36
+##  $ gender : Factor w/ 2 levels &quot;F&quot;,&quot;M&quot;: 2 2 1 2 1 2 1
+##  $ worth  : num [1:7] 26.5 76 17.4 64 36.7 31 3.5</code></pre>
+<h3 id="delete-a-column">Delete a Column</h3>
+<p>Set it to <code>NULL</code>. <code>select(top7, -gender)</code> does
+the same job.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(top7, <span class="at">gender =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 7 × 4
+##   name            country   age worth
+##   &lt;chr&gt;           &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt;
+## 1 Michele Ferrero ITA        88  26.5
+## 2 Bill Gates      USA        58  76  
+## 3 Susanne Klatten DEU        51  17.4
+## 4 Amancio Ortega  ESP        77  64  
+## 5 Christy Walton  USA        59  36.7
+## 6 Li Ka-shing     HKG        85  31  
+## 7 Yvonne Bauer    DEU        36   3.5</code></pre>
+<p>To delete many columns, combine <code>across()</code> with
+<code>~ NULL</code>. The <code>~</code> makes a small function: “replace
+each of these with <code>NULL</code>”.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(top7, <span class="fu">across</span>(<span class="fu">c</span>(age, gender), <span class="sc">~</span> <span class="cn">NULL</span>))</span></code></pre></div>
+<pre><code>## # A tibble: 7 × 3
+##   name            country worth
+##   &lt;chr&gt;           &lt;chr&gt;   &lt;dbl&gt;
+## 1 Michele Ferrero ITA      26.5
+## 2 Bill Gates      USA      76  
+## 3 Susanne Klatten DEU      17.4
+## 4 Amancio Ortega  ESP      64  
+## 5 Christy Walton  USA      36.7
+## 6 Li Ka-shing     HKG      31  
+## 7 Yvonne Bauer    DEU       3.5</code></pre>
+<h3 id="useful-functions-inside-mutate">Useful Functions Inside
+<code>mutate()</code></h3>
+<p>Any function that returns one value for each row works inside
+<code>mutate()</code>. The ones marked <strong>dplyr</strong> come with
+<code>dplyr</code>; the others are base R.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>+ - * / ^</code></td>
+<td style="text-align: left;">arithmetic</td>
+<td style="text-align: left;"><code>worth * 1000</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>cumsum()</code>,
+<code>cumprod()</code></td>
+<td style="text-align: left;">running sum, product</td>
+<td style="text-align: left;"><code>cumsum(worth)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>cummin()</code>,
+<code>cummax()</code></td>
+<td style="text-align: left;">running minimum, maximum</td>
+<td style="text-align: left;"><code>cummax(worth)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>cummean()</code> (dplyr)</td>
+<td style="text-align: left;">running mean</td>
+<td style="text-align: left;"><code>cummean(worth)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>cumall()</code>,
+<code>cumany()</code> (dplyr)</td>
+<td style="text-align: left;">running “all”, “any”</td>
+<td style="text-align: left;"><code>cumany(age &gt; 80)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ntile()</code> (dplyr)</td>
+<td style="text-align: left;">split into <em>n</em> equal groups</td>
+<td style="text-align: left;"><code>ntile(worth, 4)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>if_else()</code> (dplyr)</td>
+<td style="text-align: left;">one test, two answers</td>
+<td
+style="text-align: left;"><code>if_else(age &gt; 0, age, NA)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>case_when()</code> (dplyr)</td>
+<td style="text-align: left;">many tests, many answers</td>
+<td
+style="text-align: left;"><code>case_when(age &lt; 40 ~ "young")</code></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>top7 <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">worth_rank =</span> <span class="fu">min_rank</span>(<span class="fu">desc</span>(worth)),</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">size =</span> <span class="fu">case_when</span>(worth <span class="sc">&gt;=</span> <span class="dv">50</span> <span class="sc">~</span> <span class="st">&quot;50B and up&quot;</span>,</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>                          worth <span class="sc">&gt;=</span> <span class="dv">20</span> <span class="sc">~</span> <span class="st">&quot;20B to 50B&quot;</span>,</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>                          <span class="at">.default =</span> <span class="st">&quot;under 20B&quot;</span>),</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">over_80 =</span> <span class="fu">if_else</span>(age <span class="sc">&gt;</span> <span class="dv">80</span>, <span class="st">&quot;yes&quot;</span>, <span class="st">&quot;no&quot;</span>))</span></code></pre></div>
+<pre><code>## # A tibble: 7 × 8
+##   name            country   age gender worth worth_rank size       over_80
+##   &lt;chr&gt;           &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;      &lt;int&gt; &lt;chr&gt;      &lt;chr&gt;
+## 1 Michele Ferrero ITA        88 M       26.5          5 20B to 50B yes    
+## 2 Bill Gates      USA        58 M       76            1 50B and up no     
+## 3 Susanne Klatten DEU        51 F       17.4          6 under 20B  no     
+## 4 Amancio Ortega  ESP        77 M       64            2 50B and up no     
+## 5 Christy Walton  USA        59 F       36.7          3 20B to 50B no     
+## 6 Li Ka-shing     HKG        85 M       31            4 20B to 50B yes    
+## 7 Yvonne Bauer    DEU        36 F        3.5          7 under 20B  no     </code></pre>
+<h3 id="useful-string-functions">Useful String Functions</h3>
+<p>The <code>stringr</code> package (part of the tidyverse) cleans text
+columns. Use these functions inside <code>mutate()</code>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>str_to_upper()</code></td>
+<td style="text-align: left;">to upper case</td>
+<td style="text-align: left;"><code>"usa"</code> →
+<code>"USA"</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>str_to_lower()</code></td>
+<td style="text-align: left;">to lower case</td>
+<td style="text-align: left;"><code>"USA"</code> →
+<code>"usa"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>str_to_title()</code></td>
+<td style="text-align: left;">to title case</td>
+<td style="text-align: left;"><code>"bill gates"</code> →
+<code>"Bill Gates"</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>str_trim()</code></td>
+<td style="text-align: left;">remove spaces at the ends</td>
+<td style="text-align: left;"><code>" Software"</code> →
+<code>"Software"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>str_sub()</code></td>
+<td style="text-align: left;">take part of a string</td>
+<td style="text-align: left;"><code>str_sub("USA", 1, 2)</code> →
+<code>"US"</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>str_detect()</code></td>
+<td style="text-align: left;">does it contain a pattern?</td>
+<td style="text-align: left;"><code>str_detect("Gates", "G")</code> →
+<code>TRUE</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>str_replace()</code></td>
+<td style="text-align: left;">replace a pattern</td>
+<td style="text-align: left;"><code>str_replace("A-B", "-", "+")</code>
+→ <code>"A+B"</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>str_remove()</code></td>
+<td style="text-align: left;">delete a pattern</td>
+<td style="text-align: left;"><code>str_remove("Ohio3", "[0-9]")</code>
+→ <code>"Ohio"</code></td>
+</tr>
+</tbody>
+</table>
+<p>A real example: every value of <code>company_sector</code> starts
+with a space.</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">unique</span>(billionaires_df<span class="sc">$</span>company_sector), <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>## [1] &quot; Software&quot;       &quot; Finance&quot;        &quot; Communications&quot;</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">company_sector =</span> <span class="fu">str_trim</span>(company_sector)) <span class="sc">|&gt;</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(company_sector) <span class="sc">|&gt;</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
+<pre><code>## [1] &quot;Software&quot;       &quot;Finance&quot;        &quot;Communications&quot;</code></pre>
+<h2 id="your-turn-activity-7.2-mutate-the-superrich">Your Turn: Activity
+7.2, Mutate the Superrich</h2>
+<p>Use <code>billionaires_df</code> and the pipe. Don’t save over
+<code>billionaires_df</code> in these tasks; there is a chunk after the
+activity that does that.</p>
+<p><strong>Task 5:</strong> Create a column, <code>company_age</code>,
+that stores how old each billionaire’s company is today. Use
+<code>year(Sys.Date())</code> for the current year.</p>
+<ol type="a">
+<li>Place the new column right after <code>company_name</code>, in two
+different ways.</li>
+<li>Create the column without keeping the rest of the data.</li>
+<li>Sort part b from oldest to newest. What is odd about the oldest
+companies?</li>
+</ol>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">#a. Two ways to place it</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="co">#b. Keep only the new column</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="co">#c. Oldest first</span></span></code></pre></div>
+<p><strong>Task 6:</strong> The worth column,
+<code>wealth_worth_in_billions</code>, is text such as
+<code>"$18.50"</code>. Create a numeric column,
+<code>wealth_worth</code>, with <code>parse_number()</code>, placed
+after <code>wealth_worth_in_billions</code>. Check it with
+<code>summary()</code>.</p>
+<p><strong>Task 7:</strong> Convert all the character columns to factors
+with <code>across()</code>. How many columns are factors now?</p>
+<p><strong>Task 8:</strong> The logical columns
+<code>wealth_how_from_emerging</code>,
+<code>wealth_how_was_founder</code>, and
+<code>wealth_how_was_political</code> are <code>TRUE</code> in every
+row, so they tell us nothing. Check this with <code>table()</code>, then
+remove all three with <code>mutate()</code>.</p>
+<p><strong>Task 9:</strong> In Lesson 5 you found impossible ages: 0 or
+less. Create a column, <code>age</code>, that is <code>NA</code> where
+<code>demographics_age</code> is 0 or less and equal to
+<code>demographics_age</code> otherwise. Use <code>if_else()</code>. How
+many ages are now <code>NA</code>?</p>
+<h3 id="before-you-go-on">Before You Go On</h3>
+<p>Run this chunk. It saves the numeric worth and the cleaned ages from
+Tasks 6 and 9, and gives three columns shorter names, so the rest of the
+lesson can use them.</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="ot">&lt;-</span> billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">wealth_worth =</span> <span class="fu">parse_number</span>(wealth_worth_in_billions),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">age =</span> <span class="fu">if_else</span>(demographics_age <span class="sc">&gt;</span> <span class="dv">0</span>, demographics_age, <span class="cn">NA</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">gender =</span> demographics_gender,</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">region =</span> location_region,</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">country =</span> location_country_code)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(billionaires_df)</span></code></pre></div>
+<pre><code>## [1] 2614   24</code></pre>
+<h2 id="summarise-many-rows-to-one"><code>summarise()</code>: Many Rows
+to One</h2>
+<p><code>summarise()</code> (or <code>summarize()</code>, the same
+function) collapses all the rows into a one-row summary. Each
+<code>name = function</code> becomes a column, and each summary function
+takes many values and returns one.</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summarise</span>(billionaires_df,</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">n      =</span> <span class="fu">n</span>(),</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">avg    =</span> <span class="fu">round</span>(<span class="fu">mean</span>(wealth_worth), <span class="dv">2</span>),</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">median =</span> <span class="fu">median</span>(wealth_worth))</span></code></pre></div>
+<pre><code>##      n  avg median
+## 1 2614 3.53      2</code></pre>
+<h3 id="the-na-trap">The <code>NA</code> Trap</h3>
+<p>If a column has even one <code>NA</code>, <code>mean()</code> returns
+<code>NA</code>. Add <code>na.rm = TRUE</code> to skip the missing
+values, and report how many you skipped:</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summarise</span>(billionaires_df, <span class="at">avg_age =</span> <span class="fu">mean</span>(age))</span></code></pre></div>
+<pre><code>##   avg_age
+## 1      NA</code></pre>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summarise</span>(billionaires_df,</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">avg_age =</span> <span class="fu">mean</span>(age, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">missing =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(age)))</span></code></pre></div>
+<pre><code>##   avg_age missing
+## 1   62.58     385</code></pre>
+<p><code>median()</code>, <code>sum()</code>, <code>min()</code>,
+<code>max()</code>, <code>var()</code>, and <code>sd()</code> take
+<code>na.rm = TRUE</code> too.</p>
+<h3 id="useful-summary-functions">Useful Summary Functions</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">Returns</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>min()</code>,
+<code>max()</code></td>
+<td style="text-align: left;">smallest, largest</td>
+<td style="text-align: left;"><code>max(wealth_worth)</code></td>
+<td style="text-align: left;">76</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>mean()</code>,
+<code>median()</code></td>
+<td style="text-align: left;">centre</td>
+<td style="text-align: left;"><code>median(wealth_worth)</code></td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sum()</code></td>
+<td style="text-align: left;">total</td>
+<td style="text-align: left;"><code>sum(wealth_worth)</code></td>
+<td style="text-align: left;">9232.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>var()</code>, <code>sd()</code></td>
+<td style="text-align: left;">spread</td>
+<td style="text-align: left;"><code>sd(wealth_worth)</code></td>
+<td style="text-align: left;">5.09</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>first()</code>, <code>last()</code>
+(dplyr)</td>
+<td style="text-align: left;">first, last value</td>
+<td style="text-align: left;"><code>last(name)</code></td>
+<td style="text-align: left;">Zhu Wenchen</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>nth()</code> (dplyr)</td>
+<td style="text-align: left;">the <em>n</em>th value</td>
+<td style="text-align: left;"><code>nth(name, 4)</code></td>
+<td style="text-align: left;">Warren Buffett</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>n()</code> (dplyr)</td>
+<td style="text-align: left;">number of rows</td>
+<td style="text-align: left;"><code>n()</code></td>
+<td style="text-align: left;">2614</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>n_distinct()</code> (dplyr)</td>
+<td style="text-align: left;">number of different values</td>
+<td style="text-align: left;"><code>n_distinct(name)</code></td>
+<td style="text-align: left;">2077</td>
+</tr>
+</tbody>
+</table>
+<p>A test inside <code>sum()</code> counts the rows where it is
+<code>TRUE</code>: <code>sum(wealth_worth &gt;= 10)</code>.</p>
+<p><strong>Task 10:</strong> Find the mean and median net worth of the
+billionaires, and the number of billionaires worth $10 billion or more.
+Then find the mean and median <code>age</code>. What happens with the
+<code>NA</code>s, and how do you fix it?</p>
+<h2 id="group_by-one-summary-per-group"><code>group_by()</code>: One
+Summary per Group</h2>
+<h3 id="what-group_by-stores">What <code>group_by()</code> Stores</h3>
+<p><code>group_by()</code> does not change the data: the rows and their
+order stay the same. It adds a note that says which column defines the
+groups. Look for the <code># Groups:</code> line when the result
+prints.</p>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>by_country <span class="ot">&lt;-</span> <span class="fu">group_by</span>(top7, country)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>by_country</span></code></pre></div>
+<pre><code>## # A tibble: 7 × 5
+## # Groups:   country [5]
+##   name            country   age gender worth
+##   &lt;chr&gt;           &lt;chr&gt;   &lt;dbl&gt; &lt;chr&gt;  &lt;dbl&gt;
+## 1 Michele Ferrero ITA        88 M       26.5
+## 2 Bill Gates      USA        58 M       76  
+## 3 Susanne Klatten DEU        51 F       17.4
+## 4 Amancio Ortega  ESP        77 M       64  
+## 5 Christy Walton  USA        59 F       36.7
+## 6 Li Ka-shing     HKG        85 M       31  
+## 7 Yvonne Bauer    DEU        36 F        3.5</code></pre>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">group_vars</span>(by_country)   <span class="co"># the grouping column</span></span></code></pre></div>
+<pre><code>## [1] &quot;country&quot;</code></pre>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n_groups</span>(by_country)     <span class="co"># how many groups</span></span></code></pre></div>
+<pre><code>## [1] 5</code></pre>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">group_keys</span>(by_country)   <span class="co"># the groups, sorted</span></span></code></pre></div>
+<pre><code>## # A tibble: 5 × 1
+##   country
+##   &lt;chr&gt;
+## 1 DEU    
+## 2 ESP    
+## 3 HKG    
+## 4 ITA    
+## 5 USA    </code></pre>
+<p>The next verb reads the note and works on each group separately.</p>
+<h3 id="group_by-summarise"><code>group_by()</code> +
+<code>summarise()</code></h3>
+<p>Grouped data summarised gives one row per group. R
+<strong>splits</strong> the rows into groups, <strong>applies</strong>
+the summary to each, and <strong>combines</strong> the results:</p>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>by_country <span class="sc">|&gt;</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">total =</span> <span class="fu">sum</span>(worth))</span></code></pre></div>
+<pre><code>## # A tibble: 5 × 3
+##   country     n total
+##   &lt;chr&gt;   &lt;int&gt; &lt;dbl&gt;
+## 1 DEU         2  20.9
+## 2 ESP         1  64  
+## 3 HKG         1  31  
+## 4 ITA         1  26.5
+## 5 USA         2 112.7</code></pre>
+<p>With one grouping column, <code>summarise()</code> removes the note,
+so the result is not grouped.</p>
+<h3 id="two-ways-to-group-.by-or-group_by">Two Ways to Group:
+<code>.by</code> or <code>group_by()</code></h3>
+<p><code>summarise()</code>, <code>mutate()</code>,
+<code>filter()</code>, and <code>slice()</code> also have a
+<code>.by =</code> argument that groups for that one call only:</p>
+<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="co"># .by = : groups for this verb only; rows in order of first appearance</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n   =</span> <span class="fu">n</span>(),</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">avg =</span> <span class="fu">round</span>(<span class="fu">mean</span>(wealth_worth), <span class="dv">2</span>),</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> country) <span class="sc">|&gt;</span></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##   country   n  avg
+## 1     USA 903 3.92
+## 2     MEX  44 4.60
+## 3     CHE  51 3.31</code></pre>
+<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="co"># group_by(): rows sorted by group; the note stays until a verb removes it</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(country) <span class="sc">|&gt;</span></span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n   =</span> <span class="fu">n</span>(),</span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">avg =</span> <span class="fu">round</span>(<span class="fu">mean</span>(wealth_worth), <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 3 × 3
+##   country     n   avg
+##   &lt;chr&gt;   &lt;int&gt; &lt;dbl&gt;
+## 1 AGO         1  3.7 
+## 2 ARE         5  3.3 
+## 3 ARG        12  1.94</code></pre>
+<h3 id="two-groups-summarise-removes-only-the-last">Two Groups:
+<code>summarise()</code> Removes Only the Last</h3>
+<p>With two grouping columns, <code>summarise()</code> removes only the
+<strong>last</strong> one. The result is still grouped by the first, and
+R prints a message (not an error) to tell you.</p>
+<div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>step3 <span class="ot">&lt;-</span> billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(region <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;North America&quot;</span>, <span class="st">&quot;Europe&quot;</span>),</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>         wealth_how_inherited <span class="sc">==</span> <span class="st">&quot;not inherited&quot;</span>,</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>         age <span class="sc">&lt;=</span> <span class="dv">40</span>) <span class="sc">|&gt;</span></span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(wealth_type, gender) <span class="sc">|&gt;</span></span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">mean_wealth =</span> <span class="fu">round</span>(<span class="fu">mean</span>(wealth_worth), <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(mean_wealth))</span></code></pre></div>
+<pre><code>## `summarise()` has grouped output by &#39;wealth_type&#39;. You can override using the
+## `.groups` argument.</code></pre>
+<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>step3</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 4
+## # Groups:   wealth_type [4]
+##   wealth_type              gender     n mean_wealth
+##   &lt;chr&gt;                    &lt;chr&gt;  &lt;int&gt;       &lt;dbl&gt;
+## 1 founder non-finance      male      23        7.16
+## 2 executive                male       2        3.2 
+## 3 self-made finance        male       3        1.83
+## 4 privatized and resources male       5        1.62</code></pre>
+<p><strong>Task 11:</strong> Run the chunk below to get the top 3 rows
+of <code>step3</code>. Why do you get 4 rows? Fix it in two ways: with
+<code>ungroup()</code>, and with <code>.groups = "drop"</code> inside
+<code>summarise()</code>.</p>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">slice_head</span>(step3, <span class="at">n =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 4
+## # Groups:   wealth_type [4]
+##   wealth_type              gender     n mean_wealth
+##   &lt;chr&gt;                    &lt;chr&gt;  &lt;int&gt;       &lt;dbl&gt;
+## 1 executive                male       2        3.2 
+## 2 founder non-finance      male      23        7.16
+## 3 privatized and resources male       5        1.62
+## 4 self-made finance        male       3        1.83</code></pre>
+<h3 id="group_by-with-other-verbs"><code>group_by()</code> with Other
+Verbs</h3>
+<p><code>group_by()</code> works with <code>mutate()</code> and
+<code>filter()</code> too: functions such as <code>sum()</code> and
+<code>max()</code> are worked out within each group.</p>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Each person&#39;s share of the total wealth on their year&#39;s list</span></span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year) <span class="sc">|&gt;</span></span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> wealth_worth <span class="sc">/</span> <span class="fu">sum</span>(wealth_worth), <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(share, <span class="at">n =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb66-7"><a href="#cb66-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, year, share)</span></code></pre></div>
+<pre><code>## # A tibble: 3 × 3
+##   name            year share
+##   &lt;chr&gt;          &lt;int&gt; &lt;dbl&gt;
+## 1 Bill Gates      2001   3.4
+## 2 Warren Buffett  2001   1.9
+## 3 Bill Gates      1996   1.8</code></pre>
+<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The richest person each year (still grouped: ungroup() when done)</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="sc">|&gt;</span></span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year) <span class="sc">|&gt;</span></span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(wealth_worth <span class="sc">==</span> <span class="fu">max</span>(wealth_worth)) <span class="sc">|&gt;</span></span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, year, wealth_worth)</span></code></pre></div>
+<pre><code>## # A tibble: 3 × 3
+## # Groups:   year [3]
+##   name        year wealth_worth
+##   &lt;chr&gt;      &lt;int&gt;        &lt;dbl&gt;
+## 1 Bill Gates  1996         18.5
+## 2 Bill Gates  2001         58.7
+## 3 Bill Gates  2014         76  </code></pre>
+<p><strong>Task 12:</strong> For each country, find the number of
+billionaires and their average and median worth. Do it in two ways: (i)
+with the <code>.by =</code> argument of <code>summarise()</code>, and
+(ii) with <code>group_by()</code>. Sort the result so the country with
+the most billionaires comes first.</p>
+<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="co">#i. .by =</span></span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="co">#ii. group_by()</span></span></code></pre></div>
+<h2 id="putting-it-together">Putting It Together</h2>
+<p><strong>Task 13:</strong> Complete the following in one pipe, saved
+as <code>top_groups</code>:</p>
+<ol type="1">
+<li>Keep the billionaires from North America and Europe whose wealth was
+not inherited and who were at most 40 when they appeared on the Forbes
+list.</li>
+<li>Group them by type of billionaire (<code>wealth_type</code>) and
+gender.</li>
+<li>Find the number of people and their mean wealth in each group, and
+drop the groups.</li>
+<li>Sort by mean wealth, highest first.</li>
+<li>Keep the top 3 groups.</li>
+</ol>
+<h2 id="your-turn-activity-7.3-crime-rates">Your Turn: Activity 7.3,
+Crime Rates</h2>
+<p>The crime data has 2019 FBI counts of offenses for 8,105 U.S. cities.
+Write each part as a pipe where you can.</p>
+<ol type="1">
+<li>Import <code>crime.csv</code> (the column names are on line 13, so
+<code>skip = 12</code>), clean the names with
+<code>clean_names()</code>, and rename these columns as in Activity 6.3:
+<ul>
+<li><code>violent_crime</code> to <code>violent</code></li>
+<li><code>murder_and_nonnegligent_manslaughter</code> to
+<code>murder</code></li>
+<li><code>aggravated_assualt</code> to <code>assault</code> (the file
+spells it “assualt”)</li>
+<li><code>property_crime</code> to <code>property</code></li>
+<li><code>motor_vehicle_theft</code> to <code>vehicle_theft</code></li>
+</ul></li>
+<li>Some state names have a footnote number stuck to the end, such as
+<code>Alabama3</code>. Remove the numbers with a <code>stringr</code>
+function.</li>
+<li>Convert the columns to the right data type. Most counts are stored
+as text, such as <code>"85,670"</code>. Which count column did R already
+read as a number?</li>
+<li>Calculate crime rates: the number of reported crimes divided by the
+population, multiplied by 100,000. Start with <code>violent_rate</code>,
+then do every crime at once with <code>across()</code>.</li>
+<li>For each state, find the total number of violent crimes and the
+total population (use only cities where both are known), then the
+state’s violent crime rate. Which 5 states have the highest rate?</li>
+<li>Among cities with at least 100,000 people, which 5 have the highest
+violent crime rate?</li>
+</ol>
+<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="co">#1. Import, clean names, rename</span></span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="co">#2. Remove the footnote numbers from the state names</span></span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a><span class="co">#3. Data types: which columns are text?</span></span>
+<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-7"><a href="#cb71-7" aria-hidden="true" tabindex="-1"></a><span class="co">#4. Crime rates per 100,000 people</span></span>
+<span id="cb71-8"><a href="#cb71-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-9"><a href="#cb71-9" aria-hidden="true" tabindex="-1"></a><span class="co">#5. Violent crime rate by state</span></span>
+<span id="cb71-10"><a href="#cb71-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-11"><a href="#cb71-11" aria-hidden="true" tabindex="-1"></a><span class="co">#6. Big cities with the highest violent crime rate</span></span></code></pre></div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>The pipe: <code>x |&gt; f(y)</code> is the same as
+<code>f(x, y)</code>. Read it as “and then”, and put one verb on each
+line.</li>
+<li><code>mutate()</code> creates a column (new name), modifies one
+(existing name), or deletes one (<code>= NULL</code>).
+<code>across()</code> does the same thing to many columns.</li>
+<li><code>summarise()</code> collapses rows into one summary. Use
+<code>na.rm = TRUE</code> to skip <code>NA</code>s, and count what you
+skipped.</li>
+<li><code>group_by()</code> adds a note, not new rows. The next verb
+works on each group, so <code>summarise()</code> gives one row per
+group.</li>
+<li>Groups stick: use <code>ungroup()</code> or
+<code>.groups = "drop"</code>. For a single verb, <code>.by =</code>
+groups without leaving a note.</li>
+</ul>
+<h3 id="check-your-understanding">Check your understanding</h3>
+<p>Try to answer these without looking back. Then look back to
+check.</p>
+<ol type="1">
+<li>Rewrite <code>arrange(filter(df, x &gt; 1), y)</code> with the
+pipe.</li>
+<li>What is the difference between
+<code>mutate(df, age = age + 1)</code> and
+<code>mutate(df, age2 = age + 1)</code>?</li>
+<li>Why does <code>mean(age)</code> return <code>NA</code>, and what are
+two things you should do about it?</li>
+<li>What changes in the data when you run
+<code>group_by(df, country)</code>?</li>
+<li>After <code>group_by(year, country) |&gt; summarise(n = n())</code>,
+what is the result grouped by?</li>
+</ol>
+</main>
+</div>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#TOC a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  function spy() {
+    var current = 0;
+    targets.forEach(function (t, i) { if (t && t.offsetParent !== null && t.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', spy); spy();
+})();
+</script>
+<script>
+document.querySelectorAll('section.tabset').forEach(function (ts) {
+  var panes = Array.prototype.filter.call(ts.children, function (c) { return c.tagName === 'SECTION'; });
+  var nav = document.createElement('div'); nav.className = 'tabset-nav';
+  panes.forEach(function (p, i) {
+    var b = document.createElement('button'); b.innerHTML = p.querySelector('h3').innerHTML;
+    b.onclick = function () { panes.forEach(function (q, k) { q.classList.toggle('active', k === i); });
+      nav.querySelectorAll('button').forEach(function (x, k) { x.classList.toggle('active', k === i); }); };
+    nav.appendChild(b); if (i === 0) { b.classList.add('active'); p.classList.add('active'); }
+  });
+  ts.insertBefore(nav, panes[0]);
+});
+</script>
+</body>
+</html>

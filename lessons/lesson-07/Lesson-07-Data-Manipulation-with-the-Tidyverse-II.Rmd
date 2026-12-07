@@ -1,0 +1,582 @@
+---
+title: \Huge Data Manipulation with the Tidyverse II
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+In Lesson 6 you used four `dplyr` verbs, `filter()`, `arrange()`, `select()`, and `rename()`, and saved the result after every step. Today you chain the steps together with the pipe, `|>`, and add the verbs that do the real analysis: `mutate()` to create and change columns, `summarise()` to turn many rows into one summary, and `group_by()` to get one summary for each group.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Chain several steps together with the pipe, `|>`, and read a pipe as "and then".
+2.  Create, modify, and delete columns with `mutate()`, one at a time or many at once with `across()`.
+3.  Collapse many rows into one summary with `summarise()`, and handle missing values with `na.rm = TRUE`.
+4.  Summarise each group with `group_by()` or `.by =`, and explain what `group_by()` stores and what `ungroup()` does.
+5.  Combine all of these into one readable pipeline.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens.
+:::
+
+## Before You Start
+
+Download `billionaires.csv` and `crime.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save them in a folder called `Data` next to this `.Rmd` file. They are the same files you used in Lessons 4 to 6.
+
+You need the `tidyverse` and `janitor` packages. If you haven't installed them yet, run these lines once in the Console (not in this file):
+
+```{r, eval = FALSE}
+install.packages("tidyverse")
+install.packages("janitor")
+```
+
+### Load the Packages and Read the Data
+
+This time we clean the column names right away with `clean_names()`, so every name is lower case with underscores (`location.region` becomes `location_region`). `distinct()` is the `dplyr` version of `unique()`: it drops the 2 duplicate rows you found in Lesson 5.
+
+```{r read_data, message = FALSE}
+library(tidyverse)
+library(janitor)
+
+billionaires_df <- read.csv("./Data/billionaires.csv",
+                            na.strings = c("", "NA"))
+billionaires_df <- clean_names(billionaires_df)
+billionaires_df <- distinct(billionaires_df)
+
+dim(billionaires_df)
+names(billionaires_df)
+```
+
+## The Pipe
+
+Here is Lesson 6's question again: *young self-made North Americans, youngest first, with short column names.* In Lesson 6 you saved the result after every step, so `young` was typed seven times.
+
+```{r lesson6_steps}
+young_steps <- filter(billionaires_df,
+                      location_region == "North America",
+                      wealth_how_inherited == "not inherited",
+                      demographics_age > 0,
+                      demographics_age <= 40)
+young_steps <- arrange(young_steps, demographics_age)
+young_steps <- select(young_steps, name, demographics_age,
+                      location_citizenship, company_name)
+young_steps <- rename(young_steps, age = demographics_age,
+                      citizenship = location_citizenship,
+                      company = company_name)
+head(young_steps)
+```
+
+### How the Pipe Works
+
+The pipe, `|>`, takes what is on its left and puts it into the **first argument** of the function on its right:
+
+| You write | R runs |
+|:---|:---|
+| `x |> f()` | `f(x)` |
+| `x |> f(y)` | `f(x, y)` |
+| `x |> f(y) |> g(z)` | `g(f(x, y), z)` |
+
+Every `dplyr` verb takes the data frame first, so the verbs chain naturally. Read `|>` as **"and then"**:
+
+```{r pipe_small}
+# Take billionaires_df, and then keep 2014, and then count the rows
+billionaires_df |>
+  filter(year == 2014) |>
+  nrow()
+```
+
+### Why Not Nest?
+
+Without saving each step, you could put one call inside another. R runs the innermost call first, so you have to read from the inside out:
+
+```{r nested}
+nrow(filter(billionaires_df, year == 2014))
+```
+
+With four verbs, nesting gets hard to read: the first verb is buried in the middle, and its arguments end lines away from its name. The pipe writes the steps in the order they run.
+
+### Two Pipes and a Shortcut
+
+* `|>` is the **native pipe**, built into R (version 4.1 and later). We use this one.
+* `%>%` is the **magrittr pipe**, loaded with the tidyverse. It does the same job, and you will see it in older code online.
+* Keyboard shortcut: `Ctrl + Shift + M` (Mac: `Cmd + Shift + M`). To make the shortcut type `|>`, go to *Tools → Global Options → Code* and tick **Use native pipe operator**.
+
+::: {.callout .warn}
+<span class="callout-title">Watch out</span>
+Put one verb on each line and end each line with `|>`. Don't put `|>` after the last step: R will wait for more, and the Console shows `+`. Press `Esc` to get out.
+:::
+
+## Your Turn: Activity 7.1, Pipe It
+
+**Task 1:** The base R code below extracts young, self-made billionaires, excluding couples, from North America or Europe. They work in non-traded sectors and were on the Forbes list by the age of 40; invalid ages (0 or less) are excluded. Rewrite it with `filter()` and the pipe. How many rows are there?
+
+```{r task1_base}
+# Base R approach
+bil_under_40 <- billionaires_df[
+  billionaires_df$wealth_how_category == "Non-Traded Sectors" &
+    billionaires_df$demographics_gender %in% c("female", "male") &
+    billionaires_df$location_region %in% c("North America", "Europe") &
+    billionaires_df$demographics_age <= 40 &
+    billionaires_df$demographics_age > 0 &
+    billionaires_df$wealth_how_inherited == "not inherited",
+]
+nrow(bil_under_40)
+```
+
+```{r}
+# Now with the tidyverse and the pipe
+
+```
+
+**Task 2:** Rewrite Lesson 6's `young_steps` code above as **one** pipe, saved as `young`. Check that you get the same 28 rows.
+
+```{r}
+
+```
+
+**Task 3:** Rewrite this nested call as a pipe. Who is the oldest billionaire on the 2014 list?
+
+```{r task3_nested}
+head(select(arrange(filter(billionaires_df, year == 2014),
+                    desc(demographics_age)),
+            name, demographics_age, location_citizenship), 3)
+```
+
+```{r}
+
+```
+
+**Task 4:** Turn on the native pipe (*Tools → Global Options → Code → Use native pipe operator*). Then use the shortcut to write a pipe that counts the billionaires on the 1996 list.
+
+```{r}
+
+```
+
+## `mutate()`: Create, Modify, or Delete Columns
+
+`mutate()` adds columns that are functions of existing columns. The same function also **modifies** a column (use a name that already exists) and **deletes** a column (set it to `NULL`).
+
+For the small examples we use the seven 2014 billionaires from Lesson 6, with short column names:
+
+```{r top7}
+top7 <- tibble(
+  name    = c("Michele Ferrero", "Bill Gates", "Susanne Klatten", "Amancio Ortega",
+              "Christy Walton", "Li Ka-shing", "Yvonne Bauer"),
+  country = c("ITA", "USA", "DEU", "ESP", "USA", "HKG", "DEU"),
+  age     = c(88, 58, 51, 77, 59, 85, 36),
+  gender  = c("M", "M", "F", "M", "F", "M", "F"),
+  worth   = c(26.5, 76.0, 17.4, 64.0, 36.7, 31.0, 3.5)
+)
+top7
+```
+
+### Create a Column
+
+Write `new_name = formula`. The new column goes last unless you place it with `.after =` or `.before =`. Add `.keep = "none"` to keep only the new column (older code uses `transmute()` for this).
+
+```{r mutate_create}
+mutate(top7, born = 2014 - age, .after = age)
+
+mutate(top7, born = 2014 - age, .keep = "none")
+```
+
+### Modify a Column
+
+Use a name that already exists, and the old values are replaced. `parse_number()` (from `readr`) drops everything that isn't part of a number, such as `$` and commas:
+
+```{r mutate_modify}
+parse_number(c("$18.50", "$58.70", "85,670"))
+```
+
+`across()` changes many columns at once: `across(which columns, what to do)`. `where(is.character)` picks every character column:
+
+```{r mutate_across}
+top7 |>
+  mutate(across(where(is.character), as.factor)) |>
+  str()
+```
+
+### Delete a Column
+
+Set it to `NULL`. `select(top7, -gender)` does the same job.
+
+```{r mutate_delete}
+mutate(top7, gender = NULL)
+```
+
+To delete many columns, combine `across()` with `~ NULL`. The `~` makes a small function: "replace each of these with `NULL`".
+
+```{r mutate_delete_many}
+mutate(top7, across(c(age, gender), ~ NULL))
+```
+
+### Useful Functions Inside `mutate()`
+
+Any function that returns one value for each row works inside `mutate()`. The ones marked **dplyr** come with `dplyr`; the others are base R.
+
+| Function | What it does | Example |
+|:---|:---|:---|
+| `+ - * / ^` | arithmetic | `worth * 1000` |
+| `cumsum()`, `cumprod()` | running sum, product | `cumsum(worth)` |
+| `cummin()`, `cummax()` | running minimum, maximum | `cummax(worth)` |
+| `cummean()` (dplyr) | running mean | `cummean(worth)` |
+| `cumall()`, `cumany()` (dplyr) | running "all", "any" | `cumany(age > 80)` |
+| `ntile()` (dplyr) | split into *n* equal groups | `ntile(worth, 4)` |
+| `if_else()` (dplyr) | one test, two answers | `if_else(age > 0, age, NA)` |
+| `case_when()` (dplyr) | many tests, many answers | `case_when(age < 40 ~ "young")` |
+
+```{r mutate_helpers}
+top7 |>
+  mutate(worth_rank = min_rank(desc(worth)),
+         size = case_when(worth >= 50 ~ "50B and up",
+                          worth >= 20 ~ "20B to 50B",
+                          .default = "under 20B"),
+         over_80 = if_else(age > 80, "yes", "no"))
+```
+
+### Useful String Functions
+
+The `stringr` package (part of the tidyverse) cleans text columns. Use these functions inside `mutate()`.
+
+| Function | What it does | Example |
+|:---|:---|:---|
+| `str_to_upper()` | to upper case | `"usa"` → `"USA"` |
+| `str_to_lower()` | to lower case | `"USA"` → `"usa"` |
+| `str_to_title()` | to title case | `"bill gates"` → `"Bill Gates"` |
+| `str_trim()` | remove spaces at the ends | `" Software"` → `"Software"` |
+| `str_sub()` | take part of a string | `str_sub("USA", 1, 2)` → `"US"` |
+| `str_detect()` | does it contain a pattern? | `str_detect("Gates", "G")` → `TRUE` |
+| `str_replace()` | replace a pattern | `str_replace("A-B", "-", "+")` → `"A+B"` |
+| `str_remove()` | delete a pattern | `str_remove("Ohio3", "[0-9]")` → `"Ohio"` |
+
+A real example: every value of `company_sector` starts with a space.
+
+```{r str_trim}
+head(unique(billionaires_df$company_sector), 3)
+
+billionaires_df |>
+  mutate(company_sector = str_trim(company_sector)) |>
+  pull(company_sector) |>
+  unique() |>
+  head(3)
+```
+
+## Your Turn: Activity 7.2, Mutate the Superrich
+
+Use `billionaires_df` and the pipe. Don't save over `billionaires_df` in these tasks; there is a chunk after the activity that does that.
+
+**Task 5:** Create a column, `company_age`, that stores how old each billionaire's company is today. Use `year(Sys.Date())` for the current year.
+
+a.  Place the new column right after `company_name`, in two different ways.
+b.  Create the column without keeping the rest of the data.
+c.  Sort part b from oldest to newest. What is odd about the oldest companies?
+
+```{r}
+#a. Two ways to place it
+
+#b. Keep only the new column
+
+#c. Oldest first
+
+```
+
+**Task 6:** The worth column, `wealth_worth_in_billions`, is text such as `"$18.50"`. Create a numeric column, `wealth_worth`, with `parse_number()`, placed after `wealth_worth_in_billions`. Check it with `summary()`.
+
+```{r}
+
+```
+
+**Task 7:** Convert all the character columns to factors with `across()`. How many columns are factors now?
+
+```{r}
+
+```
+
+**Task 8:** The logical columns `wealth_how_from_emerging`, `wealth_how_was_founder`, and `wealth_how_was_political` are `TRUE` in every row, so they tell us nothing. Check this with `table()`, then remove all three with `mutate()`.
+
+```{r}
+
+```
+
+**Task 9:** In Lesson 5 you found impossible ages: 0 or less. Create a column, `age`, that is `NA` where `demographics_age` is 0 or less and equal to `demographics_age` otherwise. Use `if_else()`. How many ages are now `NA`?
+
+```{r}
+
+```
+
+### Before You Go On
+
+Run this chunk. It saves the numeric worth and the cleaned ages from Tasks 6 and 9, and gives three columns shorter names, so the rest of the lesson can use them.
+
+```{r save_columns}
+billionaires_df <- billionaires_df |>
+  mutate(wealth_worth = parse_number(wealth_worth_in_billions),
+         age = if_else(demographics_age > 0, demographics_age, NA)) |>
+  rename(gender = demographics_gender,
+         region = location_region,
+         country = location_country_code)
+dim(billionaires_df)
+```
+
+## `summarise()`: Many Rows to One
+
+`summarise()` (or `summarize()`, the same function) collapses all the rows into a one-row summary. Each `name = function` becomes a column, and each summary function takes many values and returns one.
+
+```{r summarise_one}
+summarise(billionaires_df,
+          n      = n(),
+          avg    = round(mean(wealth_worth), 2),
+          median = median(wealth_worth))
+```
+
+### The `NA` Trap
+
+If a column has even one `NA`, `mean()` returns `NA`. Add `na.rm = TRUE` to skip the missing values, and report how many you skipped:
+
+```{r summarise_na}
+summarise(billionaires_df, avg_age = mean(age))
+
+summarise(billionaires_df,
+          avg_age = mean(age, na.rm = TRUE),
+          missing = sum(is.na(age)))
+```
+
+`median()`, `sum()`, `min()`, `max()`, `var()`, and `sd()` take `na.rm = TRUE` too.
+
+### Useful Summary Functions
+
+| Function | Returns | Example | Result |
+|:---|:---|:---|:---|
+| `min()`, `max()` | smallest, largest | `max(wealth_worth)` | 76 |
+| `mean()`, `median()` | centre | `median(wealth_worth)` | 2 |
+| `sum()` | total | `sum(wealth_worth)` | 9232.5 |
+| `var()`, `sd()` | spread | `sd(wealth_worth)` | 5.09 |
+| `first()`, `last()` (dplyr) | first, last value | `last(name)` | Zhu Wenchen |
+| `nth()` (dplyr) | the *n*th value | `nth(name, 4)` | Warren Buffett |
+| `n()` (dplyr) | number of rows | `n()` | 2614 |
+| `n_distinct()` (dplyr) | number of different values | `n_distinct(name)` | 2077 |
+
+A test inside `sum()` counts the rows where it is `TRUE`: `sum(wealth_worth >= 10)`.
+
+**Task 10:** Find the mean and median net worth of the billionaires, and the number of billionaires worth \$10 billion or more. Then find the mean and median `age`. What happens with the `NA`s, and how do you fix it?
+
+```{r}
+
+```
+
+## `group_by()`: One Summary per Group
+
+### What `group_by()` Stores
+
+`group_by()` does not change the data: the rows and their order stay the same. It adds a note that says which column defines the groups. Look for the `# Groups:` line when the result prints.
+
+```{r group_store}
+by_country <- group_by(top7, country)
+by_country
+
+group_vars(by_country)   # the grouping column
+n_groups(by_country)     # how many groups
+group_keys(by_country)   # the groups, sorted
+```
+
+The next verb reads the note and works on each group separately.
+
+### `group_by()` + `summarise()`
+
+Grouped data summarised gives one row per group. R **splits** the rows into groups, **applies** the summary to each, and **combines** the results:
+
+```{r group_summarise}
+by_country |>
+  summarise(n = n(), total = sum(worth))
+```
+
+With one grouping column, `summarise()` removes the note, so the result is not grouped.
+
+### Two Ways to Group: `.by` or `group_by()`
+
+`summarise()`, `mutate()`, `filter()`, and `slice()` also have a `.by =` argument that groups for that one call only:
+
+```{r group_two_ways}
+# .by = : groups for this verb only; rows in order of first appearance
+billionaires_df |>
+  summarise(n   = n(),
+            avg = round(mean(wealth_worth), 2),
+            .by = country) |>
+  head(3)
+
+# group_by(): rows sorted by group; the note stays until a verb removes it
+billionaires_df |>
+  group_by(country) |>
+  summarise(n   = n(),
+            avg = round(mean(wealth_worth), 2)) |>
+  head(3)
+```
+
+### Two Groups: `summarise()` Removes Only the Last
+
+With two grouping columns, `summarise()` removes only the **last** one. The result is still grouped by the first, and R prints a message (not an error) to tell you.
+
+```{r two_groups}
+step3 <- billionaires_df |>
+  filter(region %in% c("North America", "Europe"),
+         wealth_how_inherited == "not inherited",
+         age <= 40) |>
+  group_by(wealth_type, gender) |>
+  summarise(n = n(),
+            mean_wealth = round(mean(wealth_worth), 2)) |>
+  arrange(desc(mean_wealth))
+step3
+```
+
+**Task 11:** Run the chunk below to get the top 3 rows of `step3`. Why do you get 4 rows? Fix it in two ways: with `ungroup()`, and with `.groups = "drop"` inside `summarise()`.
+
+```{r task11}
+slice_head(step3, n = 3)
+```
+
+```{r}
+
+```
+
+### `group_by()` with Other Verbs
+
+`group_by()` works with `mutate()` and `filter()` too: functions such as `sum()` and `max()` are worked out within each group.
+
+```{r group_other}
+# Each person's share of the total wealth on their year's list
+billionaires_df |>
+  group_by(year) |>
+  mutate(share = round(100 * wealth_worth / sum(wealth_worth), 1)) |>
+  ungroup() |>
+  slice_max(share, n = 3) |>
+  select(name, year, share)
+
+# The richest person each year (still grouped: ungroup() when done)
+billionaires_df |>
+  group_by(year) |>
+  filter(wealth_worth == max(wealth_worth)) |>
+  select(name, year, wealth_worth)
+```
+
+**Task 12:** For each country, find the number of billionaires and their average and median worth. Do it in two ways: (i) with the `.by =` argument of `summarise()`, and (ii) with `group_by()`. Sort the result so the country with the most billionaires comes first.
+
+```{r}
+#i. .by =
+
+#ii. group_by()
+
+```
+
+## Putting It Together
+
+**Task 13:** Complete the following in one pipe, saved as `top_groups`:
+
+1.  Keep the billionaires from North America and Europe whose wealth was not inherited and who were at most 40 when they appeared on the Forbes list.
+2.  Group them by type of billionaire (`wealth_type`) and gender.
+3.  Find the number of people and their mean wealth in each group, and drop the groups.
+4.  Sort by mean wealth, highest first.
+5.  Keep the top 3 groups.
+
+```{r}
+
+```
+
+## Your Turn: Activity 7.3, Crime Rates
+
+The crime data has 2019 FBI counts of offenses for 8,105 U.S. cities. Write each part as a pipe where you can.
+
+1.  Import `crime.csv` (the column names are on line 13, so `skip = 12`), clean the names with `clean_names()`, and rename these columns as in Activity 6.3:
+    * `violent_crime` to `violent`
+    * `murder_and_nonnegligent_manslaughter` to `murder`
+    * `aggravated_assualt` to `assault` (the file spells it "assualt")
+    * `property_crime` to `property`
+    * `motor_vehicle_theft` to `vehicle_theft`
+2.  Some state names have a footnote number stuck to the end, such as `Alabama3`. Remove the numbers with a `stringr` function.
+3.  Convert the columns to the right data type. Most counts are stored as text, such as `"85,670"`. Which count column did R already read as a number?
+4.  Calculate crime rates: the number of reported crimes divided by the population, multiplied by 100,000. Start with `violent_rate`, then do every crime at once with `across()`.
+5.  For each state, find the total number of violent crimes and the total population (use only cities where both are known), then the state's violent crime rate. Which 5 states have the highest rate?
+6.  Among cities with at least 100,000 people, which 5 have the highest violent crime rate?
+
+```{r activity_73}
+#1. Import, clean names, rename
+
+#2. Remove the footnote numbers from the state names
+
+#3. Data types: which columns are text?
+
+#4. Crime rates per 100,000 people
+
+#5. Violent crime rate by state
+
+#6. Big cities with the highest violent crime rate
+
+```
+
+## Recap
+
+-   The pipe: `x |> f(y)` is the same as `f(x, y)`. Read it as "and then", and put one verb on each line.
+-   `mutate()` creates a column (new name), modifies one (existing name), or deletes one (`= NULL`). `across()` does the same thing to many columns.
+-   `summarise()` collapses rows into one summary. Use `na.rm = TRUE` to skip `NA`s, and count what you skipped.
+-   `group_by()` adds a note, not new rows. The next verb works on each group, so `summarise()` gives one row per group.
+-   Groups stick: use `ungroup()` or `.groups = "drop"`. For a single verb, `.by =` groups without leaving a note.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  Rewrite `arrange(filter(df, x > 1), y)` with the pipe.
+2.  What is the difference between `mutate(df, age = age + 1)` and `mutate(df, age2 = age + 1)`?
+3.  Why does `mean(age)` return `NA`, and what are two things you should do about it?
+4.  What changes in the data when you run `group_by(df, country)`?
+5.  After `group_by(year, country) |> summarise(n = n())`, what is the result grouped by?
