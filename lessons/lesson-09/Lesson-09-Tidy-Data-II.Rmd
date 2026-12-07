@@ -1,0 +1,371 @@
+---
+title: \Huge Tidy Data II
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+In Lesson 8 you learned the three rules of tidy data and fixed column names that hold values with `pivot_longer()`. Two of the four signs of untidy data are still left: variables stored in rows, and two variables packed into one column. Today you fix them with `pivot_wider()`, which turns values into column names, and `separate()`, which splits one column into several. You also meet `unite()`, which joins several columns into one.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Explain why `pivot_wider()` and `pivot_longer()` undo each other.
+2.  Widen data with `pivot_wider()`, using `names_from` and `values_from`.
+3.  Name the new columns with `names_sep` or `names_glue`, and fill gaps with `values_fill`.
+4.  Explain what happens when two values compete for one cell, and how to fix it.
+5.  Split one column into several with `separate()`, and get numbers with `convert = TRUE`.
+6.  Join several columns into one with `unite()`.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens.
+:::
+
+## Before You Start
+
+You need `accidents.csv` from Lesson 8. If you don't have it, download it from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save it in a folder called `Data` next to this `.Rmd` file.
+
+You need the `tidyverse` package. If you haven't installed it yet, run this line once in the Console (not in this file):
+
+```{r, eval = FALSE}
+install.packages("tidyverse")
+```
+
+### Load the Packages and Read the Data
+
+`drivers_df` is the tidy accidents data from Lesson 8, Activity 8.3: one row per driver.
+
+```{r load, message = FALSE}
+library(tidyverse)
+
+accidents_df <- read.csv("./Data/accidents.csv")
+
+drivers_df <- accidents_df |>
+  pivot_longer(cols = !accident_id,
+               names_to = c("driver", ".value"),
+               names_sep = "_")
+head(drivers_df)
+```
+
+## Where We Left Off
+
+Tidy data has three rules: every variable is a column, every observation is a row, and every value is a cell. In Lesson 8 you met this table of four students, two tests, and two modules:
+
+```{r scores}
+scores <- tribble(
+  ~id, ~name,    ~sex_age, ~test_num, ~mod1, ~mod2,
+  1,   "John",   "m_16",   "test1",   76,    84,
+  2,   "Jane",   "f_18",   "test1",   88,    90,
+  3,   "Mike",   "m_17",   "test1",   78,    80,
+  4,   "Esther", "f_16",   "test1",   68,    75,
+  1,   "John",   "m_16",   "test2",   70,    78,
+  2,   "Jane",   "f_18",   "test2",   80,    85,
+  3,   "Mike",   "m_17",   "test2",   70,    75,
+  4,   "Esther", "f_16",   "test2",   70,    63
+)
+scores
+```
+
+It shows all four signs of untidy data:
+
+1.  **Values in the headers** (`mod1`, `mod2`). Fixed with `pivot_longer()` in Lesson 8.
+2.  **Variables in rows.** `test_num` holds the names `test1` and `test2`, which should be columns. Today: `pivot_wider()`.
+3.  **Two variables in one column.** `sex_age` holds sex and age. Today: `separate()`.
+4.  **Two kinds of observation.** Student facts repeat on every row. The fix is to split the table in two, which you will do later in the course.
+
+`pivot_longer()` and `pivot_wider()` undo each other. Neither layout is wrong: a wide table is easier to read, and a long table is easier to analyse. Pick the one the next step needs.
+
+## `pivot_wider()`: Values into Column Names
+
+`pivot_wider()` makes data **wider** by turning the values of one column into new column names. The general form is:
+
+```{r wider_syntax, eval = FALSE}
+pivot_wider(
+  data,          # the data to reshape
+  names_from,    # the column whose values become the new column names
+  values_from,   # the column (or columns) that fill the new cells
+  names_sep,     # what goes between pieces of a new name (default "_")
+  names_glue,    # a pattern for the new names, e.g. "{test_num}_{.value}"
+  values_fill    # what to put in cells that have no value (default NA)
+)
+```
+
+### Anatomy of `pivot_wider()`
+
+```{r wider_demo}
+bp_long <- tribble(
+  ~id, ~measure, ~value,
+  "A", "bp1",     100,
+  "B", "bp1",     140,
+  "B", "bp2",     115,
+  "A", "bp2",     120,
+  "A", "bp3",     105
+)
+
+bp_long |>
+  pivot_wider(names_from = measure,
+              values_from = value)
+```
+
+`names_from` gives the new column names and `values_from` fills the cells. Patient B has no `bp3`, so that cell is `NA`.
+
+### Fix Variables in Rows
+
+In `body`, `height` and `weight` are variables, but they are stored as values of `measure`, so each student is spread over two rows.
+
+```{r body}
+body <- tribble(
+  ~student, ~measure, ~value,
+  "Ana",    "height", 165,
+  "Ana",    "weight",  60,
+  "Ben",    "height", 180,
+  "Ben",    "weight",  75
+)
+body
+```
+
+### Widen Several Columns at Once
+
+`student_data` has one row per student **per test**. When `values_from` names more than one column, `pivot_wider()` pairs each of them with each value of `names_from`, so you get `mod1_test1`, `mod1_test2`, `mod2_test1`, and `mod2_test2`.
+
+```{r student_data}
+student_data <- tribble(
+  ~first_name, ~last_name, ~test_num, ~email,            ~mod1, ~mod2,
+  "John",      "Brown",    "test1",   "jbrown@nd.edu",    76,    84,
+  "Jane",      "Smith",    "test1",   "jsmith@nd.edu",    88,    90,
+  "Mike",      "Johnson",  "test1",   "mjohnson@nd.edu",  78,    80,
+  "Esther",    "Davis",    "test1",   "edavis@nd.edu",    68,    75,
+  "John",      "Brown",    "test2",   "jbrown@nd.edu",    70,    78,
+  "Jane",      "Smith",    "test2",   "jsmith@nd.edu",    80,    85,
+  "Mike",      "Johnson",  "test2",   "mjohnson@nd.edu",  70,    75,
+  "Esther",    "Davis",    "test2",   "edavis@nd.edu",    70,    63
+)
+student_data
+```
+
+### Name the New Columns
+
+| Add to `pivot_wider()` | New column names |
+|:---|:---|
+| nothing (default `"_"`) | `mod1_test1`, `mod1_test2`, `mod2_test1`, `mod2_test2` |
+| `names_sep = "."` | `mod1.test1`, `mod1.test2`, `mod2.test1`, `mod2.test2` |
+| `names_glue = "{test_num}_{.value}"` | `test1_mod1`, `test2_mod1`, `test1_mod2`, `test2_mod2` |
+| `names_vary = "slowest"` | `mod1_test1`, `mod2_test1`, `mod1_test2`, `mod2_test2` |
+
+In `names_glue`, `{.value}` stands for the `values_from` column and `{test_num}` for the value of the `names_from` column.
+
+### Missing and Repeated Values
+
+When a combination has no value, `pivot_wider()` puts `NA` in its cell. Use `values_fill` when a missing value really means something else, such as 0:
+
+```{r values_fill}
+bp_long |>
+  pivot_wider(names_from = measure,
+              values_from = value,
+              values_fill = 0)
+```
+
+::: {.callout .warn}
+<span class="callout-title">Two values for one cell</span>
+If one `id` has two rows for the same `measure`, `pivot_wider()` cannot pick one. It gives a warning and fills the cells with lists. Remove the duplicates first (for example with `distinct()`), or combine them with `values_fn = mean`.
+:::
+
+## Your Turn: Activity 9.1, Widen It
+
+**Task 1:** Make `body` one row per student, with `height` and `weight` columns.
+
+```{r}
+
+```
+
+**Task 2:** Widen `student_data` to one row per student with `names_from = test_num` and `values_from = c(mod1, mod2)`. Save it as `student_wide`. How many rows and columns does it have?
+
+```{r}
+
+```
+
+**Task 3:** Redo Task 2 twice: once with `names_sep = "."`, and once with `names_glue = "{test_num}_{.value}"`. How do the new column names change?
+
+```{r}
+
+```
+
+**Task 4:** Widen `drivers_df` back to one row per accident, with `names_from = driver` and `values_from = c(dob, status, passengers)`. Use `names_glue` so the new names match the original file (`driver1_dob`, ...). Check that you get 500 rows.
+
+```{r}
+
+```
+
+## `separate()`: Split One Column into Several
+
+`separate()` splits one column into several at a separator. The general form is:
+
+```{r separate_syntax, eval = FALSE}
+separate(
+  data,
+  col,             # the column to split
+  into,            # names for the new columns
+  sep,             # where to cut: a character, a pattern, or a position
+  convert = FALSE  # TRUE turns number-like text into numbers
+)
+```
+
+```{r patients}
+patients <- tribble(
+  ~ID1, ~ID2, ~age, ~height_weight,
+  "A",   12,   21,  "188_93",
+  "A",   13,   32,  "167_55",
+  "B",   14,   25,  "155_51",
+  "B",   15,   43,  "175_72"
+)
+
+patients2 <- patients |>
+  separate(col = height_weight,
+           into = c("height", "weight"),
+           sep = "_",
+           convert = TRUE)   # without this, height and weight stay text
+patients2
+```
+
+`sep` can be any separator:
+
+| Value | `sep` | Result |
+|:---|:---|:---|
+| `"jbrown@nd.edu"` | `"@"` | `"jbrown"`, `"nd.edu"` |
+| `"m_16"` | `"_"` | `"m"`, `"16"` |
+| `"2000-02-26"` | `"-"` | `"2000"`, `"02"`, `"26"` |
+| `"m16"` | `1` (a position) | `"m"`, `"16"` |
+
+A number in `sep` cuts after that many characters. Newer versions of `tidyr` also have `separate_wider_delim()` and `separate_wider_position()`, which do the same jobs.
+
+## `unite()`: Join Several Columns into One
+
+`unite()` does the opposite of `separate()`: it joins several columns into one. The general form is:
+
+```{r unite_syntax, eval = FALSE}
+unite(
+  data,
+  col,           # name of the new column
+  ...,           # the columns to join (any select() style)
+  sep = "_",     # what goes between the values
+  remove = TRUE  # FALSE keeps the original columns
+)
+```
+
+```{r unite_demo}
+patients3 <- patients2 |>
+  unite(col = ID,
+        c(ID1, ID2),
+        sep = "")
+patients3
+```
+
+The columns to join can be picked any way `select()` allows: `c(ID1, ID2)`, `1:2`, or `starts_with("ID")`. `separate()` and `unite()` undo each other.
+
+## Your Turn: Activity 9.2, Split and Join
+
+**Task 5:** Split the `email` column of `student_wide` (Task 2) into `username` and `domain` at `"@"`. Save the result as `student_wide`.
+
+```{r}
+
+```
+
+**Task 6:** Join `first_name` and `last_name` into one column, `full_name`, with a space between them. Then do it again with `remove = FALSE`. What changes?
+
+```{r}
+
+```
+
+**Task 7:** Split `sex_age` in `scores` into `sex` and a numeric `age`.
+
+```{r}
+
+```
+
+**Task 8:** In `drivers_df`, `status` holds two values, such as `"Died(3)"`. Split it into `outcome` and `severity` at the opening bracket (`sep = "\\("`; the two backslashes tell R the bracket is a plain character), then turn `severity` into a number with `parse_number()`. How many drivers died?
+
+```{r}
+
+```
+
+## Your Turn: Activity 9.3, Tidy the Scores
+
+Use Lessons 8 and 9 together. Write **one** pipe on `scores` that:
+
+1.  stacks `mod1` and `mod2` into `module` and `score`,
+2.  splits `sex_age` into `sex` and a numeric `age`,
+3.  widens `test_num` so each test is a column.
+
+**Task 9:** Save the result as `scores_tidy`. Check: 8 rows and the columns `id`, `name`, `sex`, `age`, `module`, `test1`, and `test2`.
+
+```{r}
+
+```
+
+## Recap
+
+-   `pivot_wider()` undoes `pivot_longer()`: `names_from` gives the new column names and `values_from` fills the cells.
+-   Name the new columns with `names_sep` or `names_glue`, and fill empty cells with `values_fill`.
+-   If two values compete for one cell, `pivot_wider()` warns and makes list-columns: remove the duplicates or use `values_fn`.
+-   `separate()` splits one column into several at `sep`; add `convert = TRUE` to get numbers.
+-   `unite()` joins several columns into one with `sep`; `remove = FALSE` keeps the originals.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  What do `names_from` and `values_from` do?
+2.  After `pivot_wider()`, why might some cells be `NA`? How can you fill them?
+3.  What does `pivot_wider()` do when an `id` has two values for the same name?
+4.  What does `convert = TRUE` do in `separate()`?
+5.  Which function undoes `separate()`, and which undoes `pivot_longer()`?

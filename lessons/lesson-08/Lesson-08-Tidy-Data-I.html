@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidy Data I</title>
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code{white-space: pre-wrap;}
+span.underline{text-decoration: underline;}
+span.smallcaps{font-variant: small-caps;}
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:1.43; color:#555; background:#fff; }
+a { color:#2fa4e7; text-decoration:none; } a:hover { color:#157ab5; text-decoration:underline; }
+.container { max-width:1170px; margin:0 auto; padding:0 15px; display:flex; gap:30px; }
+#TOC { flex:0 0 260px; position:sticky; top:20px; align-self:flex-start; max-height:calc(100vh - 40px); overflow-y:auto;
+       margin-top:20px; border:1px solid #ddd; border-radius:4px; font-size:14px; }
+#TOC ul { list-style:none; margin:0; padding:0; }
+#TOC li a { display:block; padding:7px 14px; color:#555; border-bottom:1px solid #eee; }
+#TOC li li a { padding-left:28px; font-size:13px; }
+#TOC li li li a { padding-left:42px; font-size:12px; }
+#TOC li a:hover { background:#eee; text-decoration:none; }
+#TOC li a.active { background:#2fa4e7; color:#fff; }
+main { flex:1 1 auto; min-width:0; padding-bottom:60px; }
+h1,h2,h3,h4,h5,h6 { color:#317eac; font-weight:500; line-height:1.1; }
+h1.title { font-size:38px; margin:20px 0 10px; }
+h3.subtitle { font-size:24px; margin:10px 0; }
+h4.date { font-size:18px; margin:10px 0 30px; }
+h4.author { font-size:18px; margin:10px 0 24px; }
+hr { border:0; border-top:1px solid #eee; margin:20px 0; }
+main h2 { font-size:30px; margin:30px 0 12px; padding-top:6px; }
+main h3 { font-size:24px; margin:24px 0 10px; }
+p { margin:0 0 10px; }
+pre { background:#f5f5f5; border:1px solid #ccc; border-radius:4px; padding:9.5px; font-size:13px; line-height:1.43;
+      overflow-x:auto; margin:0 0 10px; color:#333; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+code { font-family:Menlo, Monaco, Consolas, "Courier New", monospace; font-size:90%; color:#c7254e; background:#f9f2f4; padding:2px 4px; border-radius:4px; }
+pre.sourceCode, div.sourceCode { background:#f5f5f5; }
+div.sourceCode { border:1px solid #ccc; border-radius:4px; margin:0 0 10px; overflow-x:auto; }
+div.sourceCode pre { border:0; margin:0; }
+table { border-collapse:collapse; margin:10px 0 20px; max-width:100%; }
+main table:not([class]) { width:auto; min-width:50%; }
+th, td { padding:5px 10px; border-top:1px solid #ddd; vertical-align:top; }
+thead th { border-bottom:2px solid #ddd; border-top:0; color:#333; }
+caption { color:#777; text-align:left; padding:6px 0; caption-side:top; }
+.table-striped tbody tr:nth-of-type(odd) { background:#f9f9f9; }
+.table-hover tbody tr:hover { background:#f5f5f5; }
+blockquote { margin:0 0 20px; padding:10px 20px; border-left:5px solid #eee; font-size:16px; }
+blockquote p:last-child { margin:0; }
+img { max-width:100%; height:auto; }
+.figure { margin:10px 0 20px; } .caption, figcaption { color:#777; font-style:italic; margin-top:6px; }
+figure { margin:10px 0 20px; } figure img { display:block; }
+ul, ol { margin:0 0 10px; padding-left:28px; }
+li > ul, li > ol { margin-bottom:0; }
+img[style*="display: block"] { margin:10px auto 16px !important; }
+main > p > img:only-child, section > p > img:only-child { display:block; margin:10px 0 6px; }
+@media (max-width: 900px) { .container { display:block; } #TOC { position:static; max-height:none; } }
+</style>
+<script
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+type="text/javascript"></script>
+<style>
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tabs */
+.nav-pills > li > a { font-weight: 600; }
+.tab-content { padding: 10px 4px 0; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+.tabset-nav { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 14px; padding:0; list-style:none; }
+.tabset-nav button { font:inherit; font-weight:600; border:0; border-radius:4px; padding:8px 14px; background:none; color:#2fa4e7; cursor:pointer; }
+.tabset-nav button:hover { background:#eee; }
+.tabset-nav button.active { background:#2fa4e7; color:#fff; }
+.tabset > section { display:none; } .tabset > section.active { display:block; }
+.tabset > section > h3 { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+<nav id="TOC">
+<ul>
+<li><a href="#what-you-will-be-able-to-do"
+id="toc-what-you-will-be-able-to-do">What You Will Be Able to
+Do</a></li>
+<li><a href="#before-you-start" id="toc-before-you-start">Before You
+Start</a>
+<ul>
+<li><a href="#load-the-packages" id="toc-load-the-packages">Load the
+Packages</a></li>
+</ul></li>
+<li><a href="#what-is-tidy-data" id="toc-what-is-tidy-data">What Is Tidy
+Data?</a>
+<ul>
+<li><a href="#four-signs-of-untidy-data"
+id="toc-four-signs-of-untidy-data">Four Signs of Untidy Data</a></li>
+</ul></li>
+<li><a href="#your-turn-activity-8.1-tidy-or-not"
+id="toc-your-turn-activity-8.1-tidy-or-not">Your Turn: Activity 8.1,
+Tidy or Not?</a></li>
+<li><a href="#meet-tidyr" id="toc-meet-tidyr">Meet
+<code>tidyr</code></a>
+<ul>
+<li><a href="#wide-vs.-long" id="toc-wide-vs.-long">Wide
+vs. Long</a></li>
+</ul></li>
+<li><a href="#pivot_longer-column-names-into-values"
+id="toc-pivot_longer-column-names-into-values"><code>pivot_longer()</code>:
+Column Names into Values</a>
+<ul>
+<li><a href="#anatomy-of-pivot_longer"
+id="toc-anatomy-of-pivot_longer">Anatomy of
+<code>pivot_longer()</code></a></li>
+<li><a href="#how-pivoting-works" id="toc-how-pivoting-works">How
+Pivoting Works</a></li>
+<li><a href="#data-in-column-names-billboard"
+id="toc-data-in-column-names-billboard">Data in Column Names:
+<code>billboard</code></a></li>
+</ul></li>
+<li><a href="#your-turn-activity-8.2-billboard-hits"
+id="toc-your-turn-activity-8.2-billboard-hits">Your Turn: Activity 8.2,
+Billboard Hits</a></li>
+<li><a href="#harder-pivots" id="toc-harder-pivots">Harder Pivots</a>
+<ul>
+<li><a href="#many-variables-in-one-name-who2"
+id="toc-many-variables-in-one-name-who2">Many Variables in One Name:
+<code>who2</code></a></li>
+<li><a href="#names-and-values-mixed-household"
+id="toc-names-and-values-mixed-household">Names and Values Mixed:
+<code>household</code></a></li>
+</ul></li>
+<li><a href="#your-turn-activity-8.3-accidents"
+id="toc-your-turn-activity-8.3-accidents">Your Turn: Activity 8.3,
+Accidents</a></li>
+<li><a href="#recap" id="toc-recap">Recap</a>
+<ul>
+<li><a href="#check-your-understanding"
+id="toc-check-your-understanding">Check your understanding</a></li>
+</ul></li>
+</ul>
+</nav>
+<main>
+<header>
+<h1 class="title">Tidy Data I</h1>
+<h3 class="subtitle">ITAO 30250 – Data Wrangling With R</h3>
+</header>
+
+<div class="callout why">
+<p><span class="callout-title">Why this lesson</span> In Lessons 6 and 7
+every dataset already had one column per variable, so
+<code>filter()</code>, <code>mutate()</code>, <code>summarise()</code>,
+and <code>group_by()</code> just worked. Real data often comes in other
+layouts, built for data entry or for reading rather than for analysis.
+Today you learn what <strong>tidy data</strong> is, how to spot data
+that isn’t tidy, and how to fix one of the most common problems with
+<code>pivot_longer()</code> from the <code>tidyr</code> package.</p>
+</div>
+<h2 id="what-you-will-be-able-to-do">What You Will Be Able to Do</h2>
+<p>By the end of this lesson you should be able to:</p>
+<ol type="1">
+<li>State the three rules of tidy data and use the words variable,
+observation, and value.</li>
+<li>Spot untidy data and say which rule it breaks.</li>
+<li>Tell wide data from long data.</li>
+<li>Lengthen data with <code>pivot_longer()</code>, using
+<code>cols</code>, <code>names_to</code>, and
+<code>values_to</code>.</li>
+<li>Clean up after a pivot with <code>values_drop_na = TRUE</code> and
+<code>parse_number()</code>.</li>
+<li>Split column names that hold several pieces with
+<code>names_sep</code>, and use <code>".value"</code>.</li>
+</ol>
+<p><strong>How to use this file:</strong> Run a code chunk by clicking
+the green arrow in its top-right corner, or place your cursor on a line
+and press <code>Ctrl + Enter</code> (Mac: <code>Cmd + Enter</code>).
+Type your answers in the empty chunks and under the numbered
+comments.</p>
+<div class="callout tip">
+<p><span class="callout-title">How to use this document outside of
+class</span> Run every code chunk yourself, in order, and read the
+output before moving on. Change something and run it again to see what
+happens.</p>
+</div>
+<h2 id="before-you-start">Before You Start</h2>
+<p>Download <code>accidents.csv</code> from the course data page, <a
+href="https://jsakosa.github.io/data-wrangling-r/data/"
+class="uri">https://jsakosa.github.io/data-wrangling-r/data/</a>, and
+save it in a folder called <code>Data</code> next to this
+<code>.Rmd</code> file. The other datasets today
+(<code>billboard</code>, <code>who2</code>, and <code>household</code>)
+come with the <code>tidyr</code> package, which loads with the
+tidyverse.</p>
+<p>You need the <code>tidyverse</code> package. If you haven’t installed
+it yet, run this line once in the Console (not in this file):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;tidyverse&quot;</span>)</span></code></pre></div>
+<h3 id="load-the-packages">Load the Packages</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div>
+<h2 id="what-is-tidy-data">What Is Tidy Data?</h2>
+<p>The same data can be stored in many layouts. Here are three patients
+who each tried two treatments, stored three ways. Every table holds the
+same 6 numbers.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Layout 1: one column per treatment</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>trial_wide <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>name,          <span class="sc">~</span>A, <span class="sc">~</span>B,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;John Doe&quot;</span>,      <span class="dv">4</span>,  <span class="dv">2</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Jane Smith&quot;</span>,   <span class="dv">16</span>, <span class="dv">11</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Mary Johnson&quot;</span>,  <span class="dv">3</span>,  <span class="dv">1</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Layout 2: one column per patient</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>trial_by_patient <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>treatment, <span class="sc">~</span><span class="st">`</span><span class="at">John Doe</span><span class="st">`</span>, <span class="sc">~</span><span class="st">`</span><span class="at">Jane Smith</span><span class="st">`</span>, <span class="sc">~</span><span class="st">`</span><span class="at">Mary Johnson</span><span class="st">`</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;A&quot;</span>,                  <span class="dv">4</span>,            <span class="dv">16</span>,               <span class="dv">3</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;B&quot;</span>,                  <span class="dv">2</span>,            <span class="dv">11</span>,               <span class="dv">1</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Layout 3: one row per patient and treatment</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>trial <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>name,          <span class="sc">~</span>treatment, <span class="sc">~</span>result,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;John Doe&quot;</span>,     <span class="st">&quot;A&quot;</span>,         <span class="dv">4</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;John Doe&quot;</span>,     <span class="st">&quot;B&quot;</span>,         <span class="dv">2</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Jane Smith&quot;</span>,   <span class="st">&quot;A&quot;</span>,        <span class="dv">16</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Jane Smith&quot;</span>,   <span class="st">&quot;B&quot;</span>,        <span class="dv">11</span>,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Mary Johnson&quot;</span>, <span class="st">&quot;A&quot;</span>,         <span class="dv">3</span>,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Mary Johnson&quot;</span>, <span class="st">&quot;B&quot;</span>,         <span class="dv">1</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>trial_wide</span></code></pre></div>
+<pre><code>## # A tibble: 3 × 3
+##   name             A     B
+##   &lt;chr&gt;        &lt;dbl&gt; &lt;dbl&gt;
+## 1 John Doe         4     2
+## 2 Jane Smith      16    11
+## 3 Mary Johnson     3     1</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>trial_by_patient</span></code></pre></div>
+<pre><code>## # A tibble: 2 × 4
+##   treatment `John Doe` `Jane Smith` `Mary Johnson`
+##   &lt;chr&gt;          &lt;dbl&gt;        &lt;dbl&gt;          &lt;dbl&gt;
+## 1 A                  4           16              3
+## 2 B                  2           11              1</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>trial</span></code></pre></div>
+<pre><code>## # A tibble: 6 × 3
+##   name         treatment result
+##   &lt;chr&gt;        &lt;chr&gt;      &lt;dbl&gt;
+## 1 John Doe     A              4
+## 2 John Doe     B              2
+## 3 Jane Smith   A             16
+## 4 Jane Smith   B             11
+## 5 Mary Johnson A              3
+## 6 Mary Johnson B              1</code></pre>
+<p>Layout 3 is <strong>tidy</strong>. A dataset is tidy when it follows
+three rules:</p>
+<ol type="1">
+<li><strong>Each variable is a column</strong>, and each column is a
+variable.</li>
+<li><strong>Each observation is a row</strong>, and each row is an
+observation.</li>
+<li><strong>Each value is a cell</strong>, and each cell is a single
+value.</li>
+</ol>
+<p>Here a <strong>variable</strong> is a quantity you measure
+(<code>result</code>), an <strong>observation</strong> is all the
+measurements on one unit (Jane Smith on treatment A), and a
+<strong>value</strong> is one measurement (<code>B</code>, or
+<code>16</code>).</p>
+<p>Why bother? One layout means the same tools work every time, R works
+on whole columns at once, and the tidyverse functions all expect tidy
+data. With Layout 3, the Lesson 7 verbs just work:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>trial <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">avg =</span> <span class="fu">mean</span>(result), <span class="at">.by =</span> treatment)</span></code></pre></div>
+<pre><code>## # A tibble: 2 × 2
+##   treatment      avg
+##   &lt;chr&gt;        &lt;dbl&gt;
+## 1 A         7.666667
+## 2 B         4.666667</code></pre>
+<p>Try that with Layout 2: there is no <code>result</code> column to
+average.</p>
+<h3 id="four-signs-of-untidy-data">Four Signs of Untidy Data</h3>
+<p>Here are four students, two tests, and two modules, stored in a
+layout you will often see in spreadsheets:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>name,    <span class="sc">~</span>sex_age, <span class="sc">~</span>test_num, <span class="sc">~</span>mod1, <span class="sc">~</span>mod2,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span>,   <span class="st">&quot;John&quot;</span>,   <span class="st">&quot;m_16&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">76</span>,    <span class="dv">84</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,   <span class="st">&quot;Jane&quot;</span>,   <span class="st">&quot;f_18&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">88</span>,    <span class="dv">90</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="dv">3</span>,   <span class="st">&quot;Mike&quot;</span>,   <span class="st">&quot;m_17&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">78</span>,    <span class="dv">80</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">4</span>,   <span class="st">&quot;Esther&quot;</span>, <span class="st">&quot;f_16&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">68</span>,    <span class="dv">75</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span>,   <span class="st">&quot;John&quot;</span>,   <span class="st">&quot;m_16&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">70</span>,    <span class="dv">78</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,   <span class="st">&quot;Jane&quot;</span>,   <span class="st">&quot;f_18&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">80</span>,    <span class="dv">85</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="dv">3</span>,   <span class="st">&quot;Mike&quot;</span>,   <span class="st">&quot;m_17&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">70</span>,    <span class="dv">75</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="dv">4</span>,   <span class="st">&quot;Esther&quot;</span>, <span class="st">&quot;f_16&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">70</span>,    <span class="dv">63</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>scores</span></code></pre></div>
+<pre><code>## # A tibble: 8 × 6
+##      id name   sex_age test_num  mod1  mod2
+##   &lt;dbl&gt; &lt;chr&gt;  &lt;chr&gt;   &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt;
+## 1     1 John   m_16    test1       76    84
+## 2     2 Jane   f_18    test1       88    90
+## 3     3 Mike   m_17    test1       78    80
+## 4     4 Esther f_16    test1       68    75
+## 5     1 John   m_16    test2       70    78
+## 6     2 Jane   f_18    test2       80    85
+## 7     3 Mike   m_17    test2       70    75
+## 8     4 Esther f_16    test2       70    63</code></pre>
+<ol type="1">
+<li><strong>Values in the headers.</strong> <code>mod1</code> and
+<code>mod2</code> are values of one variable, <em>module</em>, not two
+variables.</li>
+<li><strong>Two variables in one column.</strong> <code>sex_age</code>
+holds sex <em>and</em> age, so <code>m_16</code> is two values in one
+cell.</li>
+<li><strong>Variables in rows and columns.</strong>
+<code>test_num</code> holds the names <code>test1</code> and
+<code>test2</code>; they should be columns.</li>
+<li><strong>Two kinds of observation in one table.</strong> Student
+facts (name, sex, age) repeat on every test row. Students and scores
+belong in separate tables.</li>
+</ol>
+<p>Today’s tool, <code>pivot_longer()</code>, fixes sign 1. In Lesson 9
+you fix sign 3 with <code>pivot_wider()</code> and sign 2 with
+<code>separate()</code>.</p>
+<h2 id="your-turn-activity-8.1-tidy-or-not">Your Turn: Activity 8.1,
+Tidy or Not?</h2>
+<p>For each table, say whether it is tidy. If it is not, say which rule
+it breaks and what the tidy version would look like. Run the chunk first
+to see the table.</p>
+<p><strong>Task 1:</strong></p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>country, <span class="sc">~</span><span class="st">`</span><span class="at">2019</span><span class="st">`</span>, <span class="sc">~</span><span class="st">`</span><span class="at">2020</span><span class="st">`</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ghana&quot;</span>,   <span class="dv">31</span>,      <span class="dv">32</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Peru&quot;</span>,    <span class="dv">33</span>,      <span class="dv">33</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>pop</span></code></pre></div>
+<pre><code>## # A tibble: 2 × 3
+##   country `2019` `2020`
+##   &lt;chr&gt;    &lt;dbl&gt;  &lt;dbl&gt;
+## 1 Ghana       31     32
+## 2 Peru        33     33</code></pre>
+<p><em>Your answer:</em></p>
+<p><strong>Task 2:</strong></p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>weather <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>city,    <span class="sc">~</span>weather,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Austin&quot;</span>, <span class="st">&quot;72, sunny&quot;</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Boise&quot;</span>,  <span class="st">&quot;55, rainy&quot;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>weather</span></code></pre></div>
+<pre><code>## # A tibble: 2 × 2
+##   city   weather
+##   &lt;chr&gt;  &lt;chr&gt;
+## 1 Austin 72, sunny
+## 2 Boise  55, rainy</code></pre>
+<p><em>Your answer:</em></p>
+<p><strong>Task 3:</strong></p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>body <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>student, <span class="sc">~</span>measure, <span class="sc">~</span>value,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ana&quot;</span>,    <span class="st">&quot;height&quot;</span>, <span class="dv">165</span>,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ana&quot;</span>,    <span class="st">&quot;weight&quot;</span>,  <span class="dv">60</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ben&quot;</span>,    <span class="st">&quot;height&quot;</span>, <span class="dv">180</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ben&quot;</span>,    <span class="st">&quot;weight&quot;</span>,  <span class="dv">75</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>body</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 3
+##   student measure value
+##   &lt;chr&gt;   &lt;chr&gt;   &lt;dbl&gt;
+## 1 Ana     height    165
+## 2 Ana     weight     60
+## 3 Ben     height    180
+## 4 Ben     weight     75</code></pre>
+<p><em>Your answer:</em></p>
+<p><strong>Task 4:</strong></p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>sales_by_year <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>name, <span class="sc">~</span>year, <span class="sc">~</span>sales,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ana&quot;</span>,  <span class="dv">2023</span>,  <span class="dv">12</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ana&quot;</span>,  <span class="dv">2024</span>,  <span class="dv">15</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ben&quot;</span>,  <span class="dv">2023</span>,   <span class="dv">9</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>sales_by_year</span></code></pre></div>
+<pre><code>## # A tibble: 3 × 3
+##   name   year sales
+##   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 Ana    2023    12
+## 2 Ana    2024    15
+## 3 Ben    2023     9</code></pre>
+<p><em>Your answer:</em></p>
+<h2 id="meet-tidyr">Meet <code>tidyr</code></h2>
+<p>The <code>tidyr</code> package loads with the tidyverse. Its four
+main functions change the <strong>layout</strong> of a dataset, not the
+data in it:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>pivot_longer()</code></td>
+<td style="text-align: left;">wide to long: column names become
+values</td>
+<td style="text-align: left;">today</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>pivot_wider()</code></td>
+<td style="text-align: left;">long to wide: values become column
+names</td>
+<td style="text-align: left;">Lesson 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>separate()</code></td>
+<td style="text-align: left;">splits one column into several</td>
+<td style="text-align: left;">Lesson 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>unite()</code></td>
+<td style="text-align: left;">glues several columns into one</td>
+<td style="text-align: left;">Lesson 9</td>
+</tr>
+</tbody>
+</table>
+<p>Older code uses <code>gather()</code> and <code>spread()</code>. They
+still run, but the pivot functions replace them.</p>
+<h3 id="wide-vs.-long">Wide vs. Long</h3>
+<p><code>trial_wide</code> is <strong>wide</strong>: 3 rows, and the
+treatments sit in the headers. <code>trial</code> is
+<strong>long</strong>: 6 rows, and the treatments are values in their
+own column. Both are fine to look at, but the tidyverse works best with
+long data.</p>
+<h2
+id="pivot_longer-column-names-into-values"><code>pivot_longer()</code>:
+Column Names into Values</h2>
+<p>The general form is:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pivot_longer</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  data,             <span class="co"># the data to reshape</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  cols,             <span class="co"># the columns to stack (same helpers as select())</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  names_to,         <span class="co"># name of the new column for the old column names</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  values_to,        <span class="co"># name of the new column for the cell values</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  names_sep,        <span class="co"># how to split names that hold several pieces</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  values_drop_na    <span class="co"># TRUE drops rows whose value is NA (default FALSE)</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h3 id="anatomy-of-pivot_longer">Anatomy of
+<code>pivot_longer()</code></h3>
+<p>Each salesperson’s monthly sales are in three columns,
+<code>Jan</code>, <code>Feb</code>, and <code>Mar</code>. The month is a
+variable stuck in the headers.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>sales <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>name,         <span class="sc">~</span>Jan, <span class="sc">~</span>Feb, <span class="sc">~</span>Mar,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Jane Doe&quot;</span>,    <span class="dv">1000</span>, <span class="dv">1100</span>, <span class="dv">1200</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;John Smith&quot;</span>,   <span class="dv">950</span>, <span class="dv">1050</span>, <span class="dv">1150</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Emily White&quot;</span>, <span class="dv">1200</span>, <span class="dv">1250</span>, <span class="dv">1300</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>sales <span class="sc">|&gt;</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> Jan<span class="sc">:</span>Mar,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_to =</span> <span class="st">&quot;month&quot;</span>,</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>               <span class="at">values_to =</span> <span class="st">&quot;sales&quot;</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 9 × 3
+##   name        month sales
+##   &lt;chr&gt;       &lt;chr&gt; &lt;dbl&gt;
+## 1 Jane Doe    Jan    1000
+## 2 Jane Doe    Feb    1100
+## 3 Jane Doe    Mar    1200
+## 4 John Smith  Jan     950
+## 5 John Smith  Feb    1050
+## 6 John Smith  Mar    1150
+## 7 Emily White Jan    1200
+## 8 Emily White Feb    1250
+## 9 Emily White Mar    1300</code></pre>
+<p><code>cols</code> picks the columns to stack, <code>names_to</code>
+names the new column that receives their <strong>names</strong>, and
+<code>values_to</code> names the new column that receives their
+<strong>cells</strong>.</p>
+<h3 id="how-pivoting-works">How Pivoting Works</h3>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>bp <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>bp1, <span class="sc">~</span>bp2,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;A&quot;</span>,  <span class="dv">100</span>,  <span class="dv">120</span>,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;B&quot;</span>,  <span class="dv">140</span>,  <span class="dv">115</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;C&quot;</span>,  <span class="dv">120</span>,  <span class="dv">125</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>bp <span class="sc">|&gt;</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> bp1<span class="sc">:</span>bp2,</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_to =</span> <span class="st">&quot;measure&quot;</span>,</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>               <span class="at">values_to =</span> <span class="st">&quot;value&quot;</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 6 × 3
+##   id    measure value
+##   &lt;chr&gt; &lt;chr&gt;   &lt;dbl&gt;
+## 1 A     bp1       100
+## 2 A     bp2       120
+## 3 B     bp1       140
+## 4 B     bp2       115
+## 5 C     bp1       120
+## 6 C     bp2       125</code></pre>
+<p>Three things happen:</p>
+<ol type="1">
+<li><strong>Rows repeat.</strong> Each <code>id</code> appears once for
+every pivoted column: 3 × 2 = 6 rows.</li>
+<li><strong>Names become values.</strong> <code>bp1</code> and
+<code>bp2</code> fill the new <code>measure</code> column.</li>
+<li><strong>Cells are unrolled.</strong> The numbers move, row by row,
+into <code>value</code>.</li>
+</ol>
+<h3 id="data-in-column-names-billboard">Data in Column Names:
+<code>billboard</code></h3>
+<p>The <code>billboard</code> dataset records the Billboard Top 100 rank
+of songs that entered the chart in 2000. Each row is a song. The first
+three columns (<code>artist</code>, <code>track</code>,
+<code>date.entered</code>) describe the song; the next 76 columns
+(<code>wk1</code> to <code>wk76</code>) hold its rank in each week on
+the chart. The week is a variable stuck in the headers, and the rank is
+in the cells.</p>
+<p><strong>Task 5:</strong> Look at <code>billboard</code> with
+<code>glimpse()</code>. Then lengthen it so that the week names go into
+a column called <code>week</code> and the ranks into a column called
+<code>rank</code>. Pick the week columns in three ways: by position
+(<code>4:ncol(billboard)</code>), by leaving out the first three
+(<code>!(1:3)</code>), and with <code>starts_with("wk")</code>. How many
+rows and columns does the result have?</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(billboard)</span></code></pre></div>
+<pre><code>## Rows: 317
+## Columns: 79
+## $ artist       &lt;chr&gt; &quot;2 Pac&quot;, &quot;2Ge+her&quot;, &quot;3 Doors Down&quot;, &quot;3 Doors Down&quot;, &quot;504 Boyz&quot;, &quot;98^0&quot;, …
+## $ track        &lt;chr&gt; &quot;Baby Don&#39;t Cry (Keep...&quot;, &quot;The Hardest Part Of ...&quot;, &quot;Kryptonite&quot;, &quot;Loser…
+## $ date.entered &lt;date&gt; 2000-02-26, 2000-09-02, 2000-04-08, 2000-10-21, 2000-04-15, 2000-08-19, …
+## $ wk1          &lt;dbl&gt; 87, 91, 81, 76, 57, 51, …
+## $ wk2          &lt;dbl&gt; 82, 87, 70, 76, 34, 39, …
+## $ wk3          &lt;dbl&gt; 72, 92, 68, 72, 25, 34, …
+## (wk4 to wk76 are not shown in this preview; run the chunk in RStudio to see them all)</code></pre>
+<p><strong>Task 6:</strong> Look at the <code>rank</code> column from
+Task 5. A song that left the chart before week 76 has <code>NA</code>
+for the later weeks. Redo the pivot with
+<code>values_drop_na = TRUE</code>, then use <code>parse_number()</code>
+(Lesson 7) to turn <code>week</code> into a number (<code>"wk1"</code>
+becomes <code>1</code>). Save the result as <code>billboard_long</code>.
+How many rows are left?</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="your-turn-activity-8.2-billboard-hits">Your Turn: Activity 8.2,
+Billboard Hits</h2>
+<p>Start from <code>billboard_long</code> (Task 6). Use pipes.</p>
+<p><strong>Task 7:</strong> How many rows does
+<code>billboard_long</code> have? Why is it fewer than 317 × 76?</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 8:</strong> Which song stayed on the chart for the most
+weeks? (Hint: <code>count()</code> the rows for each <code>artist</code>
+and <code>track</code>.)</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 9:</strong> Find each song’s best (lowest) rank and its
+number of weeks on the chart, with <code>summarise()</code> and
+<code>.by</code>. Sort from best to worst.</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 10:</strong> Which songs reached number 1? How many
+weeks did each spend there?</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="harder-pivots">Harder Pivots</h2>
+<h3 id="many-variables-in-one-name-who2">Many Variables in One Name:
+<code>who2</code></h3>
+<p>The <code>who2</code> dataset, from the World Health Organization,
+records tuberculosis diagnoses. <code>country</code> and
+<code>year</code> are already variables. The other 56 columns have names
+like <code>sp_m_014</code>, <code>ep_m_4554</code>, and
+<code>rel_f_65</code>. Each name has three pieces separated by
+<code>_</code>:</p>
+<ul>
+<li>the diagnosis method (<code>sp</code>, <code>rel</code>, or
+<code>ep</code>),</li>
+<li>the gender (<code>m</code> or <code>f</code>),</li>
+<li>the age group (<code>014</code> is 0 to 14, <code>1524</code> is 15
+to 24, …, <code>65</code> is 65 and over).</li>
+</ul>
+<p>So one column name holds three variables. Give <code>names_to</code>
+one new column name per piece, and tell <code>pivot_longer()</code>
+where to cut with <code>names_sep = "_"</code>.</p>
+<p><strong>Task 11:</strong> Look at <code>who2</code>. Then lengthen it
+so that the pieces of each column name go into <code>diagnosis</code>,
+<code>gender</code>, and <code>age</code>, and the cells go into
+<code>count</code>. Save it as <code>tb</code>. How many rows does
+<code>tb</code> have?</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(who2)</span></code></pre></div>
+<pre><code>## Rows: 7,240
+## Columns: 58
+## $ country    &lt;chr&gt; &quot;Afghanistan&quot;, &quot;Afghanistan&quot;, &quot;Afghanistan&quot;, &quot;Afghanistan&quot;, &quot;Afghanistan…
+## $ year       &lt;dbl&gt; 1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, …
+## $ sp_m_014   &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+## $ sp_m_1524  &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+## $ sp_m_2534  &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+## (the other 53 columns are not shown in this preview; run the chunk in RStudio to see them all)</code></pre>
+<h3 id="names-and-values-mixed-household">Names and Values Mixed:
+<code>household</code></h3>
+<p>The <code>household</code> dataset has five families, each with the
+names and dates of birth of up to two children. Its column names
+(<code>dob_child1</code>, <code>name_child2</code>, …) mix a
+<strong>variable name</strong> (<code>dob</code>, <code>name</code>)
+with a <strong>value</strong> of another variable (<code>child1</code>,
+<code>child2</code>).</p>
+<p>The special name <code>".value"</code> in <code>names_to</code> tells
+<code>pivot_longer()</code> to use that piece of the column name as the
+name of a new column, instead of as a value. It replaces
+<code>values_to</code>.</p>
+<p><strong>Task 12:</strong> Lengthen <code>household</code> so that
+there is one row per child, with columns <code>family</code>,
+<code>child</code>, <code>dob</code>, and <code>name</code>. Drop the
+missing children.</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>household</span></code></pre></div>
+<pre><code>## # A tibble: 5 × 5
+##   family dob_child1 dob_child2 name_child1 name_child2
+##    &lt;int&gt; &lt;date&gt;     &lt;date&gt;     &lt;chr&gt;       &lt;chr&gt;
+## 1      1 1998-11-26 2000-01-29 Susan       Jose
+## 2      2 1996-06-22 NA         Mark        &lt;NA&gt;
+## 3      3 2002-07-11 2004-04-05 Sam         Seth
+## 4      4 2004-10-10 2009-08-27 Craig       Khai
+## 5      5 2000-12-05 2005-02-28 Parker      Gracie</code></pre>
+<h2 id="your-turn-activity-8.3-accidents">Your Turn: Activity 8.3,
+Accidents</h2>
+<p><code>accidents.csv</code> describes 500 two-vehicle car accidents.
+For each accident it records, for both drivers, the date of birth
+(<code>dob</code>), the injury status (<code>status</code>: survived or
+died, with a severity from 0 = not injured to 3 = dead), and the number
+of passengers in the driver’s vehicle.</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>accidents_df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/accidents.csv&quot;</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(accidents_df)</span></code></pre></div>
+<pre><code>##   accident_id driver1_dob driver2_dob driver1_status driver2_status driver1_passengers
+## 1          A1     7/21/77      9/6/75        Died(3)    Survived(2)                  1
+## 2          A2     6/19/77    12/27/77    Survived(2)    Survived(2)                  0
+## 3          A3    12/26/75     11/2/76    Survived(2)    Survived(0)                  0
+## 4          A4     4/29/76     1/23/77    Survived(0)    Survived(2)                  1
+## 5          A5     6/26/77    10/25/76    Survived(1)        Died(3)                  0
+## 6          A6    12/28/77     5/16/78    Survived(1)    Survived(0)                  0
+##   driver2_passengers
+## 1                  1
+## 2                  0
+## 3                  1
+## 4                  2
+## 5                  1
+## 6                  1</code></pre>
+<p><strong>Task 13:</strong> Why is this data not tidy? Which rule does
+it break?</p>
+<p><em>Your answer:</em></p>
+<p><strong>Task 14:</strong> Lengthen <code>accidents_df</code> to one
+row per driver with <code>names_to = c("driver", ".value")</code>. Save
+it as <code>drivers_df</code>. Check that it has 1,000 rows.</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 15:</strong> Add a column
+<code>severity = parse_number(status)</code>. What does
+<code>"Died(3)"</code> become?</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 16:</strong> How many drivers died? How many were not
+injured (severity 0)?</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Tidy data: every variable is a column, every observation is a row,
+and every value is a cell.</li>
+<li>Signs of untidy data: values in the headers, two variables in one
+column, variables in both rows and columns, and two kinds of observation
+in one table.</li>
+<li><code>pivot_longer()</code> makes data longer: <code>cols</code>
+picks the columns to stack, <code>names_to</code> names the column for
+their names, and <code>values_to</code> names the column for their
+cells.</li>
+<li>After a pivot, <code>values_drop_na = TRUE</code> drops empty cells
+and <code>parse_number()</code> turns text like <code>"wk1"</code> into
+numbers.</li>
+<li>When a column name holds several pieces, <code>names_sep</code>
+splits it and <code>names_to = c(...)</code> names each piece;
+<code>".value"</code> keeps a piece as a column name.</li>
+</ul>
+<h3 id="check-your-understanding">Check your understanding</h3>
+<p>Try to answer these without looking back. Then look back to
+check.</p>
+<ol type="1">
+<li>State the three rules of tidy data.</li>
+<li>A table has columns <code>store</code>, <code>Q1</code>,
+<code>Q2</code>, <code>Q3</code>, <code>Q4</code>. Which rule does it
+break, and what <code>pivot_longer()</code> call fixes it?</li>
+<li>Why does <code>billboard</code> have so many <code>NA</code>s after
+pivoting, and how do you drop them?</li>
+<li>What does <code>names_sep = "_"</code> do?</li>
+<li>In <code>names_to = c(".value", "child")</code>, what does
+<code>".value"</code> mean?</li>
+</ol>
+</main>
+</div>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#TOC a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  function spy() {
+    var current = 0;
+    targets.forEach(function (t, i) { if (t && t.offsetParent !== null && t.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', spy); spy();
+})();
+</script>
+<script>
+document.querySelectorAll('section.tabset').forEach(function (ts) {
+  var panes = Array.prototype.filter.call(ts.children, function (c) { return c.tagName === 'SECTION'; });
+  var nav = document.createElement('div'); nav.className = 'tabset-nav';
+  panes.forEach(function (p, i) {
+    var b = document.createElement('button'); b.innerHTML = p.querySelector('h3').innerHTML;
+    b.onclick = function () { panes.forEach(function (q, k) { q.classList.toggle('active', k === i); });
+      nav.querySelectorAll('button').forEach(function (x, k) { x.classList.toggle('active', k === i); }); };
+    nav.appendChild(b); if (i === 0) { b.classList.add('active'); p.classList.add('active'); }
+  });
+  ts.insertBefore(nav, panes[0]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+---
+title: \Huge Tidy Data I
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+In Lessons 6 and 7 every dataset already had one column per variable, so `filter()`, `mutate()`, `summarise()`, and `group_by()` just worked. Real data often comes in other layouts, built for data entry or for reading rather than for analysis. Today you learn what **tidy data** is, how to spot data that isn't tidy, and how to fix one of the most common problems with `pivot_longer()` from the `tidyr` package.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  State the three rules of tidy data and use the words variable, observation, and value.
+2.  Spot untidy data and say which rule it breaks.
+3.  Tell wide data from long data.
+4.  Lengthen data with `pivot_longer()`, using `cols`, `names_to`, and `values_to`.
+5.  Clean up after a pivot with `values_drop_na = TRUE` and `parse_number()`.
+6.  Split column names that hold several pieces with `names_sep`, and use `".value"`.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens.
+:::
+
+## Before You Start
+
+Download `accidents.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save it in a folder called `Data` next to this `.Rmd` file. The other datasets today (`billboard`, `who2`, and `household`) come with the `tidyr` package, which loads with the tidyverse.
+
+You need the `tidyverse` package. If you haven't installed it yet, run this line once in the Console (not in this file):
+
+```{r, eval = FALSE}
+install.packages("tidyverse")
+```
+
+### Load the Packages
+
+```{r load, message = FALSE}
+library(tidyverse)
+```
+
+## What Is Tidy Data?
+
+The same data can be stored in many layouts. Here are three patients who each tried two treatments, stored three ways. Every table holds the same 6 numbers.
+
+```{r three_layouts}
+# Layout 1: one column per treatment
+trial_wide <- tribble(
+  ~name,          ~A, ~B,
+  "John Doe",      4,  2,
+  "Jane Smith",   16, 11,
+  "Mary Johnson",  3,  1
+)
+
+# Layout 2: one column per patient
+trial_by_patient <- tribble(
+  ~treatment, ~`John Doe`, ~`Jane Smith`, ~`Mary Johnson`,
+  "A",                  4,            16,               3,
+  "B",                  2,            11,               1
+)
+
+# Layout 3: one row per patient and treatment
+trial <- tribble(
+  ~name,          ~treatment, ~result,
+  "John Doe",     "A",         4,
+  "John Doe",     "B",         2,
+  "Jane Smith",   "A",        16,
+  "Jane Smith",   "B",        11,
+  "Mary Johnson", "A",         3,
+  "Mary Johnson", "B",         1
+)
+
+trial_wide
+trial_by_patient
+trial
+```
+
+Layout 3 is **tidy**. A dataset is tidy when it follows three rules:
+
+1.  **Each variable is a column**, and each column is a variable.
+2.  **Each observation is a row**, and each row is an observation.
+3.  **Each value is a cell**, and each cell is a single value.
+
+Here a **variable** is a quantity you measure (`result`), an **observation** is all the measurements on one unit (Jane Smith on treatment A), and a **value** is one measurement (`B`, or `16`).
+
+Why bother? One layout means the same tools work every time, R works on whole columns at once, and the tidyverse functions all expect tidy data. With Layout 3, the Lesson 7 verbs just work:
+
+```{r tidy_works}
+trial |>
+  summarise(avg = mean(result), .by = treatment)
+```
+
+Try that with Layout 2: there is no `result` column to average.
+
+### Four Signs of Untidy Data
+
+Here are four students, two tests, and two modules, stored in a layout you will often see in spreadsheets:
+
+```{r scores}
+scores <- tribble(
+  ~id, ~name,    ~sex_age, ~test_num, ~mod1, ~mod2,
+  1,   "John",   "m_16",   "test1",   76,    84,
+  2,   "Jane",   "f_18",   "test1",   88,    90,
+  3,   "Mike",   "m_17",   "test1",   78,    80,
+  4,   "Esther", "f_16",   "test1",   68,    75,
+  1,   "John",   "m_16",   "test2",   70,    78,
+  2,   "Jane",   "f_18",   "test2",   80,    85,
+  3,   "Mike",   "m_17",   "test2",   70,    75,
+  4,   "Esther", "f_16",   "test2",   70,    63
+)
+scores
+```
+
+1.  **Values in the headers.** `mod1` and `mod2` are values of one variable, *module*, not two variables.
+2.  **Two variables in one column.** `sex_age` holds sex *and* age, so `m_16` is two values in one cell.
+3.  **Variables in rows and columns.** `test_num` holds the names `test1` and `test2`; they should be columns.
+4.  **Two kinds of observation in one table.** Student facts (name, sex, age) repeat on every test row. Students and scores belong in separate tables.
+
+Today's tool, `pivot_longer()`, fixes sign 1. In Lesson 9 you fix sign 3 with `pivot_wider()` and sign 2 with `separate()`.
+
+## Your Turn: Activity 8.1, Tidy or Not?
+
+For each table, say whether it is tidy. If it is not, say which rule it breaks and what the tidy version would look like. Run the chunk first to see the table.
+
+**Task 1:**
+
+```{r tidy_q1}
+pop <- tribble(
+  ~country, ~`2019`, ~`2020`,
+  "Ghana",   31,      32,
+  "Peru",    33,      33
+)
+pop
+```
+
+*Your answer:*
+
+**Task 2:**
+
+```{r tidy_q2}
+weather <- tribble(
+  ~city,    ~weather,
+  "Austin", "72, sunny",
+  "Boise",  "55, rainy"
+)
+weather
+```
+
+*Your answer:*
+
+**Task 3:**
+
+```{r tidy_q3}
+body <- tribble(
+  ~student, ~measure, ~value,
+  "Ana",    "height", 165,
+  "Ana",    "weight",  60,
+  "Ben",    "height", 180,
+  "Ben",    "weight",  75
+)
+body
+```
+
+*Your answer:*
+
+**Task 4:**
+
+```{r tidy_q4}
+sales_by_year <- tribble(
+  ~name, ~year, ~sales,
+  "Ana",  2023,  12,
+  "Ana",  2024,  15,
+  "Ben",  2023,   9
+)
+sales_by_year
+```
+
+*Your answer:*
+
+## Meet `tidyr`
+
+The `tidyr` package loads with the tidyverse. Its four main functions change the **layout** of a dataset, not the data in it:
+
+| Function | What it does | When |
+|:---|:---|:---|
+| `pivot_longer()` | wide to long: column names become values | today |
+| `pivot_wider()` | long to wide: values become column names | Lesson 9 |
+| `separate()` | splits one column into several | Lesson 9 |
+| `unite()` | glues several columns into one | Lesson 9 |
+
+Older code uses `gather()` and `spread()`. They still run, but the pivot functions replace them.
+
+### Wide vs. Long
+
+`trial_wide` is **wide**: 3 rows, and the treatments sit in the headers. `trial` is **long**: 6 rows, and the treatments are values in their own column. Both are fine to look at, but the tidyverse works best with long data.
+
+## `pivot_longer()`: Column Names into Values
+
+The general form is:
+
+```{r pivot_syntax, eval = FALSE}
+pivot_longer(
+  data,             # the data to reshape
+  cols,             # the columns to stack (same helpers as select())
+  names_to,         # name of the new column for the old column names
+  values_to,        # name of the new column for the cell values
+  names_sep,        # how to split names that hold several pieces
+  values_drop_na    # TRUE drops rows whose value is NA (default FALSE)
+)
+```
+
+### Anatomy of `pivot_longer()`
+
+Each salesperson's monthly sales are in three columns, `Jan`, `Feb`, and `Mar`. The month is a variable stuck in the headers.
+
+```{r sales_demo}
+sales <- tribble(
+  ~name,         ~Jan, ~Feb, ~Mar,
+  "Jane Doe",    1000, 1100, 1200,
+  "John Smith",   950, 1050, 1150,
+  "Emily White", 1200, 1250, 1300
+)
+
+sales |>
+  pivot_longer(cols = Jan:Mar,
+               names_to = "month",
+               values_to = "sales")
+```
+
+`cols` picks the columns to stack, `names_to` names the new column that receives their **names**, and `values_to` names the new column that receives their **cells**.
+
+### How Pivoting Works
+
+```{r bp_demo}
+bp <- tribble(
+  ~id, ~bp1, ~bp2,
+  "A",  100,  120,
+  "B",  140,  115,
+  "C",  120,  125
+)
+
+bp |>
+  pivot_longer(cols = bp1:bp2,
+               names_to = "measure",
+               values_to = "value")
+```
+
+Three things happen:
+
+1.  **Rows repeat.** Each `id` appears once for every pivoted column: 3 × 2 = 6 rows.
+2.  **Names become values.** `bp1` and `bp2` fill the new `measure` column.
+3.  **Cells are unrolled.** The numbers move, row by row, into `value`.
+
+### Data in Column Names: `billboard`
+
+The `billboard` dataset records the Billboard Top 100 rank of songs that entered the chart in 2000. Each row is a song. The first three columns (`artist`, `track`, `date.entered`) describe the song; the next 76 columns (`wk1` to `wk76`) hold its rank in each week on the chart. The week is a variable stuck in the headers, and the rank is in the cells.
+
+**Task 5:** Look at `billboard` with `glimpse()`. Then lengthen it so that the week names go into a column called `week` and the ranks into a column called `rank`. Pick the week columns in three ways: by position (`4:ncol(billboard)`), by leaving out the first three (`!(1:3)`), and with `starts_with("wk")`. How many rows and columns does the result have?
+
+```{r billboard_pivot}
+glimpse(billboard)
+
+```
+
+**Task 6:** Look at the `rank` column from Task 5. A song that left the chart before week 76 has `NA` for the later weeks. Redo the pivot with `values_drop_na = TRUE`, then use `parse_number()` (Lesson 7) to turn `week` into a number (`"wk1"` becomes `1`). Save the result as `billboard_long`. How many rows are left?
+
+```{r billboard_long}
+
+```
+
+## Your Turn: Activity 8.2, Billboard Hits
+
+Start from `billboard_long` (Task 6). Use pipes.
+
+**Task 7:** How many rows does `billboard_long` have? Why is it fewer than 317 × 76?
+
+```{r}
+
+```
+
+**Task 8:** Which song stayed on the chart for the most weeks? (Hint: `count()` the rows for each `artist` and `track`.)
+
+```{r}
+
+```
+
+**Task 9:** Find each song's best (lowest) rank and its number of weeks on the chart, with `summarise()` and `.by`. Sort from best to worst.
+
+```{r}
+
+```
+
+**Task 10:** Which songs reached number 1? How many weeks did each spend there?
+
+```{r}
+
+```
+
+## Harder Pivots
+
+### Many Variables in One Name: `who2`
+
+The `who2` dataset, from the World Health Organization, records tuberculosis diagnoses. `country` and `year` are already variables. The other 56 columns have names like `sp_m_014`, `ep_m_4554`, and `rel_f_65`. Each name has three pieces separated by `_`:
+
+*   the diagnosis method (`sp`, `rel`, or `ep`),
+*   the gender (`m` or `f`),
+*   the age group (`014` is 0 to 14, `1524` is 15 to 24, ..., `65` is 65 and over).
+
+So one column name holds three variables. Give `names_to` one new column name per piece, and tell `pivot_longer()` where to cut with `names_sep = "_"`.
+
+**Task 11:** Look at `who2`. Then lengthen it so that the pieces of each column name go into `diagnosis`, `gender`, and `age`, and the cells go into `count`. Save it as `tb`. How many rows does `tb` have?
+
+```{r who2}
+glimpse(who2)
+
+```
+
+### Names and Values Mixed: `household`
+
+The `household` dataset has five families, each with the names and dates of birth of up to two children. Its column names (`dob_child1`, `name_child2`, ...) mix a **variable name** (`dob`, `name`) with a **value** of another variable (`child1`, `child2`).
+
+The special name `".value"` in `names_to` tells `pivot_longer()` to use that piece of the column name as the name of a new column, instead of as a value. It replaces `values_to`.
+
+**Task 12:** Lengthen `household` so that there is one row per child, with columns `family`, `child`, `dob`, and `name`. Drop the missing children.
+
+```{r household}
+household
+```
+
+## Your Turn: Activity 8.3, Accidents
+
+`accidents.csv` describes 500 two-vehicle car accidents. For each accident it records, for both drivers, the date of birth (`dob`), the injury status (`status`: survived or died, with a severity from 0 = not injured to 3 = dead), and the number of passengers in the driver's vehicle.
+
+```{r accidents_read}
+accidents_df <- read.csv("./Data/accidents.csv")
+head(accidents_df)
+```
+
+**Task 13:** Why is this data not tidy? Which rule does it break?
+
+*Your answer:*
+
+**Task 14:** Lengthen `accidents_df` to one row per driver with `names_to = c("driver", ".value")`. Save it as `drivers_df`. Check that it has 1,000 rows.
+
+```{r}
+
+```
+
+**Task 15:** Add a column `severity = parse_number(status)`. What does `"Died(3)"` become?
+
+```{r}
+
+```
+
+**Task 16:** How many drivers died? How many were not injured (severity 0)?
+
+```{r}
+
+```
+
+## Recap
+
+-   Tidy data: every variable is a column, every observation is a row, and every value is a cell.
+-   Signs of untidy data: values in the headers, two variables in one column, variables in both rows and columns, and two kinds of observation in one table.
+-   `pivot_longer()` makes data longer: `cols` picks the columns to stack, `names_to` names the column for their names, and `values_to` names the column for their cells.
+-   After a pivot, `values_drop_na = TRUE` drops empty cells and `parse_number()` turns text like `"wk1"` into numbers.
+-   When a column name holds several pieces, `names_sep` splits it and `names_to = c(...)` names each piece; `".value"` keeps a piece as a column name.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  State the three rules of tidy data.
+2.  A table has columns `store`, `Q1`, `Q2`, `Q3`, `Q4`. Which rule does it break, and what `pivot_longer()` call fixes it?
+3.  Why does `billboard` have so many `NA`s after pivoting, and how do you drop them?
+4.  What does `names_sep = "_"` do?
+5.  In `names_to = c(".value", "child")`, what does `".value"` mean?

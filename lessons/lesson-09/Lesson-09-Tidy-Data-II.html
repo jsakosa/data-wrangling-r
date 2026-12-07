@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidy Data II</title>
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code{white-space: pre-wrap;}
+span.underline{text-decoration: underline;}
+span.smallcaps{font-variant: small-caps;}
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:1.43; color:#555; background:#fff; }
+a { color:#2fa4e7; text-decoration:none; } a:hover { color:#157ab5; text-decoration:underline; }
+.container { max-width:1170px; margin:0 auto; padding:0 15px; display:flex; gap:30px; }
+#TOC { flex:0 0 260px; position:sticky; top:20px; align-self:flex-start; max-height:calc(100vh - 40px); overflow-y:auto;
+       margin-top:20px; border:1px solid #ddd; border-radius:4px; font-size:14px; }
+#TOC ul { list-style:none; margin:0; padding:0; }
+#TOC li a { display:block; padding:7px 14px; color:#555; border-bottom:1px solid #eee; }
+#TOC li li a { padding-left:28px; font-size:13px; }
+#TOC li li li a { padding-left:42px; font-size:12px; }
+#TOC li a:hover { background:#eee; text-decoration:none; }
+#TOC li a.active { background:#2fa4e7; color:#fff; }
+main { flex:1 1 auto; min-width:0; padding-bottom:60px; }
+h1,h2,h3,h4,h5,h6 { color:#317eac; font-weight:500; line-height:1.1; }
+h1.title { font-size:38px; margin:20px 0 10px; }
+h3.subtitle { font-size:24px; margin:10px 0; }
+h4.date { font-size:18px; margin:10px 0 30px; }
+h4.author { font-size:18px; margin:10px 0 24px; }
+hr { border:0; border-top:1px solid #eee; margin:20px 0; }
+main h2 { font-size:30px; margin:30px 0 12px; padding-top:6px; }
+main h3 { font-size:24px; margin:24px 0 10px; }
+p { margin:0 0 10px; }
+pre { background:#f5f5f5; border:1px solid #ccc; border-radius:4px; padding:9.5px; font-size:13px; line-height:1.43;
+      overflow-x:auto; margin:0 0 10px; color:#333; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+code { font-family:Menlo, Monaco, Consolas, "Courier New", monospace; font-size:90%; color:#c7254e; background:#f9f2f4; padding:2px 4px; border-radius:4px; }
+pre.sourceCode, div.sourceCode { background:#f5f5f5; }
+div.sourceCode { border:1px solid #ccc; border-radius:4px; margin:0 0 10px; overflow-x:auto; }
+div.sourceCode pre { border:0; margin:0; }
+table { border-collapse:collapse; margin:10px 0 20px; max-width:100%; }
+main table:not([class]) { width:auto; min-width:50%; }
+th, td { padding:5px 10px; border-top:1px solid #ddd; vertical-align:top; }
+thead th { border-bottom:2px solid #ddd; border-top:0; color:#333; }
+caption { color:#777; text-align:left; padding:6px 0; caption-side:top; }
+.table-striped tbody tr:nth-of-type(odd) { background:#f9f9f9; }
+.table-hover tbody tr:hover { background:#f5f5f5; }
+blockquote { margin:0 0 20px; padding:10px 20px; border-left:5px solid #eee; font-size:16px; }
+blockquote p:last-child { margin:0; }
+img { max-width:100%; height:auto; }
+.figure { margin:10px 0 20px; } .caption, figcaption { color:#777; font-style:italic; margin-top:6px; }
+figure { margin:10px 0 20px; } figure img { display:block; }
+ul, ol { margin:0 0 10px; padding-left:28px; }
+li > ul, li > ol { margin-bottom:0; }
+img[style*="display: block"] { margin:10px auto 16px !important; }
+main > p > img:only-child, section > p > img:only-child { display:block; margin:10px 0 6px; }
+@media (max-width: 900px) { .container { display:block; } #TOC { position:static; max-height:none; } }
+</style>
+<script
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+type="text/javascript"></script>
+<style>
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tabs */
+.nav-pills > li > a { font-weight: 600; }
+.tab-content { padding: 10px 4px 0; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+.tabset-nav { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 14px; padding:0; list-style:none; }
+.tabset-nav button { font:inherit; font-weight:600; border:0; border-radius:4px; padding:8px 14px; background:none; color:#2fa4e7; cursor:pointer; }
+.tabset-nav button:hover { background:#eee; }
+.tabset-nav button.active { background:#2fa4e7; color:#fff; }
+.tabset > section { display:none; } .tabset > section.active { display:block; }
+.tabset > section > h3 { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+<nav id="TOC">
+<ul>
+<li><a href="#what-you-will-be-able-to-do"
+id="toc-what-you-will-be-able-to-do">What You Will Be Able to
+Do</a></li>
+<li><a href="#before-you-start" id="toc-before-you-start">Before You
+Start</a>
+<ul>
+<li><a href="#load-the-packages-and-read-the-data"
+id="toc-load-the-packages-and-read-the-data">Load the Packages and Read
+the Data</a></li>
+</ul></li>
+<li><a href="#where-we-left-off" id="toc-where-we-left-off">Where We
+Left Off</a></li>
+<li><a href="#pivot_wider-values-into-column-names"
+id="toc-pivot_wider-values-into-column-names"><code>pivot_wider()</code>:
+Values into Column Names</a>
+<ul>
+<li><a href="#anatomy-of-pivot_wider"
+id="toc-anatomy-of-pivot_wider">Anatomy of
+<code>pivot_wider()</code></a></li>
+<li><a href="#fix-variables-in-rows" id="toc-fix-variables-in-rows">Fix
+Variables in Rows</a></li>
+<li><a href="#widen-several-columns-at-once"
+id="toc-widen-several-columns-at-once">Widen Several Columns at
+Once</a></li>
+<li><a href="#name-the-new-columns" id="toc-name-the-new-columns">Name
+the New Columns</a></li>
+<li><a href="#missing-and-repeated-values"
+id="toc-missing-and-repeated-values">Missing and Repeated
+Values</a></li>
+</ul></li>
+<li><a href="#your-turn-activity-9.1-widen-it"
+id="toc-your-turn-activity-9.1-widen-it">Your Turn: Activity 9.1, Widen
+It</a></li>
+<li><a href="#separate-split-one-column-into-several"
+id="toc-separate-split-one-column-into-several"><code>separate()</code>:
+Split One Column into Several</a></li>
+<li><a href="#unite-join-several-columns-into-one"
+id="toc-unite-join-several-columns-into-one"><code>unite()</code>: Join
+Several Columns into One</a></li>
+<li><a href="#your-turn-activity-9.2-split-and-join"
+id="toc-your-turn-activity-9.2-split-and-join">Your Turn: Activity 9.2,
+Split and Join</a></li>
+<li><a href="#your-turn-activity-9.3-tidy-the-scores"
+id="toc-your-turn-activity-9.3-tidy-the-scores">Your Turn: Activity 9.3,
+Tidy the Scores</a></li>
+<li><a href="#recap" id="toc-recap">Recap</a>
+<ul>
+<li><a href="#check-your-understanding"
+id="toc-check-your-understanding">Check your understanding</a></li>
+</ul></li>
+</ul>
+</nav>
+<main>
+<header>
+<h1 class="title">Tidy Data II</h1>
+<h3 class="subtitle">ITAO 30250 – Data Wrangling With R</h3>
+</header>
+
+<div class="callout why">
+<p><span class="callout-title">Why this lesson</span> In Lesson 8 you
+learned the three rules of tidy data and fixed column names that hold
+values with <code>pivot_longer()</code>. Two of the four signs of untidy
+data are still left: variables stored in rows, and two variables packed
+into one column. Today you fix them with <code>pivot_wider()</code>,
+which turns values into column names, and <code>separate()</code>, which
+splits one column into several. You also meet <code>unite()</code>,
+which joins several columns into one.</p>
+</div>
+<h2 id="what-you-will-be-able-to-do">What You Will Be Able to Do</h2>
+<p>By the end of this lesson you should be able to:</p>
+<ol type="1">
+<li>Explain why <code>pivot_wider()</code> and
+<code>pivot_longer()</code> undo each other.</li>
+<li>Widen data with <code>pivot_wider()</code>, using
+<code>names_from</code> and <code>values_from</code>.</li>
+<li>Name the new columns with <code>names_sep</code> or
+<code>names_glue</code>, and fill gaps with
+<code>values_fill</code>.</li>
+<li>Explain what happens when two values compete for one cell, and how
+to fix it.</li>
+<li>Split one column into several with <code>separate()</code>, and get
+numbers with <code>convert = TRUE</code>.</li>
+<li>Join several columns into one with <code>unite()</code>.</li>
+</ol>
+<p><strong>How to use this file:</strong> Run a code chunk by clicking
+the green arrow in its top-right corner, or place your cursor on a line
+and press <code>Ctrl + Enter</code> (Mac: <code>Cmd + Enter</code>).
+Type your answers in the empty chunks and under the numbered
+comments.</p>
+<div class="callout tip">
+<p><span class="callout-title">How to use this document outside of
+class</span> Run every code chunk yourself, in order, and read the
+output before moving on. Change something and run it again to see what
+happens.</p>
+</div>
+<h2 id="before-you-start">Before You Start</h2>
+<p>You need <code>accidents.csv</code> from Lesson 8. If you don’t have
+it, download it from the course data page, <a
+href="https://jsakosa.github.io/data-wrangling-r/data/"
+class="uri">https://jsakosa.github.io/data-wrangling-r/data/</a>, and
+save it in a folder called <code>Data</code> next to this
+<code>.Rmd</code> file.</p>
+<p>You need the <code>tidyverse</code> package. If you haven’t installed
+it yet, run this line once in the Console (not in this file):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;tidyverse&quot;</span>)</span></code></pre></div>
+<h3 id="load-the-packages-and-read-the-data">Load the Packages and Read
+the Data</h3>
+<p><code>drivers_df</code> is the tidy accidents data from Lesson 8,
+Activity 8.3: one row per driver.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>accidents_df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/accidents.csv&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>drivers_df <span class="ot">&lt;-</span> accidents_df <span class="sc">|&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="sc">!</span>accident_id,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_to =</span> <span class="fu">c</span>(<span class="st">&quot;driver&quot;</span>, <span class="st">&quot;.value&quot;</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_sep =</span> <span class="st">&quot;_&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(drivers_df)</span></code></pre></div>
+<pre><code>## # A tibble: 6 × 5
+##   accident_id driver  dob      status      passengers
+##   &lt;chr&gt;       &lt;chr&gt;   &lt;chr&gt;    &lt;chr&gt;            &lt;int&gt;
+## 1 A1          driver1 7/21/77  Died(3)              1
+## 2 A1          driver2 9/6/75   Survived(2)          1
+## 3 A2          driver1 6/19/77  Survived(2)          0
+## 4 A2          driver2 12/27/77 Survived(2)          0
+## 5 A3          driver1 12/26/75 Survived(2)          0
+## 6 A3          driver2 11/2/76  Survived(0)          1</code></pre>
+<h2 id="where-we-left-off">Where We Left Off</h2>
+<p>Tidy data has three rules: every variable is a column, every
+observation is a row, and every value is a cell. In Lesson 8 you met
+this table of four students, two tests, and two modules:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>name,    <span class="sc">~</span>sex_age, <span class="sc">~</span>test_num, <span class="sc">~</span>mod1, <span class="sc">~</span>mod2,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span>,   <span class="st">&quot;John&quot;</span>,   <span class="st">&quot;m_16&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">76</span>,    <span class="dv">84</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,   <span class="st">&quot;Jane&quot;</span>,   <span class="st">&quot;f_18&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">88</span>,    <span class="dv">90</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="dv">3</span>,   <span class="st">&quot;Mike&quot;</span>,   <span class="st">&quot;m_17&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">78</span>,    <span class="dv">80</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">4</span>,   <span class="st">&quot;Esther&quot;</span>, <span class="st">&quot;f_16&quot;</span>,   <span class="st">&quot;test1&quot;</span>,   <span class="dv">68</span>,    <span class="dv">75</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span>,   <span class="st">&quot;John&quot;</span>,   <span class="st">&quot;m_16&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">70</span>,    <span class="dv">78</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span>,   <span class="st">&quot;Jane&quot;</span>,   <span class="st">&quot;f_18&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">80</span>,    <span class="dv">85</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="dv">3</span>,   <span class="st">&quot;Mike&quot;</span>,   <span class="st">&quot;m_17&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">70</span>,    <span class="dv">75</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="dv">4</span>,   <span class="st">&quot;Esther&quot;</span>, <span class="st">&quot;f_16&quot;</span>,   <span class="st">&quot;test2&quot;</span>,   <span class="dv">70</span>,    <span class="dv">63</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>scores</span></code></pre></div>
+<pre><code>## # A tibble: 8 × 6
+##      id name   sex_age test_num  mod1  mod2
+##   &lt;dbl&gt; &lt;chr&gt;  &lt;chr&gt;   &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt;
+## 1     1 John   m_16    test1       76    84
+## 2     2 Jane   f_18    test1       88    90
+## 3     3 Mike   m_17    test1       78    80
+## 4     4 Esther f_16    test1       68    75
+## 5     1 John   m_16    test2       70    78
+## 6     2 Jane   f_18    test2       80    85
+## 7     3 Mike   m_17    test2       70    75
+## 8     4 Esther f_16    test2       70    63</code></pre>
+<p>It shows all four signs of untidy data:</p>
+<ol type="1">
+<li><strong>Values in the headers</strong> (<code>mod1</code>,
+<code>mod2</code>). Fixed with <code>pivot_longer()</code> in Lesson
+8.</li>
+<li><strong>Variables in rows.</strong> <code>test_num</code> holds the
+names <code>test1</code> and <code>test2</code>, which should be
+columns. Today: <code>pivot_wider()</code>.</li>
+<li><strong>Two variables in one column.</strong> <code>sex_age</code>
+holds sex and age. Today: <code>separate()</code>.</li>
+<li><strong>Two kinds of observation.</strong> Student facts repeat on
+every row. The fix is to split the table in two, which you will do later
+in the course.</li>
+</ol>
+<p><code>pivot_longer()</code> and <code>pivot_wider()</code> undo each
+other. Neither layout is wrong: a wide table is easier to read, and a
+long table is easier to analyse. Pick the one the next step needs.</p>
+<h2
+id="pivot_wider-values-into-column-names"><code>pivot_wider()</code>:
+Values into Column Names</h2>
+<p><code>pivot_wider()</code> makes data <strong>wider</strong> by
+turning the values of one column into new column names. The general form
+is:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pivot_wider</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  data,          <span class="co"># the data to reshape</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  names_from,    <span class="co"># the column whose values become the new column names</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  values_from,   <span class="co"># the column (or columns) that fill the new cells</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  names_sep,     <span class="co"># what goes between pieces of a new name (default &quot;_&quot;)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  names_glue,    <span class="co"># a pattern for the new names, e.g. &quot;{test_num}_{.value}&quot;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  values_fill    <span class="co"># what to put in cells that have no value (default NA)</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h3 id="anatomy-of-pivot_wider">Anatomy of
+<code>pivot_wider()</code></h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>bp_long <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>id, <span class="sc">~</span>measure, <span class="sc">~</span>value,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;A&quot;</span>, <span class="st">&quot;bp1&quot;</span>,     <span class="dv">100</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;B&quot;</span>, <span class="st">&quot;bp1&quot;</span>,     <span class="dv">140</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;B&quot;</span>, <span class="st">&quot;bp2&quot;</span>,     <span class="dv">115</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;A&quot;</span>, <span class="st">&quot;bp2&quot;</span>,     <span class="dv">120</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;A&quot;</span>, <span class="st">&quot;bp3&quot;</span>,     <span class="dv">105</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>bp_long <span class="sc">|&gt;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> measure,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>              <span class="at">values_from =</span> value)</span></code></pre></div>
+<pre><code>## # A tibble: 2 × 4
+##   id      bp1   bp2   bp3
+##   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 A       100   120   105
+## 2 B       140   115    NA</code></pre>
+<p><code>names_from</code> gives the new column names and
+<code>values_from</code> fills the cells. Patient B has no
+<code>bp3</code>, so that cell is <code>NA</code>.</p>
+<h3 id="fix-variables-in-rows">Fix Variables in Rows</h3>
+<p>In <code>body</code>, <code>height</code> and <code>weight</code> are
+variables, but they are stored as values of <code>measure</code>, so
+each student is spread over two rows.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>body <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>student, <span class="sc">~</span>measure, <span class="sc">~</span>value,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ana&quot;</span>,    <span class="st">&quot;height&quot;</span>, <span class="dv">165</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ana&quot;</span>,    <span class="st">&quot;weight&quot;</span>,  <span class="dv">60</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ben&quot;</span>,    <span class="st">&quot;height&quot;</span>, <span class="dv">180</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Ben&quot;</span>,    <span class="st">&quot;weight&quot;</span>,  <span class="dv">75</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>body</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 3
+##   student measure value
+##   &lt;chr&gt;   &lt;chr&gt;   &lt;dbl&gt;
+## 1 Ana     height    165
+## 2 Ana     weight     60
+## 3 Ben     height    180
+## 4 Ben     weight     75</code></pre>
+<h3 id="widen-several-columns-at-once">Widen Several Columns at
+Once</h3>
+<p><code>student_data</code> has one row per student <strong>per
+test</strong>. When <code>values_from</code> names more than one column,
+<code>pivot_wider()</code> pairs each of them with each value of
+<code>names_from</code>, so you get <code>mod1_test1</code>,
+<code>mod1_test2</code>, <code>mod2_test1</code>, and
+<code>mod2_test2</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>student_data <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>first_name, <span class="sc">~</span>last_name, <span class="sc">~</span>test_num, <span class="sc">~</span>email,            <span class="sc">~</span>mod1, <span class="sc">~</span>mod2,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;John&quot;</span>,      <span class="st">&quot;Brown&quot;</span>,    <span class="st">&quot;test1&quot;</span>,   <span class="st">&quot;jbrown@nd.edu&quot;</span>,    <span class="dv">76</span>,    <span class="dv">84</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Jane&quot;</span>,      <span class="st">&quot;Smith&quot;</span>,    <span class="st">&quot;test1&quot;</span>,   <span class="st">&quot;jsmith@nd.edu&quot;</span>,    <span class="dv">88</span>,    <span class="dv">90</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Mike&quot;</span>,      <span class="st">&quot;Johnson&quot;</span>,  <span class="st">&quot;test1&quot;</span>,   <span class="st">&quot;mjohnson@nd.edu&quot;</span>,  <span class="dv">78</span>,    <span class="dv">80</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Esther&quot;</span>,    <span class="st">&quot;Davis&quot;</span>,    <span class="st">&quot;test1&quot;</span>,   <span class="st">&quot;edavis@nd.edu&quot;</span>,    <span class="dv">68</span>,    <span class="dv">75</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;John&quot;</span>,      <span class="st">&quot;Brown&quot;</span>,    <span class="st">&quot;test2&quot;</span>,   <span class="st">&quot;jbrown@nd.edu&quot;</span>,    <span class="dv">70</span>,    <span class="dv">78</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Jane&quot;</span>,      <span class="st">&quot;Smith&quot;</span>,    <span class="st">&quot;test2&quot;</span>,   <span class="st">&quot;jsmith@nd.edu&quot;</span>,    <span class="dv">80</span>,    <span class="dv">85</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Mike&quot;</span>,      <span class="st">&quot;Johnson&quot;</span>,  <span class="st">&quot;test2&quot;</span>,   <span class="st">&quot;mjohnson@nd.edu&quot;</span>,  <span class="dv">70</span>,    <span class="dv">75</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;Esther&quot;</span>,    <span class="st">&quot;Davis&quot;</span>,    <span class="st">&quot;test2&quot;</span>,   <span class="st">&quot;edavis@nd.edu&quot;</span>,    <span class="dv">70</span>,    <span class="dv">63</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>student_data</span></code></pre></div>
+<pre><code>## # A tibble: 8 × 6
+##   first_name last_name test_num email            mod1  mod2
+##   &lt;chr&gt;      &lt;chr&gt;     &lt;chr&gt;    &lt;chr&gt;           &lt;dbl&gt; &lt;dbl&gt;
+## 1 John       Brown     test1    jbrown@nd.edu      76    84
+## 2 Jane       Smith     test1    jsmith@nd.edu      88    90
+## 3 Mike       Johnson   test1    mjohnson@nd.edu    78    80
+## 4 Esther     Davis     test1    edavis@nd.edu      68    75
+## 5 John       Brown     test2    jbrown@nd.edu      70    78
+## 6 Jane       Smith     test2    jsmith@nd.edu      80    85
+## 7 Mike       Johnson   test2    mjohnson@nd.edu    70    75
+## 8 Esther     Davis     test2    edavis@nd.edu      70    63</code></pre>
+<h3 id="name-the-new-columns">Name the New Columns</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Add to <code>pivot_wider()</code></th>
+<th style="text-align: left;">New column names</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">nothing (default <code>"_"</code>)</td>
+<td style="text-align: left;"><code>mod1_test1</code>,
+<code>mod1_test2</code>, <code>mod2_test1</code>,
+<code>mod2_test2</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>names_sep = "."</code></td>
+<td style="text-align: left;"><code>mod1.test1</code>,
+<code>mod1.test2</code>, <code>mod2.test1</code>,
+<code>mod2.test2</code></td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><code>names_glue = "{test_num}_{.value}"</code></td>
+<td style="text-align: left;"><code>test1_mod1</code>,
+<code>test2_mod1</code>, <code>test1_mod2</code>,
+<code>test2_mod2</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>names_vary = "slowest"</code></td>
+<td style="text-align: left;"><code>mod1_test1</code>,
+<code>mod2_test1</code>, <code>mod1_test2</code>,
+<code>mod2_test2</code></td>
+</tr>
+</tbody>
+</table>
+<p>In <code>names_glue</code>, <code>{.value}</code> stands for the
+<code>values_from</code> column and <code>{test_num}</code> for the
+value of the <code>names_from</code> column.</p>
+<h3 id="missing-and-repeated-values">Missing and Repeated Values</h3>
+<p>When a combination has no value, <code>pivot_wider()</code> puts
+<code>NA</code> in its cell. Use <code>values_fill</code> when a missing
+value really means something else, such as 0:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>bp_long <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> measure,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">values_from =</span> value,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">values_fill =</span> <span class="dv">0</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 2 × 4
+##   id      bp1   bp2   bp3
+##   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 A       100   120   105
+## 2 B       140   115     0</code></pre>
+<div class="callout warn">
+<p><span class="callout-title">Two values for one cell</span> If one
+<code>id</code> has two rows for the same <code>measure</code>,
+<code>pivot_wider()</code> cannot pick one. It gives a warning and fills
+the cells with lists. Remove the duplicates first (for example with
+<code>distinct()</code>), or combine them with
+<code>values_fn = mean</code>.</p>
+</div>
+<h2 id="your-turn-activity-9.1-widen-it">Your Turn: Activity 9.1, Widen
+It</h2>
+<p><strong>Task 1:</strong> Make <code>body</code> one row per student,
+with <code>height</code> and <code>weight</code> columns.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 2:</strong> Widen <code>student_data</code> to one row
+per student with <code>names_from = test_num</code> and
+<code>values_from = c(mod1, mod2)</code>. Save it as
+<code>student_wide</code>. How many rows and columns does it have?</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 3:</strong> Redo Task 2 twice: once with
+<code>names_sep = "."</code>, and once with
+<code>names_glue = "{test_num}_{.value}"</code>. How do the new column
+names change?</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 4:</strong> Widen <code>drivers_df</code> back to one
+row per accident, with <code>names_from = driver</code> and
+<code>values_from = c(dob, status, passengers)</code>. Use
+<code>names_glue</code> so the new names match the original file
+(<code>driver1_dob</code>, …). Check that you get 500 rows.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="separate-split-one-column-into-several"><code>separate()</code>:
+Split One Column into Several</h2>
+<p><code>separate()</code> splits one column into several at a
+separator. The general form is:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">separate</span>(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  data,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  col,             <span class="co"># the column to split</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  into,            <span class="co"># names for the new columns</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  sep,             <span class="co"># where to cut: a character, a pattern, or a position</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">convert =</span> <span class="cn">FALSE</span>  <span class="co"># TRUE turns number-like text into numbers</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>patients <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>ID1, <span class="sc">~</span>ID2, <span class="sc">~</span>age, <span class="sc">~</span>height_weight,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;A&quot;</span>,   <span class="dv">12</span>,   <span class="dv">21</span>,  <span class="st">&quot;188_93&quot;</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;A&quot;</span>,   <span class="dv">13</span>,   <span class="dv">32</span>,  <span class="st">&quot;167_55&quot;</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;B&quot;</span>,   <span class="dv">14</span>,   <span class="dv">25</span>,  <span class="st">&quot;155_51&quot;</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;B&quot;</span>,   <span class="dv">15</span>,   <span class="dv">43</span>,  <span class="st">&quot;175_72&quot;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>patients2 <span class="ot">&lt;-</span> patients <span class="sc">|&gt;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate</span>(<span class="at">col =</span> height_weight,</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">into =</span> <span class="fu">c</span>(<span class="st">&quot;height&quot;</span>, <span class="st">&quot;weight&quot;</span>),</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">sep =</span> <span class="st">&quot;_&quot;</span>,</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">convert =</span> <span class="cn">TRUE</span>)   <span class="co"># without this, height and weight stay text</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>patients2</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 5
+##   ID1     ID2   age height weight
+##   &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;int&gt;  &lt;int&gt;
+## 1 A        12    21    188     93
+## 2 A        13    32    167     55
+## 3 B        14    25    155     51
+## 4 B        15    43    175     72</code></pre>
+<p><code>sep</code> can be any separator:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;"><code>sep</code></th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"jbrown@nd.edu"</code></td>
+<td style="text-align: left;"><code>"@"</code></td>
+<td style="text-align: left;"><code>"jbrown"</code>,
+<code>"nd.edu"</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"m_16"</code></td>
+<td style="text-align: left;"><code>"_"</code></td>
+<td style="text-align: left;"><code>"m"</code>, <code>"16"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"2000-02-26"</code></td>
+<td style="text-align: left;"><code>"-"</code></td>
+<td style="text-align: left;"><code>"2000"</code>, <code>"02"</code>,
+<code>"26"</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"m16"</code></td>
+<td style="text-align: left;"><code>1</code> (a position)</td>
+<td style="text-align: left;"><code>"m"</code>, <code>"16"</code></td>
+</tr>
+</tbody>
+</table>
+<p>A number in <code>sep</code> cuts after that many characters. Newer
+versions of <code>tidyr</code> also have
+<code>separate_wider_delim()</code> and
+<code>separate_wider_position()</code>, which do the same jobs.</p>
+<h2 id="unite-join-several-columns-into-one"><code>unite()</code>: Join
+Several Columns into One</h2>
+<p><code>unite()</code> does the opposite of <code>separate()</code>: it
+joins several columns into one. The general form is:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unite</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  data,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  col,           <span class="co"># name of the new column</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  ...,           <span class="co"># the columns to join (any select() style)</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">sep =</span> <span class="st">&quot;_&quot;</span>,     <span class="co"># what goes between the values</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">remove =</span> <span class="cn">TRUE</span>  <span class="co"># FALSE keeps the original columns</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>patients3 <span class="ot">&lt;-</span> patients2 <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unite</span>(<span class="at">col =</span> ID,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(ID1, ID2),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">sep =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>patients3</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 4
+##   ID      age height weight
+##   &lt;chr&gt; &lt;dbl&gt;  &lt;int&gt;  &lt;int&gt;
+## 1 A12      21    188     93
+## 2 A13      32    167     55
+## 3 B14      25    155     51
+## 4 B15      43    175     72</code></pre>
+<p>The columns to join can be picked any way <code>select()</code>
+allows: <code>c(ID1, ID2)</code>, <code>1:2</code>, or
+<code>starts_with("ID")</code>. <code>separate()</code> and
+<code>unite()</code> undo each other.</p>
+<h2 id="your-turn-activity-9.2-split-and-join">Your Turn: Activity 9.2,
+Split and Join</h2>
+<p><strong>Task 5:</strong> Split the <code>email</code> column of
+<code>student_wide</code> (Task 2) into <code>username</code> and
+<code>domain</code> at <code>"@"</code>. Save the result as
+<code>student_wide</code>.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 6:</strong> Join <code>first_name</code> and
+<code>last_name</code> into one column, <code>full_name</code>, with a
+space between them. Then do it again with <code>remove = FALSE</code>.
+What changes?</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 7:</strong> Split <code>sex_age</code> in
+<code>scores</code> into <code>sex</code> and a numeric
+<code>age</code>.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 8:</strong> In <code>drivers_df</code>,
+<code>status</code> holds two values, such as <code>"Died(3)"</code>.
+Split it into <code>outcome</code> and <code>severity</code> at the
+opening bracket (<code>sep = "\\("</code>; the two backslashes tell R
+the bracket is a plain character), then turn <code>severity</code> into
+a number with <code>parse_number()</code>. How many drivers died?</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="your-turn-activity-9.3-tidy-the-scores">Your Turn: Activity 9.3,
+Tidy the Scores</h2>
+<p>Use Lessons 8 and 9 together. Write <strong>one</strong> pipe on
+<code>scores</code> that:</p>
+<ol type="1">
+<li>stacks <code>mod1</code> and <code>mod2</code> into
+<code>module</code> and <code>score</code>,</li>
+<li>splits <code>sex_age</code> into <code>sex</code> and a numeric
+<code>age</code>,</li>
+<li>widens <code>test_num</code> so each test is a column.</li>
+</ol>
+<p><strong>Task 9:</strong> Save the result as <code>scores_tidy</code>.
+Check: 8 rows and the columns <code>id</code>, <code>name</code>,
+<code>sex</code>, <code>age</code>, <code>module</code>,
+<code>test1</code>, and <code>test2</code>.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>pivot_wider()</code> undoes <code>pivot_longer()</code>:
+<code>names_from</code> gives the new column names and
+<code>values_from</code> fills the cells.</li>
+<li>Name the new columns with <code>names_sep</code> or
+<code>names_glue</code>, and fill empty cells with
+<code>values_fill</code>.</li>
+<li>If two values compete for one cell, <code>pivot_wider()</code> warns
+and makes list-columns: remove the duplicates or use
+<code>values_fn</code>.</li>
+<li><code>separate()</code> splits one column into several at
+<code>sep</code>; add <code>convert = TRUE</code> to get numbers.</li>
+<li><code>unite()</code> joins several columns into one with
+<code>sep</code>; <code>remove = FALSE</code> keeps the originals.</li>
+</ul>
+<h3 id="check-your-understanding">Check your understanding</h3>
+<p>Try to answer these without looking back. Then look back to
+check.</p>
+<ol type="1">
+<li>What do <code>names_from</code> and <code>values_from</code>
+do?</li>
+<li>After <code>pivot_wider()</code>, why might some cells be
+<code>NA</code>? How can you fill them?</li>
+<li>What does <code>pivot_wider()</code> do when an <code>id</code> has
+two values for the same name?</li>
+<li>What does <code>convert = TRUE</code> do in
+<code>separate()</code>?</li>
+<li>Which function undoes <code>separate()</code>, and which undoes
+<code>pivot_longer()</code>?</li>
+</ol>
+</main>
+</div>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#TOC a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  function spy() {
+    var current = 0;
+    targets.forEach(function (t, i) { if (t && t.offsetParent !== null && t.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', spy); spy();
+})();
+</script>
+<script>
+document.querySelectorAll('section.tabset').forEach(function (ts) {
+  var panes = Array.prototype.filter.call(ts.children, function (c) { return c.tagName === 'SECTION'; });
+  var nav = document.createElement('div'); nav.className = 'tabset-nav';
+  panes.forEach(function (p, i) {
+    var b = document.createElement('button'); b.innerHTML = p.querySelector('h3').innerHTML;
+    b.onclick = function () { panes.forEach(function (q, k) { q.classList.toggle('active', k === i); });
+      nav.querySelectorAll('button').forEach(function (x, k) { x.classList.toggle('active', k === i); }); };
+    nav.appendChild(b); if (i === 0) { b.classList.add('active'); p.classList.add('active'); }
+  });
+  ts.insertBefore(nav, panes[0]);
+});
+</script>
+</body>
+</html>
