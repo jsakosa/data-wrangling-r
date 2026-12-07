@@ -1,0 +1,552 @@
+---
+title: \Huge Writing Efficient Code II
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+In Lesson 10 you used decisions and loops to stop repeating yourself. Today you take the next step: you package a piece of code as your own **function**, with a name, inputs, and a result, so you can reuse it anywhere with one line. You will also learn how to make your functions safe for other people to use, and how R decides which value a name refers to.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Explain when a block of code should become a function.
+2.  Write a function with a name, arguments, a body, and a return value.
+3.  Call a function with arguments matched by position or by name, and set default values.
+4.  Return several values from one function.
+5.  Check a function's inputs and stop with a clear error message.
+6.  Predict where R finds a name (lazy evaluation and lexical scoping).
+7.  Use your own functions to analyse the billionaires and crime data.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens.
+:::
+
+## Before You Start
+
+Download `billionaires.csv` and `crime.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save them in a folder called `Data` next to this `.Rmd` file. They are the same files you used in Lessons 4 to 10.
+
+You need the `tidyverse` and `janitor` packages. If you haven't installed them yet, run these lines once in the Console (not in this file):
+
+```{r, eval = FALSE}
+install.packages("tidyverse")
+install.packages("janitor")
+```
+
+### Load the Packages
+
+```{r load, message = FALSE}
+library(tidyverse)
+library(janitor)
+```
+
+## Why Write Functions
+
+The code below rescales each column of `df` so its values run from 0 (the smallest value) to 1 (the largest). It was written by copying the first two lines and editing them.
+
+```{r spot_the_bug}
+df <- tibble(a = rnorm(10),
+             b = rnorm(10),
+             c = rnorm(10),
+             d = rnorm(10))
+
+df$a <- (df$a - min(df$a, na.rm = TRUE)) /
+  (max(df$a, na.rm = TRUE) - min(df$a, na.rm = TRUE))
+
+df$b <- (df$b - min(df$b, na.rm = TRUE)) /
+  (max(df$a, na.rm = TRUE) - min(df$b, na.rm = TRUE))
+
+df$c <- (df$c - min(df$c, na.rm = TRUE)) /
+  (max(df$c, na.rm = TRUE) - min(df$c, na.rm = TRUE))
+
+df$d <- (df$d - min(df$d, na.rm = TRUE)) /
+  (max(df$d, na.rm = TRUE) - min(df$d, na.rm = TRUE))
+```
+
+**Task 1:** Can you spot the error? Why doesn't R warn you about it?
+
+A good rule of thumb is the **rule of three**: once you have copied a block of code twice, turn it into a function. You get:
+
+*   **A name that says what the code does.** `rescale(df$a)` reads better than two lines of math.
+*   **One place to fix.** Change the function, and every call is fixed.
+*   **Fewer bugs.** There is no copied line that someone forgot to edit.
+
+## Anatomy of a Function
+
+Every function has four parts:
+
+```{r eval = FALSE}
+name <- function(argument1, argument2) {
+  # body: the code that runs on every call
+  # the result of the last line is the return value
+}
+```
+
+| Part | What it is | In `ratio()` below |
+|:--|:--|:--|
+| Name | A verb that says what it does | `ratio` |
+| Arguments | The inputs, listed inside `function( )` | `x`, `y`, `digits` |
+| Body | The code between `{ }` | `z <- x / y` and `round(z, digits)` |
+| Return value | The result of the last line | `round(z, digits)` |
+
+Run the definition first, so the function appears in your Environment pane. Then call it like any other R function.
+
+## Your Turn: Activity 11.1, Your First Function
+
+**Task 2:** Write a function called `ratio()` that takes two numbers, `x` and `y`, and returns `x / y`. Then call it in the three ways below. Do all three give the same answer?
+
+```{r task2}
+
+# Three calls to the function
+ratio(5, 6)
+ratio(x = 5, y = 6)
+ratio(y = 6, x = 5)
+```
+
+**Task 3:** Add a third argument, `digits`, and round the result to that many decimal places. Test your function with `ratio(5, 6, 3)` and `ratio(1:4, 4, 2)`.
+
+```{r task3}
+
+```
+
+## Arguments
+
+### Matching by Position or by Name
+
+R matches arguments in two ways:
+
+*   **by name:** `ratio(x = 5, y = 6, digits = 3)`, in any order;
+*   **by position:** whatever is not named fills the empty slots in order.
+
+Named arguments are matched first. If an argument without a default value is missing, R stops with an error.
+
+**Task 4:** Before you run the chunk below, predict what each call returns. Then run it and check. Which calls surprised you?
+
+```{r matching}
+ratio <- function(x, y, digits) {
+  z <- x / y
+  round(z, digits)
+}
+
+ratio(5, 6, 3)
+ratio(x = 5, y = 6, digits = 3)
+ratio(digits = 3, x = 5, y = 6)
+ratio(3, 5, 6)
+ratio(digits = 3, 5, 6)
+ratio(digits = 3, y = 5, 6)
+```
+
+```{r matching_error}
+ratio(5, digits = 2)
+```
+
+### Default Values
+
+A default value is used when the caller leaves an argument out. Defaults work well for settings most people won't change, such as `digits` or `na.rm`.
+
+**Task 5:** Rewrite `ratio()` so that `x` defaults to 5, `y` to 6, and `digits` to 2. Then run the calls below. Why does `ratio(x, y)` give an error?
+
+```{r task5}
+
+ratio()
+ratio(9)
+ratio(y = 3)
+ratio(x, y)
+```
+
+Now create `x` and `y` in your Environment and run the same calls. What does each one use: the defaults, or your objects?
+
+```{r defaults_vs_objects}
+x <- 5
+y <- 10
+ratio()
+ratio(x, y)
+```
+
+What happens when `x` and `y` have different lengths?
+
+```{r recycling}
+x <- 1:10
+y <- 1:5
+ratio(x, y)
+```
+
+### Returning Several Values
+
+A function returns one object. To return several results, put them in one named vector (or in a list, if they have different types).
+
+**Task 6:** Write a function called `stat_sum()` that takes `x` and `y` and returns their sum, difference, product, and ratio, as a named vector. Add a `digits` argument with a default of 2 for rounding. If `x` or `y` is missing (`NA`), give a warning with `warning()`. Test your function with `x = 5, y = 7` and with `x = 5, y = NA`.
+
+```{r task6}
+
+```
+
+## Your Turn: Activity 11.2, The `rescale()` Function
+
+At the start of the lesson you saw this line copied four times:
+
+```{r eval = FALSE}
+df$a <- (df$a - min(df$a, na.rm = TRUE)) /
+  (max(df$a, na.rm = TRUE) - min(df$a, na.rm = TRUE))
+```
+
+**Task 7:**
+
+a. Write a function called `rescale()` that takes one argument, `x`, and returns `(x - min) / (max - min)`.
+b. Add an argument `digits` that rounds the result. Set its default to 2.
+c. Add an argument `na.rm` so the user can choose whether to remove `NA`s when computing the minimum and maximum. Set its default to `TRUE`.
+d. Test your function on `test_vec`. Then try `na.rm = FALSE`.
+
+```{r activity_112}
+test_vec <- c(NA, 4, 10, 7, 1, 8.5, NA)
+
+```
+
+## Checking the Inputs
+
+Other people (and you, next month) will call your function with inputs you never planned for. Check the inputs at the top of the function and stop with a clear message if something is wrong. Look out for:
+
+*   the wrong **structure**: a list or a data frame where you expected a vector;
+*   the wrong **type**: text such as `"a"` where you expected a number;
+*   the wrong **length or range**: three values for `digits`, or `"false"` for `na.rm`.
+
+`stop()` ends the function at once and prints its message as an error. `class(x)` tells the user what they passed in.
+
+**Task 8:** Here is `ratio()` with input checks. Read it, then run the tests below. Which call works, and why? Is every error message clear?
+
+```{r task8}
+ratio <- function(x, y, digits = 2) {
+  if (!is.numeric(x)) {
+    stop("x must be numeric, not ", class(x))
+  }
+  if (!is.numeric(y)) {
+    stop("y must be numeric, not ", class(y))
+  }
+  if (!is.numeric(digits) | length(digits) != 1) {
+    stop("digits must be a single number")
+  }
+  round(x / y, digits)
+}
+
+ratio("a", 6)
+ratio(5, data.frame(y = 1:5))
+ratio(5, 6, digits = "a")
+ratio(5, 6, digits = c(2, 1))
+ratio(1:5, 3:7)
+```
+
+### More Checks You Can Use
+
+Put one of these tests inside `if ( )`, then call `stop()` (end the function) or `warning()` (keep going, but tell the user).
+
+| test | `TRUE` when | use it to catch |
+|:--|:--|:--|
+| `is.numeric(x)` | `x` holds numbers | text or a list |
+| `is.character(x)` | `x` holds text | a number instead of text |
+| `is.logical(x)` | `x` is `TRUE`/`FALSE` | `na.rm = "false"` |
+| `is.data.frame(df)` | `df` is a data frame | a vector passed as `df` |
+| `length(x) == 1` | `x` is one value | `digits = c(2, 1)` |
+| `anyNA(x)` | `x` has an `NA` | missing values |
+| `any(x < 0)` | `x` has a negative value | out-of-range values |
+
+Two shortcuts:
+
+*   `stopifnot()` runs several checks in one line and stops at the first one that is not `TRUE`. R writes the message for you, so it is quicker but less friendly than your own `stop()`.
+*   `warning()` lets the function finish and return its answer, then prints a warning.
+
+Run the chunk below and read the output. What does each call do?
+
+```{r more_checks}
+scale01 <- function(x, digits = 2) {
+  stopifnot(is.numeric(x),
+            length(digits) == 1)
+  if (anyNA(x)) {
+    warning("ignored ", sum(is.na(x)), " missing value(s)")
+  }
+  mn <- min(x, na.rm = TRUE)
+  mx <- max(x, na.rm = TRUE)
+  round((x - mn) / (mx - mn), digits)
+}
+
+scale01(c(NA, 4, 10, 7))
+scale01("a")
+```
+
+## Your Turn: Activity 11.3, `rescale()` Revisited
+
+**Task 9:** Add checks to your `rescale()` function from Activity 11.2. It should stop with a clear message unless:
+
+a. `x` is numeric;
+b. `digits` is a single number;
+c. `na.rm` is a single `TRUE` or `FALSE` (hint: `is.logical()`).
+d. **Bonus:** if `x` has missing values and `na.rm = TRUE`, give a `warning()` that says how many were removed.
+
+Then run the tests below. Each one should stop with your message, and `rescale(test_vec)` should still work.
+
+```{r activity_113}
+# Test rescale on the following
+rescale(letters)
+rescale(test_vec, digits = c(1, 2))
+rescale(test_vec, na.rm = "false")
+rescale(test_vec)
+```
+
+## How R Finds Names
+
+### Lazy Evaluation
+
+R looks at an argument only when the body of the function uses it. This is called **lazy evaluation**.
+
+**Task 10:** Predict the output of each call, then run the chunk. Why does `square(5)` work even though `y` has no value?
+
+```{r lazy_eval}
+square <- function(x, y) {
+  x^2
+}
+square(5)
+
+lazy_func <- function(x, y = NULL) {
+  if (!is.null(y)) {
+    return(x^2 + y)
+  }
+  x^2
+}
+lazy_func(5)
+lazy_func(5, 3)
+```
+
+### Lexical Scoping
+
+When a function uses a name, R looks for it **inside the function first**. If it is not there, R looks **one level up**: in the place where the function was created. It keeps going up until it reaches your global environment (the objects in your Environment pane).
+
+Variables created inside a function stay inside it: they never change the objects outside.
+
+**Task 11:** For each chunk below, predict the output before you run it. Then explain what happened.
+
+a. Why does `f(6)` give an error?
+
+```{r scope_f}
+f <- function() {
+  x <- 1
+  y <- 2
+  c(x, y)
+}
+
+f()
+f(6)
+```
+
+b. What does `g()` return? What is `y` afterwards?
+
+```{r scope_g}
+x <- 2
+y <- 50
+
+g <- function() {
+  y <- 1
+  c(x, y)
+}
+
+g()
+y
+```
+
+c. The same rules apply to a function inside a function. What does `h()` return?
+
+```{r scope_h}
+x <- 1
+y <- 10
+
+h <- function() {
+  y <- 2
+  r <- function() {
+    z <- 3
+    c(x, y, z)
+  }
+  r()
+}
+
+h()
+```
+
+d. Functions are found the same way as variables. What do `n()` and `q()` return?
+
+```{r scope_functions}
+m <- function(x) {
+  x + 1
+}
+n <- function() {
+  m <- function(x) {
+    x * 2
+  }
+  m(10)
+}
+n()
+
+p <- function(x) {
+  x / 2
+}
+q <- function() {
+  p <- 10
+  p(p)
+}
+q()
+```
+
+e. What happens to the value of `a` between calls? What changes after `a <- 50`?
+
+```{r scope_j}
+j <- function() {
+  if (!exists("a")) {
+    a <- 1
+  } else {
+    a <- a + 1
+  }
+  print(a)
+}
+
+j()
+j()
+
+a <- 50
+j()
+j()
+```
+
+## Putting It Together: Billionaires
+
+Read the billionaires data as in Lesson 10.
+
+```{r billion}
+billion_df <- read.csv("./Data/billionaires.csv") |>
+  clean_names() |>
+  distinct() |>
+  mutate(worth = parse_number(wealth_worth_in_billions))
+dim(billion_df)
+```
+
+**Task 12:** Write a function `wealth_share(df, yr, n = 10, digits = 1)` that returns the percentage of all billionaire wealth in year `yr` that is held by the richest `n` billionaires. (Hint: keep `df$worth` for that year, `sort()` it with `decreasing = TRUE`, and take the first `n` values.) What share did the top 10 hold in 2014? The top 100?
+
+```{r task12}
+
+```
+
+**Task 13:** Use a `for` loop (Lesson 10) to compute the top-10 share for 1996, 2001, and 2014. How did it change?
+
+```{r task13}
+years <- c(1996, 2001, 2014)
+
+```
+
+## Your Turn: Activity 11.4, Crime Index
+
+The crime data has 2019 FBI counts of offenses for 8,105 U.S. cities. Read and clean it as in Lesson 10 (the code is given), and keep the 295 cities with at least 100,000 people.
+
+```{r crime}
+crime_df <- read.csv("./Data/crime.csv", skip = 12) |>
+  clean_names() |>
+  rename(violent = violent_crime,
+         murder = murder_and_nonnegligent_manslaughter,
+         assault = aggravated_assualt,
+         property = property_crime,
+         vehicle_theft = motor_vehicle_theft) |>
+  mutate(state = str_remove(state, "[0-9]+"),
+         across(c(population, violent, rape:arson), parse_number))
+
+big_df <- crime_df |>
+  filter(population >= 100000)
+nrow(big_df)
+```
+
+**Task 14:** Write a function `per_100k(count, population, digits = 1)` that returns a count per 100,000 people, rounded to `digits` decimal places. Use it with your `rescale()` to add `violent_rate` and `violent_score` to `big_df`. Which five big cities have the highest violent crime rates?
+
+```{r task14}
+
+```
+
+**Task 15:** Build a crime index for the big cities in `crime_index`:
+
+a. Use `per_100k()` to add rates for `murder`, `robbery`, `assault`, and `burglary`.
+b. Use `rescale()` with `digits = 3` to turn each rate into a score from 0 to 1.
+c. Add `index`, the average of the four scores, rounded to 3 decimals.
+d. Sort by `index`, highest first, and keep `city`, `state`, `population`, and `index`.
+
+```{r task15}
+
+```
+
+**Task 16:** How many cities have an `NA` index, and why? Which city has the lowest index?
+
+```{r task16}
+
+```
+
+## Recap
+
+-   Copied a block of code twice? Make it a function. A function has a **name**, **arguments**, a **body**, and a **return value** (the result of its last line).
+-   Arguments are matched by name first, then by position. Default values fill in what the caller leaves out.
+-   A function returns one object: use a named vector, or a list for mixed types, to return several results.
+-   Check inputs at the top of a function and `stop()` with a message that says what to fix. Use `is.numeric()`, `is.logical()`, `length()`, `anyNA()`, and friends for the tests; `stopifnot()` is a quick shortcut, and `warning()` lets the function finish.
+-   R looks at an argument only when the body uses it (lazy evaluation).
+-   R looks for a name inside the function first, then one level up (lexical scoping). Objects created inside a function never change the objects outside, and nothing is remembered between calls.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  What are the four parts of a function?
+2.  In `ratio(digits = 3, y = 5, 6)`, which argument gets the 6, and why?
+3.  Why does `ratio()` give `0.83` even after you run `x <- 5` and `y <- 10`?
+4.  How can one function return four results?
+5.  What does `stop()` do, and why put your checks at the top of the function?
+6.  When would you use `warning()` instead of `stop()`?
+7.  A function uses a name that is not defined inside it. Where does R look next?
