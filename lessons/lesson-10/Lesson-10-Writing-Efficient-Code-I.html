@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Efficient Code I</title>
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code{white-space: pre-wrap;}
+span.underline{text-decoration: underline;}
+span.smallcaps{font-variant: small-caps;}
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:1.43; color:#555; background:#fff; }
+a { color:#2fa4e7; text-decoration:none; } a:hover { color:#157ab5; text-decoration:underline; }
+.container { max-width:1170px; margin:0 auto; padding:0 15px; display:flex; gap:30px; }
+#TOC { flex:0 0 260px; position:sticky; top:20px; align-self:flex-start; max-height:calc(100vh - 40px); overflow-y:auto;
+       margin-top:20px; border:1px solid #ddd; border-radius:4px; font-size:14px; }
+#TOC ul { list-style:none; margin:0; padding:0; }
+#TOC li a { display:block; padding:7px 14px; color:#555; border-bottom:1px solid #eee; }
+#TOC li li a { padding-left:28px; font-size:13px; }
+#TOC li li li a { padding-left:42px; font-size:12px; }
+#TOC li a:hover { background:#eee; text-decoration:none; }
+#TOC li a.active { background:#2fa4e7; color:#fff; }
+main { flex:1 1 auto; min-width:0; padding-bottom:60px; }
+h1,h2,h3,h4,h5,h6 { color:#317eac; font-weight:500; line-height:1.1; }
+h1.title { font-size:38px; margin:20px 0 10px; }
+h3.subtitle { font-size:24px; margin:10px 0; }
+h4.date { font-size:18px; margin:10px 0 30px; }
+h4.author { font-size:18px; margin:10px 0 24px; }
+hr { border:0; border-top:1px solid #eee; margin:20px 0; }
+main h2 { font-size:30px; margin:30px 0 12px; padding-top:6px; }
+main h3 { font-size:24px; margin:24px 0 10px; }
+p { margin:0 0 10px; }
+pre { background:#f5f5f5; border:1px solid #ccc; border-radius:4px; padding:9.5px; font-size:13px; line-height:1.43;
+      overflow-x:auto; margin:0 0 10px; color:#333; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+code { font-family:Menlo, Monaco, Consolas, "Courier New", monospace; font-size:90%; color:#c7254e; background:#f9f2f4; padding:2px 4px; border-radius:4px; }
+pre.sourceCode, div.sourceCode { background:#f5f5f5; }
+div.sourceCode { border:1px solid #ccc; border-radius:4px; margin:0 0 10px; overflow-x:auto; }
+div.sourceCode pre { border:0; margin:0; }
+table { border-collapse:collapse; margin:10px 0 20px; max-width:100%; }
+main table:not([class]) { width:auto; min-width:50%; }
+th, td { padding:5px 10px; border-top:1px solid #ddd; vertical-align:top; }
+thead th { border-bottom:2px solid #ddd; border-top:0; color:#333; }
+caption { color:#777; text-align:left; padding:6px 0; caption-side:top; }
+.table-striped tbody tr:nth-of-type(odd) { background:#f9f9f9; }
+.table-hover tbody tr:hover { background:#f5f5f5; }
+blockquote { margin:0 0 20px; padding:10px 20px; border-left:5px solid #eee; font-size:16px; }
+blockquote p:last-child { margin:0; }
+img { max-width:100%; height:auto; }
+.figure { margin:10px 0 20px; } .caption, figcaption { color:#777; font-style:italic; margin-top:6px; }
+figure { margin:10px 0 20px; } figure img { display:block; }
+ul, ol { margin:0 0 10px; padding-left:28px; }
+li > ul, li > ol { margin-bottom:0; }
+img[style*="display: block"] { margin:10px auto 16px !important; }
+main > p > img:only-child, section > p > img:only-child { display:block; margin:10px 0 6px; }
+@media (max-width: 900px) { .container { display:block; } #TOC { position:static; max-height:none; } }
+</style>
+<script
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+type="text/javascript"></script>
+<style>
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tabs */
+.nav-pills > li > a { font-weight: 600; }
+.tab-content { padding: 10px 4px 0; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+.tabset-nav { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 14px; padding:0; list-style:none; }
+.tabset-nav button { font:inherit; font-weight:600; border:0; border-radius:4px; padding:8px 14px; background:none; color:#2fa4e7; cursor:pointer; }
+.tabset-nav button:hover { background:#eee; }
+.tabset-nav button.active { background:#2fa4e7; color:#fff; }
+.tabset > section { display:none; } .tabset > section.active { display:block; }
+.tabset > section > h3 { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+<nav id="TOC">
+<ul>
+<li><a href="#what-you-will-be-able-to-do" id="toc-what-you-will-be-able-to-do">What You Will Be Able to Do</a></li>
+<li><a href="#before-you-start" id="toc-before-you-start">Before You Start</a>
+<ul>
+<li><a href="#load-the-packages" id="toc-load-the-packages">Load the Packages</a></li>
+</ul></li>
+<li><a href="#why-write-less-code" id="toc-why-write-less-code">Why Write Less Code</a></li>
+<li><a href="#if-and-else" id="toc-if-and-else"><code>if</code> and <code>else</code></a>
+<ul>
+<li><a href="#if-needs-one-true-or-false" id="toc-if-needs-one-true-or-false"><code>if</code> Needs One <code>TRUE</code> or <code>FALSE</code></a></li>
+<li><a href="#else-if-checked-in-order" id="toc-else-if-checked-in-order"><code>else if</code>: Checked in Order</a></li>
+</ul></li>
+<li><a href="#your-turn-activity-10.1-year-end-bonus" id="toc-your-turn-activity-10.1-year-end-bonus">Your Turn: Activity 10.1, Year-End Bonus</a></li>
+<li><a href="#case_when" id="toc-case_when"><code>case_when()</code></a>
+<ul>
+<li><a href="#case_when-inside-mutate" id="toc-case_when-inside-mutate"><code>case_when()</code> Inside <code>mutate()</code></a></li>
+</ul></li>
+<li><a href="#for-loops" id="toc-for-loops"><code>for</code> Loops</a>
+<ul>
+<li><a href="#three-parts-of-every-loop" id="toc-three-parts-of-every-loop">Three Parts of Every Loop</a></li>
+</ul></li>
+<li><a href="#your-turn-activity-10.2-loop-warm-up" id="toc-your-turn-activity-10.2-loop-warm-up">Your Turn: Activity 10.2, Loop Warm-Up</a></li>
+<li><a href="#while-loops" id="toc-while-loops"><code>while</code> Loops</a>
+<ul>
+<li><a href="#break-and-next" id="toc-break-and-next"><code>break</code> and <code>next</code></a></li>
+</ul></li>
+<li><a href="#loops-and-decisions-together" id="toc-loops-and-decisions-together">Loops and Decisions Together</a></li>
+<li><a href="#your-turn-activity-10.3-count-the-signs" id="toc-your-turn-activity-10.3-count-the-signs">Your Turn: Activity 10.3, Count the Signs</a></li>
+<li><a href="#putting-it-together-billionaires" id="toc-putting-it-together-billionaires">Putting It Together: Billionaires</a></li>
+<li><a href="#your-turn-activity-10.4-crime-rate-analysis" id="toc-your-turn-activity-10.4-crime-rate-analysis">Your Turn: Activity 10.4, Crime Rate Analysis</a></li>
+<li><a href="#recap" id="toc-recap">Recap</a>
+<ul>
+<li><a href="#check-your-understanding" id="toc-check-your-understanding">Check your understanding</a></li>
+</ul></li>
+</ul>
+</nav>
+<main>
+<header>
+<h1 class="title">Writing Efficient Code I</h1>
+<h3 class="subtitle">ITAO 30250 – Data Wrangling With R</h3>
+</header>
+<div class="callout why">
+<p><span class="callout-title">Why this lesson</span>
+So far you have written each step once and run it once. Real data work repeats itself: the same summary for every column, the same rule for every row, the same report for every year. Copying and editing lines is slow and lets bugs slip in. Today you learn the two tools that remove that repetition: <strong>decisions</strong> (<code>if</code>, <code>else</code>, <code>ifelse()</code>, and <code>case_when()</code>), which choose what to do, and <strong>loops</strong> (<code>for</code> and <code>while</code>), which repeat a step for you.</p>
+</div>
+<h2 id="what-you-will-be-able-to-do">What You Will Be Able to Do</h2>
+<p>By the end of this lesson you should be able to:</p>
+<ol type="1">
+<li>Explain why copying and pasting code leads to bugs.</li>
+<li>Write <code>if</code>, <code>if ... else</code>, and <code>if ... else if ... else</code> statements, and explain why <code>if</code> needs a single <code>TRUE</code> or <code>FALSE</code>.</li>
+<li>Use <code>ifelse()</code> and <code>case_when()</code> to decide for every value of a vector or column.</li>
+<li>Write a <code>for</code> loop that saves its results: output, sequence, and body.</li>
+<li>Write a <code>while</code> loop that stops, and control loops with <code>break</code> and <code>next</code>.</li>
+<li>Combine loops and decisions to answer questions about the billionaires and crime data.</li>
+</ol>
+<p><strong>How to use this file:</strong> Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press <code>Ctrl + Enter</code> (Mac: <code>Cmd + Enter</code>). Type your answers in the empty chunks and under the numbered comments.</p>
+<div class="callout tip">
+<p><span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens.</p>
+</div>
+<h2 id="before-you-start">Before You Start</h2>
+<p>Download <code>billionaires.csv</code> and <code>crime.csv</code> from the course data page, <a href="https://jsakosa.github.io/data-wrangling-r/data/" class="uri">https://jsakosa.github.io/data-wrangling-r/data/</a>, and save them in a folder called <code>Data</code> next to this <code>.Rmd</code> file. They are the same files you used in Lessons 4 to 7.</p>
+<p>You need the <code>tidyverse</code> and <code>janitor</code> packages. If you haven’t installed them yet, run these lines once in the Console (not in this file):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;tidyverse&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;janitor&quot;</span>)</span></code></pre></div>
+<h3 id="load-the-packages">Load the Packages</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span></code></pre></div>
+<h2 id="why-write-less-code">Why Write Less Code</h2>
+<p>You want the mean of each quiz column. The quick way is to copy one line and edit it:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>quiz <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">q1 =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">9</span>, <span class="dv">7</span>, <span class="dv">10</span>),</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">q2 =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">7</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">9</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">q3 =</span> <span class="fu">c</span>(<span class="dv">9</span>, <span class="dv">9</span>, <span class="dv">8</span>, <span class="dv">10</span>, <span class="dv">7</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">q4 =</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">7</span>, <span class="dv">5</span>, <span class="dv">9</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(quiz<span class="sc">$</span>q1)</span></code></pre></div>
+<pre><code>## [1] 8</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(quiz<span class="sc">$</span>q2)</span></code></pre></div>
+<pre><code>## [1] 7</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(quiz<span class="sc">$</span>q2)</span></code></pre></div>
+<pre><code>## [1] 7</code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(quiz<span class="sc">$</span>q4)</span></code></pre></div>
+<pre><code>## [1] 7</code></pre>
+<p>Did you spot the bug? The third line still says <code>q2</code>, so the mean of <code>q3</code> never appears. With four columns you might catch it; with 100 you probably would not.</p>
+<p>Writing a step once and reusing it has three benefits:</p>
+<ul>
+<li><strong>Clear intent.</strong> Your eyes go to what changes, not to what repeats.</li>
+<li><strong>One place to change.</strong> When the rule changes, you edit one line, not twenty.</li>
+<li><strong>Fewer bugs.</strong> There is no copied line that someone forgot to edit.</li>
+</ul>
+<p>Decisions and loops are how you write a step once.</p>
+<h2 id="if-and-else"><code>if</code> and <code>else</code></h2>
+<p>An <code>if</code> statement runs a block of code only when its test is <code>TRUE</code>:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (test) {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># code that runs when test is TRUE</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">3</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (x <span class="sc">&lt;</span> <span class="dv">0</span>) {</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">&quot;x is negative&quot;</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## [1] &quot;x is negative&quot;</code></pre>
+<p>Change <code>x</code> to <code>4</code> and run the chunk again: nothing prints, because the test is <code>FALSE</code> and R skips the block.</p>
+<h3 id="if-needs-one-true-or-false"><code>if</code> Needs One <code>TRUE</code> or <code>FALSE</code></h3>
+<p>What do you expect to happen here?</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">3</span>, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">5</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (x <span class="sc">&lt;</span> <span class="dv">0</span>) {</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="st">&quot;x has a negative number&quot;</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## Error in if (x &lt; 0) {: the condition has length &gt; 1</code></pre>
+<p><code>x &lt; 0</code> gives four answers (<code>FALSE FALSE TRUE FALSE</code>), but <code>if</code> needs exactly one. Since R 4.2 this is an error.</p>
+<div class="callout warn">
+<p><span class="callout-title">One value only</span>
+The test inside <code>if ( )</code> must be a single <code>TRUE</code> or <code>FALSE</code>. To ask a question about a whole vector, wrap it in <code>any()</code> (“is at least one TRUE?”) or <code>all()</code> (“are all TRUE?”).</p>
+</div>
+<p><strong>Task 1:</strong> Use the same <code>x</code>.</p>
+<ol type="a">
+<li>Fix the <code>if</code> statement above with <code>any()</code> so that it prints <code>"x has a negative number"</code>.</li>
+<li>Extend it with an <code>else</code> that prints <code>"x has no negative numbers"</code>. Test it with <code>x &lt;- c(8, 3, 2, 5)</code>.</li>
+<li>Use <code>ifelse()</code> to label <strong>each</strong> value of <code>x</code> as <code>"negative"</code> or <code>"not negative"</code>.</li>
+</ol>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">3</span>, <span class="sc">-</span><span class="dv">2</span>, <span class="dv">5</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># a. Fix with any()</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># b. Add an else</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co"># c. ifelse() for each value</span></span></code></pre></div>
+<div class="callout check">
+<p><span class="callout-title">Keep <code>else</code> on the closing-brace line</span>
+Write <code>} else {</code>. If <code>else</code> starts a new line, R treats the <code>if</code> as finished and then stops with an error at <code>else</code>.</p>
+</div>
+<h3 id="else-if-checked-in-order"><code>else if</code>: Checked in Order</h3>
+<p>Add <code>else if</code> for more than two paths. R checks the tests from top to bottom, runs the block of the <strong>first</strong> <code>TRUE</code> test, and skips the rest. Put the narrowest test first.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (test1) {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># runs when test1 is TRUE</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="cf">if</span> (test2) {</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># runs when test1 is FALSE and test2 is TRUE</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># runs when both are FALSE</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><strong>Task 2:</strong> A retail company uses a three-tier price for a new product, based on the quantity purchased:</p>
+<ul>
+<li>Tier 1: 1 to 9 units cost $20 per unit.</li>
+<li>Tier 2: 10 to 49 units cost $15 per unit.</li>
+<li>Tier 3: 50 or more units cost $10 per unit.</li>
+</ul>
+<p>Write an <code>if ... else if ... else</code> statement that stores the unit price in <code>price</code> and prints it. Then try <code>quantity</code> of 4 and 120.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>quantity <span class="ot">&lt;-</span> <span class="dv">35</span></span></code></pre></div>
+<h2 id="your-turn-activity-10.1-year-end-bonus">Your Turn: Activity 10.1, Year-End Bonus</h2>
+<p>A company sets end-of-year bonuses from each employee’s performance rating and years of service:</p>
+<ul>
+<li><strong>Platinum, $5,000:</strong> the rating is <code>"Excellent"</code> and the employee has more than 5 years of service.</li>
+<li><strong>Gold, $2,500:</strong> the rating is <code>"Excellent"</code> and the employee has 5 years of service or less.</li>
+<li><strong>No bonus, $0:</strong> everyone else.</li>
+</ul>
+<p><strong>Task 3:</strong> Write an <code>if ... else if ... else</code> statement that stores the bonus in <code>bonus</code> and prints it. Test it with the three employees below, then with a random employee.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>performance_rating <span class="ot">&lt;-</span> <span class="st">&quot;Excellent&quot;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>years_service <span class="ot">&lt;-</span> <span class="dv">7</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Now try (&quot;Excellent&quot;, 3) and (&quot;Good&quot;, 12)</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co"># A random employee</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>performance_rating <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;Excellent&quot;</span>, <span class="st">&quot;Good&quot;</span>, <span class="st">&quot;Satisfactory&quot;</span>, <span class="st">&quot;Poor&quot;</span>), <span class="dv">1</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>years_service <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">40</span>, <span class="dv">1</span>)</span></code></pre></div>
+<h2 id="case_when"><code>case_when()</code></h2>
+<p><code>if</code> decides for one value. <code>case_when()</code>, from <code>dplyr</code>, applies a set of <code>if ... else if</code> rules to <strong>every</strong> value of a vector at once, so it works inside <code>mutate()</code>:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">case_when</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  test1 <span class="sc">~</span> value1,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  test2 <span class="sc">~</span> value2,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">.default =</span> value_if_no_test_is_TRUE</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<ul>
+<li>Left of <code>~</code> is a test; right of <code>~</code> is the value to return when the test is <code>TRUE</code>.</li>
+<li>Tests are checked from top to bottom, and the <strong>first</strong> <code>TRUE</code> test wins.</li>
+<li><code>.default</code> is the value when no test is <code>TRUE</code>. Leave it out and you get <code>NA</code>.</li>
+</ul>
+<div class="callout tip">
+<p><span class="callout-title">Older code</span>
+Before <code>dplyr</code> 1.1.0, the last rule was written <code>TRUE ~ value</code>. You will still see it online; it does the same job as <code>.default = value</code>.</p>
+</div>
+<p><strong>Task 4:</strong> Redo Task 2 with <code>case_when()</code> for the four quantities below.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>quantity <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">35</span>, <span class="dv">50</span>, <span class="dv">120</span>)</span></code></pre></div>
+<h3 id="case_when-inside-mutate"><code>case_when()</code> Inside <code>mutate()</code></h3>
+<p>Because <code>case_when()</code> returns one value per row, it is the usual way to create a category column:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>orders <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">order =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;D&quot;</span>),</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">quantity =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">35</span>, <span class="dv">50</span>, <span class="dv">0</span>))</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>orders <span class="sc">|&gt;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">price =</span> <span class="fu">case_when</span>(</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    quantity <span class="sc">&gt;=</span> <span class="dv">50</span> <span class="sc">~</span> <span class="dv">10</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    quantity <span class="sc">&gt;=</span> <span class="dv">10</span> <span class="sc">~</span> <span class="dv">15</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    quantity <span class="sc">&gt;=</span> <span class="dv">1</span>  <span class="sc">~</span> <span class="dv">20</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  ))</span></code></pre></div>
+<pre><code>## # A tibble: 4 × 3
+##   order quantity price
+##   &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt;
+## 1 A            4    20
+## 2 B           35    15
+## 3 C           50    10
+## 4 D            0    NA</code></pre>
+<p>Order D has 0 units, so every test is <code>FALSE</code> and its <code>price</code> is <code>NA</code>. That is often what you want (there is no price), but check it: add a rule or a <code>.default</code> if a value should never be missing.</p>
+<h2 id="for-loops"><code>for</code> Loops</h2>
+<p>A <code>for</code> loop runs the same block of code once for each item in a sequence:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (item <span class="cf">in</span> sequence) {</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># code to run each time</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<ul>
+<li><code>item</code> is a temporary name that takes each value of the sequence in turn.</li>
+<li><code>sequence</code> is a vector of numbers or items to go through. <code>seq_along(x)</code> gives <code>1, 2, ..., length(x)</code>, one number per item of <code>x</code>.</li>
+</ul>
+<p><strong>Task 5:</strong> What does this loop do? Then rewrite it so it <strong>saves</strong> each sentence in a vector called <code>result</code> instead of printing it.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="dv">2023</span><span class="sc">:</span><span class="dv">2026</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(years)) {</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  output <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">&quot;The year is&quot;</span>, years[i])</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(output)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## [1] &quot;The year is 2023&quot;
+## [1] &quot;The year is 2024&quot;
+## [1] &quot;The year is 2025&quot;
+## [1] &quot;The year is 2026&quot;</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the results: make the output vector first, outside the loop</span></span></code></pre></div>
+<h3 id="three-parts-of-every-loop">Three Parts of Every Loop</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">In Task 5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Output</strong></td>
+<td style="text-align: left;">Make room for the results first</td>
+<td style="text-align: left;"><code>result &lt;- vector("character", length(years))</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Sequence</strong></td>
+<td style="text-align: left;">What to loop over</td>
+<td style="text-align: left;"><code>i in seq_along(years)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Body</strong></td>
+<td style="text-align: left;">The work, saved in slot <code>i</code></td>
+<td style="text-align: left;"><code>result[i] &lt;- paste(...)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Task 6:</strong> Back to the quiz. Use a <code>for</code> loop to compute the mean of every column of <code>quiz</code> and save them in <code>means</code>. (<code>ncol(quiz)</code> is the number of columns, and <code>quiz[[i]]</code> is column <code>i</code>.)</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="your-turn-activity-10.2-loop-warm-up">Your Turn: Activity 10.2, Loop Warm-Up</h2>
+<p><strong>Task 7:</strong> Run the first two lines to create <code>z</code>. Use a <code>for</code> loop to fill <code>abs_z</code> with the absolute value of each element of <code>z</code>. Check your answer against <code>abs(z)</code>.</p>
+<p><strong>Task 8:</strong> Use a <code>for</code> loop to compute the sum of the first 10 natural numbers (1 to 10). Start with <code>total &lt;- 0</code> and add <code>i</code> each time. Check your answer with <code>sum(1:10)</code>.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">#7.</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">321</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">2</span>)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co">#8.</span></span></code></pre></div>
+<h2 id="while-loops"><code>while</code> Loops</h2>
+<p>A <code>while</code> loop repeats its block <strong>as long as</strong> its test is <code>TRUE</code>. Use it when you don’t know in advance how many times the code must run, only when it should stop.</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> (test) {</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># code to run repeatedly</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="callout warn">
+<p><span class="callout-title">Make sure it stops</span>
+Something inside the loop must change so that the test eventually becomes <code>FALSE</code>. If it never does, the loop runs forever: press <code>Esc</code> (or the red Stop sign in the Console) to break out.</p>
+</div>
+<p><strong>Task 9:</strong> Write a <code>while</code> loop that counts from 1 to 5 and prints each number. Then print <code>"Counting complete!"</code>.</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong><code>for</code> or <code>while</code>?</strong> If you know how many times to run (every column, every year), use <code>for</code>. If you know the stopping rule (until the total reaches a target), use <code>while</code>.</p>
+<h3 id="break-and-next"><code>break</code> and <code>next</code></h3>
+<ul>
+<li><code>break</code> stops the loop at once.</li>
+<li><code>next</code> skips the rest of this pass and goes to the next item.</li>
+</ul>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find the first number greater than 100</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>nums <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">37</span>, <span class="dv">82</span>, <span class="dv">145</span>, <span class="dv">12</span>, <span class="dv">190</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (n <span class="cf">in</span> nums) {</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (n <span class="sc">&gt;</span> <span class="dv">100</span>) {</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">&quot;First over 100:&quot;</span>, n))</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## [1] &quot;First over 100: 145&quot;</code></pre>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Skip even numbers</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) {</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (i <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">next</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(i)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<pre><code>## [1] 1
+## [1] 3
+## [1] 5
+## [1] 7
+## [1] 9</code></pre>
+<p><code>%%</code> gives the remainder after division, so <code>i %% 2 == 0</code> is <code>TRUE</code> for even numbers.</p>
+<h2 id="loops-and-decisions-together">Loops and Decisions Together</h2>
+<p>Put an <code>if ... else if ... else</code> inside a loop to make a decision for each item.</p>
+<p><strong>Task 10:</strong> For each value of <code>x</code>, store one label in a vector <code>tol</code>:</p>
+<ul>
+<li>if the value is negative: <code>"negative"</code>,</li>
+<li>else if it is between 0 (inclusive) and 10: <code>"within tolerance"</code>,</li>
+<li>otherwise: <code>"exceeds tolerance"</code>.</li>
+</ul>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">11</span>)</span></code></pre></div>
+<h2 id="your-turn-activity-10.3-count-the-signs">Your Turn: Activity 10.3, Count the Signs</h2>
+<p><strong>Task 11:</strong> Count how many positive and negative numbers are in <code>numbers</code>.</p>
+<ol type="1">
+<li>Start two counters at 0: <code>positive_count</code> and <code>negative_count</code>.</li>
+<li>Loop through <code>numbers</code> one value at a time.</li>
+<li>Add 1 to the right counter. A zero counts as neither.</li>
+<li>After the loop, print both totals.</li>
+</ol>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>numbers <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="sc">-</span><span class="dv">45</span>, <span class="dv">78</span>, <span class="sc">-</span><span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">56</span>, <span class="sc">-</span><span class="dv">91</span>, <span class="dv">23</span>, <span class="dv">37</span>, <span class="sc">-</span><span class="dv">8</span>, <span class="dv">64</span>, <span class="sc">-</span><span class="dv">70</span>, <span class="dv">15</span>, <span class="dv">0</span>, <span class="dv">49</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>positive_count <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>negative_count <span class="ot">&lt;-</span> <span class="dv">0</span></span></code></pre></div>
+<h2 id="putting-it-together-billionaires">Putting It Together: Billionaires</h2>
+<p>Read the billionaires data as in Lesson 7: clean the names, remove the two duplicate rows, and turn <code>wealth_worth_in_billions</code> (text like <code>"$18.50"</code>) into a number.</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>billion_df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/billionaires.csv&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>() <span class="sc">|&gt;</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">worth =</span> <span class="fu">parse_number</span>(wealth_worth_in_billions))</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(billion_df)</span></code></pre></div>
+<pre><code>## [1] 2614   23</code></pre>
+<p><strong>Task 12:</strong> Use <code>case_when()</code> to add a <code>tier</code> column: <code>"$1-2B"</code> (worth under 2), <code>"$2-5B"</code> (under 5), <code>"$5-10B"</code> (under 10), and <code>"$10B+"</code> for the rest. Count the billionaires in each tier and year, with one column per year (<code>pivot_wider()</code> from Lesson 9). How did the top tier change?</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 13:</strong> Use a <code>for</code> loop over the three years (1996, 2001, 2014). For each year, save the number of billionaires, the median worth, and the percentage from the USA (<code>location_country_code == "USA"</code>, rounded to 1 decimal). Put the results in a tibble.</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1996</span>, <span class="dv">2001</span>, <span class="dv">2014</span>)</span></code></pre></div>
+<h2 id="your-turn-activity-10.4-crime-rate-analysis">Your Turn: Activity 10.4, Crime Rate Analysis</h2>
+<p>The crime data has 2019 FBI counts of offenses for 8,105 U.S. cities.</p>
+<p><strong>Task 14:</strong> Read and clean <code>crime.csv</code> as in Lesson 7 (the code is given). Then add <code>violent_rate</code>, the number of violent crimes per 100,000 people, and use <code>case_when()</code> to add <code>level</code>: <code>"Low"</code> (rate under 200), <code>"Moderate"</code> (under 500), <code>"High"</code> (under 1,000), and <code>"Very high"</code> (1,000 or more). How many cities are at each level? Why are some levels <code>NA</code>?</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>crime_df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/crime.csv&quot;</span>, <span class="at">skip =</span> <span class="dv">12</span>) <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">violent =</span> violent_crime,</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">murder =</span> murder_and_nonnegligent_manslaughter,</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">assault =</span> aggravated_assualt,</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">property =</span> property_crime,</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">vehicle_theft =</span> motor_vehicle_theft) <span class="sc">|&gt;</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">state =</span> <span class="fu">str_remove</span>(state, <span class="st">&quot;[0-9]+&quot;</span>),</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>         <span class="fu">across</span>(<span class="fu">c</span>(population, violent, rape<span class="sc">:</span>arson), parse_number))</span></code></pre></div>
+<p><strong>Task 15:</strong> Keep the cities with at least 100,000 people in <code>big_df</code>. Use a <code>for</code> loop over the five crimes below. For each crime, compute the rate per 100,000 people and save the city with the highest rate and that rate (rounded to 1 decimal). Put the results in a tibble. (<code>big_df[[crimes[i]]]</code> is the column named <code>crimes[i]</code>; <code>which.max()</code> gives the position of the largest value.)</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>crimes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;murder&quot;</span>, <span class="st">&quot;robbery&quot;</span>, <span class="st">&quot;assault&quot;</span>, <span class="st">&quot;burglary&quot;</span>, <span class="st">&quot;vehicle_theft&quot;</span>)</span></code></pre></div>
+<p><strong>Task 16:</strong> Sort the cities from largest to smallest population (drop the missing populations). Use a <code>while</code> loop to add up the populations of the largest cities, one city at a time, until the total reaches 50 million people. How many cities does it take?</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="recap">Recap</h2>
+<ul>
+<li><code>if</code> runs a block when its test is <code>TRUE</code>; the test must be a single <code>TRUE</code> or <code>FALSE</code>, so use <code>any()</code> or <code>all()</code> for a vector.</li>
+<li>Add <code>else if</code> and <code>else</code> for more paths. Tests are checked in order and the first <code>TRUE</code> wins; keep <code>else</code> on the <code>}</code> line.</li>
+<li><code>ifelse()</code> and <code>case_when()</code> decide for every value of a vector, so they work inside <code>mutate()</code>. Values that match no rule become <code>NA</code> unless you give a <code>.default</code>.</li>
+<li>A <code>for</code> loop repeats a step for each item. Make the output first, loop over <code>seq_along()</code>, and save each result in <code>output[i]</code>.</li>
+<li>A <code>while</code> loop repeats until its test is <code>FALSE</code>: make sure something in the loop changes.</li>
+<li><code>break</code> stops a loop; <code>next</code> skips to the next item.</li>
+</ul>
+<h3 id="check-your-understanding">Check your understanding</h3>
+<p>Try to answer these without looking back. Then look back to check.</p>
+<ol type="1">
+<li>Why does <code>if (c(8, 3, -2, 5) &lt; 0)</code> give an error, and how do you fix it?</li>
+<li>In an <code>if ... else if ... else</code> chain, which block runs when two tests are <code>TRUE</code>?</li>
+<li>What does <code>case_when()</code> return for a value that matches no rule?</li>
+<li>Why do you create the output vector <strong>before</strong> a <code>for</code> loop?</li>
+<li>When would you choose a <code>while</code> loop over a <code>for</code> loop?</li>
+<li>What is the difference between <code>break</code> and <code>next</code>?</li>
+</ol>
+</main>
+</div>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#TOC a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  function spy() {
+    var current = 0;
+    targets.forEach(function (t, i) { if (t && t.offsetParent !== null && t.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', spy); spy();
+})();
+</script>
+<script>
+document.querySelectorAll('section.tabset').forEach(function (ts) {
+  var panes = Array.prototype.filter.call(ts.children, function (c) { return c.tagName === 'SECTION'; });
+  var nav = document.createElement('div'); nav.className = 'tabset-nav';
+  panes.forEach(function (p, i) {
+    var b = document.createElement('button'); b.innerHTML = p.querySelector('h3').innerHTML;
+    b.onclick = function () { panes.forEach(function (q, k) { q.classList.toggle('active', k === i); });
+      nav.querySelectorAll('button').forEach(function (x, k) { x.classList.toggle('active', k === i); }); };
+    nav.appendChild(b); if (i === 0) { b.classList.add('active'); p.classList.add('active'); }
+  });
+  ts.insertBefore(nav, panes[0]);
+});
+</script>
+</body>
+</html>

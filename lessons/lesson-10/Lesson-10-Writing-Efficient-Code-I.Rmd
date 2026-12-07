@@ -1,0 +1,482 @@
+---
+title: \Huge Writing Efficient Code I
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+So far you have written each step once and run it once. Real data work repeats itself: the same summary for every column, the same rule for every row, the same report for every year. Copying and editing lines is slow and lets bugs slip in. Today you learn the two tools that remove that repetition: **decisions** (`if`, `else`, `ifelse()`, and `case_when()`), which choose what to do, and **loops** (`for` and `while`), which repeat a step for you.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Explain why copying and pasting code leads to bugs.
+2.  Write `if`, `if ... else`, and `if ... else if ... else` statements, and explain why `if` needs a single `TRUE` or `FALSE`.
+3.  Use `ifelse()` and `case_when()` to decide for every value of a vector or column.
+4.  Write a `for` loop that saves its results: output, sequence, and body.
+5.  Write a `while` loop that stops, and control loops with `break` and `next`.
+6.  Combine loops and decisions to answer questions about the billionaires and crime data.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens.
+:::
+
+## Before You Start
+
+Download `billionaires.csv` and `crime.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save them in a folder called `Data` next to this `.Rmd` file. They are the same files you used in Lessons 4 to 7.
+
+You need the `tidyverse` and `janitor` packages. If you haven't installed them yet, run these lines once in the Console (not in this file):
+
+```{r, eval = FALSE}
+install.packages("tidyverse")
+install.packages("janitor")
+```
+
+### Load the Packages
+
+```{r load, message = FALSE}
+library(tidyverse)
+library(janitor)
+```
+
+## Why Write Less Code
+
+You want the mean of each quiz column. The quick way is to copy one line and edit it:
+
+```{r copy_paste}
+quiz <- tibble(q1 = c(8, 6, 9, 7, 10),
+               q2 = c(5, 7, 6, 8, 9),
+               q3 = c(9, 9, 8, 10, 7),
+               q4 = c(6, 8, 7, 5, 9))
+
+mean(quiz$q1)
+mean(quiz$q2)
+mean(quiz$q2)
+mean(quiz$q4)
+```
+
+Did you spot the bug? The third line still says `q2`, so the mean of `q3` never appears. With four columns you might catch it; with 100 you probably would not.
+
+Writing a step once and reusing it has three benefits:
+
+*   **Clear intent.** Your eyes go to what changes, not to what repeats.
+*   **One place to change.** When the rule changes, you edit one line, not twenty.
+*   **Fewer bugs.** There is no copied line that someone forgot to edit.
+
+Decisions and loops are how you write a step once.
+
+## `if` and `else`
+
+An `if` statement runs a block of code only when its test is `TRUE`:
+
+```{r eval = FALSE}
+if (test) {
+  # code that runs when test is TRUE
+}
+```
+
+```{r if_demo}
+x <- -3
+
+if (x < 0) {
+  print("x is negative")
+}
+```
+
+Change `x` to `4` and run the chunk again: nothing prints, because the test is `FALSE` and R skips the block.
+
+### `if` Needs One `TRUE` or `FALSE`
+
+What do you expect to happen here?
+
+```{r if_vector}
+x <- c(8, 3, -2, 5)
+
+if (x < 0) {
+  print("x has a negative number")
+}
+```
+
+`x < 0` gives four answers (`FALSE FALSE TRUE FALSE`), but `if` needs exactly one. Since R 4.2 this is an error.
+
+::: {.callout .warn}
+<span class="callout-title">One value only</span>
+The test inside `if ( )` must be a single `TRUE` or `FALSE`. To ask a question about a whole vector, wrap it in `any()` ("is at least one TRUE?") or `all()` ("are all TRUE?").
+:::
+
+**Task 1:** Use the same `x`.
+
+a.  Fix the `if` statement above with `any()` so that it prints `"x has a negative number"`.
+b.  Extend it with an `else` that prints `"x has no negative numbers"`. Test it with `x <- c(8, 3, 2, 5)`.
+c.  Use `ifelse()` to label **each** value of `x` as `"negative"` or `"not negative"`.
+
+```{r task1}
+x <- c(8, 3, -2, 5)
+
+# a. Fix with any()
+
+# b. Add an else
+
+# c. ifelse() for each value
+```
+
+::: {.callout .check}
+<span class="callout-title">Keep `else` on the closing-brace line</span>
+Write `} else {`. If `else` starts a new line, R treats the `if` as finished and then stops with an error at `else`.
+:::
+
+### `else if`: Checked in Order
+
+Add `else if` for more than two paths. R checks the tests from top to bottom, runs the block of the **first** `TRUE` test, and skips the rest. Put the narrowest test first.
+
+```{r eval = FALSE}
+if (test1) {
+  # runs when test1 is TRUE
+} else if (test2) {
+  # runs when test1 is FALSE and test2 is TRUE
+} else {
+  # runs when both are FALSE
+}
+```
+
+**Task 2:** A retail company uses a three-tier price for a new product, based on the quantity purchased:
+
+*   Tier 1: 1 to 9 units cost \$20 per unit.
+*   Tier 2: 10 to 49 units cost \$15 per unit.
+*   Tier 3: 50 or more units cost \$10 per unit.
+
+Write an `if ... else if ... else` statement that stores the unit price in `price` and prints it. Then try `quantity` of 4 and 120.
+
+```{r task2}
+quantity <- 35
+
+```
+
+## Your Turn: Activity 10.1, Year-End Bonus
+
+A company sets end-of-year bonuses from each employee's performance rating and years of service:
+
+*   **Platinum, \$5,000:** the rating is `"Excellent"` and the employee has more than 5 years of service.
+*   **Gold, \$2,500:** the rating is `"Excellent"` and the employee has 5 years of service or less.
+*   **No bonus, \$0:** everyone else.
+
+**Task 3:** Write an `if ... else if ... else` statement that stores the bonus in `bonus` and prints it. Test it with the three employees below, then with a random employee.
+
+```{r activity_101}
+performance_rating <- "Excellent"
+years_service <- 7
+
+# Now try ("Excellent", 3) and ("Good", 12)
+
+# A random employee
+performance_rating <- sample(c("Excellent", "Good", "Satisfactory", "Poor"), 1)
+years_service <- sample(1:40, 1)
+```
+
+## `case_when()`
+
+`if` decides for one value. `case_when()`, from `dplyr`, applies a set of `if ... else if` rules to **every** value of a vector at once, so it works inside `mutate()`:
+
+```{r case_when_syntax, eval = FALSE}
+case_when(
+  test1 ~ value1,
+  test2 ~ value2,
+  ...
+  .default = value_if_no_test_is_TRUE
+)
+```
+
+*   Left of `~` is a test; right of `~` is the value to return when the test is `TRUE`.
+*   Tests are checked from top to bottom, and the **first** `TRUE` test wins.
+*   `.default` is the value when no test is `TRUE`. Leave it out and you get `NA`.
+
+::: {.callout .tip}
+<span class="callout-title">Older code</span>
+Before `dplyr` 1.1.0, the last rule was written `TRUE ~ value`. You will still see it online; it does the same job as `.default = value`.
+:::
+
+**Task 4:** Redo Task 2 with `case_when()` for the four quantities below.
+
+```{r task4}
+quantity <- c(4, 35, 50, 120)
+
+```
+
+### `case_when()` Inside `mutate()`
+
+Because `case_when()` returns one value per row, it is the usual way to create a category column:
+
+```{r case_when_mutate}
+orders <- tibble(order = c("A", "B", "C", "D"),
+                 quantity = c(4, 35, 50, 0))
+
+orders |>
+  mutate(price = case_when(
+    quantity >= 50 ~ 10,
+    quantity >= 10 ~ 15,
+    quantity >= 1  ~ 20
+  ))
+```
+
+Order D has 0 units, so every test is `FALSE` and its `price` is `NA`. That is often what you want (there is no price), but check it: add a rule or a `.default` if a value should never be missing.
+
+## `for` Loops
+
+A `for` loop runs the same block of code once for each item in a sequence:
+
+```{r eval = FALSE}
+for (item in sequence) {
+  # code to run each time
+}
+```
+
+*   `item` is a temporary name that takes each value of the sequence in turn.
+*   `sequence` is a vector of numbers or items to go through. `seq_along(x)` gives `1, 2, ..., length(x)`, one number per item of `x`.
+
+**Task 5:** What does this loop do? Then rewrite it so it **saves** each sentence in a vector called `result` instead of printing it.
+
+```{r task5}
+years <- 2023:2026
+
+for (i in seq_along(years)) {
+  output <- paste("The year is", years[i])
+  print(output)
+}
+
+# Save the results: make the output vector first, outside the loop
+```
+
+### Three Parts of Every Loop
+
+| Part | What it does | In Task 5 |
+|:--|:--|:--|
+| **Output** | Make room for the results first | `result <- vector("character", length(years))` |
+| **Sequence** | What to loop over | `i in seq_along(years)` |
+| **Body** | The work, saved in slot `i` | `result[i] <- paste(...)` |
+
+**Task 6:** Back to the quiz. Use a `for` loop to compute the mean of every column of `quiz` and save them in `means`. (`ncol(quiz)` is the number of columns, and `quiz[[i]]` is column `i`.)
+
+```{r task6}
+
+```
+
+## Your Turn: Activity 10.2, Loop Warm-Up
+
+**Task 7:** Run the first two lines to create `z`. Use a `for` loop to fill `abs_z` with the absolute value of each element of `z`. Check your answer against `abs(z)`.
+
+**Task 8:** Use a `for` loop to compute the sum of the first 10 natural numbers (1 to 10). Start with `total <- 0` and add `i` each time. Check your answer with `sum(1:10)`.
+
+```{r activity_102}
+#7.
+set.seed(321)
+z <- rnorm(10, mean = 0, sd = 2)
+
+#8.
+```
+
+## `while` Loops
+
+A `while` loop repeats its block **as long as** its test is `TRUE`. Use it when you don't know in advance how many times the code must run, only when it should stop.
+
+```{r eval = FALSE}
+while (test) {
+  # code to run repeatedly
+}
+```
+
+::: {.callout .warn}
+<span class="callout-title">Make sure it stops</span>
+Something inside the loop must change so that the test eventually becomes `FALSE`. If it never does, the loop runs forever: press `Esc` (or the red Stop sign in the Console) to break out.
+:::
+
+**Task 9:** Write a `while` loop that counts from 1 to 5 and prints each number. Then print `"Counting complete!"`.
+
+```{r task9}
+
+```
+
+**`for` or `while`?** If you know how many times to run (every column, every year), use `for`. If you know the stopping rule (until the total reaches a target), use `while`.
+
+### `break` and `next`
+
+*   `break` stops the loop at once.
+*   `next` skips the rest of this pass and goes to the next item.
+
+```{r break_next}
+# Find the first number greater than 100
+nums <- c(37, 82, 145, 12, 190)
+for (n in nums) {
+  if (n > 100) {
+    print(paste("First over 100:", n))
+    break
+  }
+}
+
+# Skip even numbers
+for (i in 1:10) {
+  if (i %% 2 == 0) {
+    next
+  }
+  print(i)
+}
+```
+
+`%%` gives the remainder after division, so `i %% 2 == 0` is `TRUE` for even numbers.
+
+## Loops and Decisions Together
+
+Put an `if ... else if ... else` inside a loop to make a decision for each item.
+
+**Task 10:** For each value of `x`, store one label in a vector `tol`:
+
+*   if the value is negative: `"negative"`,
+*   else if it is between 0 (inclusive) and 10: `"within tolerance"`,
+*   otherwise: `"exceeds tolerance"`.
+
+```{r task10}
+x <- c(-1, 7, 8, 11)
+
+```
+
+## Your Turn: Activity 10.3, Count the Signs
+
+**Task 11:** Count how many positive and negative numbers are in `numbers`.
+
+1.  Start two counters at 0: `positive_count` and `negative_count`.
+2.  Loop through `numbers` one value at a time.
+3.  Add 1 to the right counter. A zero counts as neither.
+4.  After the loop, print both totals.
+
+```{r activity_103}
+numbers <- c(12, -45, 78, -3, 0, 56, -91, 23, 37, -8, 64, -70, 15, 0, 49)
+
+positive_count <- 0
+negative_count <- 0
+
+```
+
+## Putting It Together: Billionaires
+
+Read the billionaires data as in Lesson 7: clean the names, remove the two duplicate rows, and turn `wealth_worth_in_billions` (text like `"$18.50"`) into a number.
+
+```{r billion}
+billion_df <- read.csv("./Data/billionaires.csv") |>
+  clean_names() |>
+  distinct() |>
+  mutate(worth = parse_number(wealth_worth_in_billions))
+dim(billion_df)
+```
+
+**Task 12:** Use `case_when()` to add a `tier` column: `"$1-2B"` (worth under 2), `"$2-5B"` (under 5), `"$5-10B"` (under 10), and `"$10B+"` for the rest. Count the billionaires in each tier and year, with one column per year (`pivot_wider()` from Lesson 9). How did the top tier change?
+
+```{r task12}
+
+```
+
+**Task 13:** Use a `for` loop over the three years (1996, 2001, 2014). For each year, save the number of billionaires, the median worth, and the percentage from the USA (`location_country_code == "USA"`, rounded to 1 decimal). Put the results in a tibble.
+
+```{r task13}
+years <- c(1996, 2001, 2014)
+
+```
+
+## Your Turn: Activity 10.4, Crime Rate Analysis
+
+The crime data has 2019 FBI counts of offenses for 8,105 U.S. cities.
+
+**Task 14:** Read and clean `crime.csv` as in Lesson 7 (the code is given). Then add `violent_rate`, the number of violent crimes per 100,000 people, and use `case_when()` to add `level`: `"Low"` (rate under 200), `"Moderate"` (under 500), `"High"` (under 1,000), and `"Very high"` (1,000 or more). How many cities are at each level? Why are some levels `NA`?
+
+```{r activity_104a}
+crime_df <- read.csv("./Data/crime.csv", skip = 12) |>
+  clean_names() |>
+  rename(violent = violent_crime,
+         murder = murder_and_nonnegligent_manslaughter,
+         assault = aggravated_assualt,
+         property = property_crime,
+         vehicle_theft = motor_vehicle_theft) |>
+  mutate(state = str_remove(state, "[0-9]+"),
+         across(c(population, violent, rape:arson), parse_number))
+
+```
+
+**Task 15:** Keep the cities with at least 100,000 people in `big_df`. Use a `for` loop over the five crimes below. For each crime, compute the rate per 100,000 people and save the city with the highest rate and that rate (rounded to 1 decimal). Put the results in a tibble. (`big_df[[crimes[i]]]` is the column named `crimes[i]`; `which.max()` gives the position of the largest value.)
+
+```{r activity_104b}
+crimes <- c("murder", "robbery", "assault", "burglary", "vehicle_theft")
+
+```
+
+**Task 16:** Sort the cities from largest to smallest population (drop the missing populations). Use a `while` loop to add up the populations of the largest cities, one city at a time, until the total reaches 50 million people. How many cities does it take?
+
+```{r activity_104c}
+
+```
+
+## Recap
+
+-   `if` runs a block when its test is `TRUE`; the test must be a single `TRUE` or `FALSE`, so use `any()` or `all()` for a vector.
+-   Add `else if` and `else` for more paths. Tests are checked in order and the first `TRUE` wins; keep `else` on the `}` line.
+-   `ifelse()` and `case_when()` decide for every value of a vector, so they work inside `mutate()`. Values that match no rule become `NA` unless you give a `.default`.
+-   A `for` loop repeats a step for each item. Make the output first, loop over `seq_along()`, and save each result in `output[i]`.
+-   A `while` loop repeats until its test is `FALSE`: make sure something in the loop changes.
+-   `break` stops a loop; `next` skips to the next item.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  Why does `if (c(8, 3, -2, 5) < 0)` give an error, and how do you fix it?
+2.  In an `if ... else if ... else` chain, which block runs when two tests are `TRUE`?
+3.  What does `case_when()` return for a value that matches no rule?
+4.  Why do you create the output vector **before** a `for` loop?
+5.  When would you choose a `while` loop over a `for` loop?
+6.  What is the difference between `break` and `next`?
