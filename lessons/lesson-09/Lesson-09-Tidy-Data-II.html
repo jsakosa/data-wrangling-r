@@ -208,6 +208,12 @@ Split and Join</a></li>
 <li><a href="#your-turn-activity-9.3-tidy-the-scores"
 id="toc-your-turn-activity-9.3-tidy-the-scores">Your Turn: Activity 9.3,
 Tidy the Scores</a></li>
+<li><a href="#putting-it-together-accident-analysis"
+id="toc-putting-it-together-accident-analysis">Putting It Together:
+Accident Analysis</a></li>
+<li><a href="#your-turn-activity-9.4-accident-analysis"
+id="toc-your-turn-activity-9.4-accident-analysis">Your Turn: Activity
+9.4, Accident Analysis</a></li>
 <li><a href="#recap" id="toc-recap">Recap</a>
 <ul>
 <li><a href="#check-your-understanding"
@@ -246,6 +252,9 @@ to fix it.</li>
 <li>Split one column into several with <code>separate()</code>, and get
 numbers with <code>convert = TRUE</code>.</li>
 <li>Join several columns into one with <code>unite()</code>.</li>
+<li>Combine these tools with <code>summarise()</code> to answer a
+question about real data: who gets hurt worst in the accidents
+data.</li>
 </ol>
 <p><strong>How to use this file:</strong> Run a code chunk by clicking
 the green arrow in its top-right corner, or place your cursor on a line
@@ -641,6 +650,50 @@ Check: 8 rows and the columns <code>id</code>, <code>name</code>,
 <code>sex</code>, <code>age</code>, <code>module</code>,
 <code>test1</code>, and <code>test2</code>.</p>
 <div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<h2 id="putting-it-together-accident-analysis">Putting It Together:
+Accident Analysis</h2>
+<p>Back to the accidents from Lesson 8. The question: <strong>who gets
+hurt worst, and does it depend on the number of passengers?</strong> To
+answer it you need every tool from Lessons 8 and 9, plus
+<code>summarise()</code> from Lesson 7:</p>
+<ol type="1">
+<li><code>pivot_longer()</code>: one row per driver (1,000 rows).</li>
+<li><code>separate()</code>: split <code>status</code> into
+<code>outcome</code> and <code>severity</code>, and <code>dob</code>
+into <code>month</code>, <code>day</code>, and <code>year</code>.</li>
+<li><code>unite()</code>: one ID per driver.</li>
+<li><code>summarise()</code>: compare drivers.</li>
+<li><code>pivot_wider()</code>: back to one row per accident, to compare
+the two drivers in the same crash.</li>
+</ol>
+<h2 id="your-turn-activity-9.4-accident-analysis">Your Turn: Activity
+9.4, Accident Analysis</h2>
+<p>Start from <code>accidents_df</code>. Use pipes.</p>
+<p><strong>Task 10:</strong> In one pipe, make <code>crash_df</code>
+with one row per driver. Split <code>status</code> into
+<code>outcome</code> and a numeric <code>severity</code>, split
+<code>dob</code> into <code>month</code>, <code>day</code>, and
+<code>year</code> (<code>sep = "/"</code>, <code>convert = TRUE</code>),
+and add <code>birth_year = 1900 + year</code>. Check: 1,000 rows. In
+which years were the drivers born?</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 11:</strong> Add a <code>driver_id</code> column that
+joins <code>accident_id</code> and <code>driver</code> with a hyphen
+(for example <code>"A1-driver1"</code>). Keep the original columns.</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 12:</strong> For each number of passengers, find the
+number of drivers, the number who died, the death rate (%), and the mean
+severity. Does carrying more passengers go with worse outcomes?</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 13:</strong> Repeat Task 12 by <code>birth_year</code>.
+Are older or younger drivers hurt worse?</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
+<p><strong>Task 14:</strong> Make <code>crash_wide</code> with one row
+per accident and one severity column per driver (<code>select()</code>
+the three columns you need, then <code>pivot_wider()</code>). Add
+<code>worst = pmax(driver1, driver2)</code>. In how many accidents did
+at least one driver die? Both drivers? Neither driver get hurt?</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"></code></pre></div>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><code>pivot_wider()</code> undoes <code>pivot_longer()</code>:
@@ -656,6 +709,9 @@ and makes list-columns: remove the duplicates or use
 <code>sep</code>; add <code>convert = TRUE</code> to get numbers.</li>
 <li><code>unite()</code> joins several columns into one with
 <code>sep</code>; <code>remove = FALSE</code> keeps the originals.</li>
+<li>A real analysis chains them: lengthen to the unit you want to
+compare, split columns that hold two values, summarise, then widen when
+you need to compare within a group (two drivers in one accident).</li>
 </ul>
 <h3 id="check-your-understanding">Check your understanding</h3>
 <p>Try to answer these without looking back. Then look back to

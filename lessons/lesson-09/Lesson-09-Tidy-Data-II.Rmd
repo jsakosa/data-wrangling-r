@@ -63,6 +63,7 @@ By the end of this lesson you should be able to:
 4.  Explain what happens when two values compete for one cell, and how to fix it.
 5.  Split one column into several with `separate()`, and get numbers with `convert = TRUE`.
 6.  Join several columns into one with `unite()`.
+7.  Combine these tools with `summarise()` to answer a question about real data: who gets hurt worst in the accidents data.
 
 **How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments.
 
@@ -352,6 +353,50 @@ Use Lessons 8 and 9 together. Write **one** pipe on `scores` that:
 
 ```
 
+## Putting It Together: Accident Analysis
+
+Back to the accidents from Lesson 8. The question: **who gets hurt worst, and does it depend on the number of passengers?** To answer it you need every tool from Lessons 8 and 9, plus `summarise()` from Lesson 7:
+
+1.  `pivot_longer()`: one row per driver (1,000 rows).
+2.  `separate()`: split `status` into `outcome` and `severity`, and `dob` into `month`, `day`, and `year`.
+3.  `unite()`: one ID per driver.
+4.  `summarise()`: compare drivers.
+5.  `pivot_wider()`: back to one row per accident, to compare the two drivers in the same crash.
+
+## Your Turn: Activity 9.4, Accident Analysis
+
+Start from `accidents_df`. Use pipes.
+
+**Task 10:** In one pipe, make `crash_df` with one row per driver. Split `status` into `outcome` and a numeric `severity`, split `dob` into `month`, `day`, and `year` (`sep = "/"`, `convert = TRUE`), and add `birth_year = 1900 + year`. Check: 1,000 rows. In which years were the drivers born?
+
+```{r}
+
+```
+
+**Task 11:** Add a `driver_id` column that joins `accident_id` and `driver` with a hyphen (for example `"A1-driver1"`). Keep the original columns.
+
+```{r}
+
+```
+
+**Task 12:** For each number of passengers, find the number of drivers, the number who died, the death rate (%), and the mean severity. Does carrying more passengers go with worse outcomes?
+
+```{r}
+
+```
+
+**Task 13:** Repeat Task 12 by `birth_year`. Are older or younger drivers hurt worse?
+
+```{r}
+
+```
+
+**Task 14:** Make `crash_wide` with one row per accident and one severity column per driver (`select()` the three columns you need, then `pivot_wider()`). Add `worst = pmax(driver1, driver2)`. In how many accidents did at least one driver die? Both drivers? Neither driver get hurt?
+
+```{r}
+
+```
+
 ## Recap
 
 -   `pivot_wider()` undoes `pivot_longer()`: `names_from` gives the new column names and `values_from` fills the cells.
@@ -359,6 +404,7 @@ Use Lessons 8 and 9 together. Write **one** pipe on `scores` that:
 -   If two values compete for one cell, `pivot_wider()` warns and makes list-columns: remove the duplicates or use `values_fn`.
 -   `separate()` splits one column into several at `sep`; add `convert = TRUE` to get numbers.
 -   `unite()` joins several columns into one with `sep`; `remove = FALSE` keeps the originals.
+-   A real analysis chains them: lengthen to the unit you want to compare, split columns that hold two values, summarise, then widen when you need to compare within a group (two drivers in one accident).
 
 ### Check your understanding
 
