@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importing Data and Understanding the Basics of It</title>
+<style>
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+code{white-space: pre-wrap;}
+span.underline{text-decoration: underline;}
+span.smallcaps{font-variant: small-caps;}
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:14px; line-height:1.43; color:#555; background:#fff; }
+a { color:#2fa4e7; text-decoration:none; } a:hover { color:#157ab5; text-decoration:underline; }
+.container { max-width:1170px; margin:0 auto; padding:0 15px; display:flex; gap:30px; }
+#TOC { flex:0 0 260px; position:sticky; top:20px; align-self:flex-start; max-height:calc(100vh - 40px); overflow-y:auto;
+       margin-top:20px; border:1px solid #ddd; border-radius:4px; font-size:14px; }
+#TOC ul { list-style:none; margin:0; padding:0; }
+#TOC li a { display:block; padding:7px 14px; color:#555; border-bottom:1px solid #eee; }
+#TOC li li a { padding-left:28px; font-size:13px; }
+#TOC li li li a { padding-left:42px; font-size:12px; }
+#TOC li a:hover { background:#eee; text-decoration:none; }
+#TOC li a.active { background:#2fa4e7; color:#fff; }
+main { flex:1 1 auto; min-width:0; padding-bottom:60px; }
+h1,h2,h3,h4,h5,h6 { color:#317eac; font-weight:500; line-height:1.1; }
+h1.title { font-size:38px; margin:20px 0 10px; }
+h3.subtitle { font-size:24px; margin:10px 0; }
+h4.date { font-size:18px; margin:10px 0 30px; }
+h4.author { font-size:18px; margin:10px 0 24px; }
+hr { border:0; border-top:1px solid #eee; margin:20px 0; }
+main h2 { font-size:30px; margin:30px 0 12px; padding-top:6px; }
+main h3 { font-size:24px; margin:24px 0 10px; }
+p { margin:0 0 10px; }
+pre { background:#f5f5f5; border:1px solid #ccc; border-radius:4px; padding:9.5px; font-size:13px; line-height:1.43;
+      overflow-x:auto; margin:0 0 10px; color:#333; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+code { font-family:Menlo, Monaco, Consolas, "Courier New", monospace; font-size:90%; color:#c7254e; background:#f9f2f4; padding:2px 4px; border-radius:4px; }
+pre.sourceCode, div.sourceCode { background:#f5f5f5; }
+div.sourceCode { border:1px solid #ccc; border-radius:4px; margin:0 0 10px; overflow-x:auto; }
+div.sourceCode pre { border:0; margin:0; }
+table { border-collapse:collapse; margin:10px 0 20px; max-width:100%; }
+main table:not([class]) { width:auto; min-width:50%; }
+th, td { padding:5px 10px; border-top:1px solid #ddd; vertical-align:top; }
+thead th { border-bottom:2px solid #ddd; border-top:0; color:#333; }
+caption { color:#777; text-align:left; padding:6px 0; caption-side:top; }
+.table-striped tbody tr:nth-of-type(odd) { background:#f9f9f9; }
+.table-hover tbody tr:hover { background:#f5f5f5; }
+blockquote { margin:0 0 20px; padding:10px 20px; border-left:5px solid #eee; font-size:16px; }
+blockquote p:last-child { margin:0; }
+img { max-width:100%; height:auto; }
+.figure { margin:10px 0 20px; } .caption, figcaption { color:#777; font-style:italic; margin-top:6px; }
+figure { margin:10px 0 20px; } figure img { display:block; }
+ul, ol { margin:0 0 10px; padding-left:28px; }
+li > ul, li > ol { margin-bottom:0; }
+img[style*="display: block"] { margin:10px auto 16px !important; }
+main > p > img:only-child, section > p > img:only-child { display:block; margin:10px 0 6px; }
+@media (max-width: 900px) { .container { display:block; } #TOC { position:static; max-height:none; } }
+</style>
+<script
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+type="text/javascript"></script>
+<style>
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tabs */
+.nav-pills > li > a { font-weight: 600; }
+.tab-content { padding: 10px 4px 0; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+.tabset-nav { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 14px; padding:0; list-style:none; }
+.tabset-nav button { font:inherit; font-weight:600; border:0; border-radius:4px; padding:8px 14px; background:none; color:#2fa4e7; cursor:pointer; }
+.tabset-nav button:hover { background:#eee; }
+.tabset-nav button.active { background:#2fa4e7; color:#fff; }
+.tabset > section { display:none; } .tabset > section.active { display:block; }
+.tabset > section > h3 { display:none; }
+</style>
+</head>
+<body>
+<div class="container">
+<nav id="TOC">
+<ul>
+<li><a href="#what-you-will-be-able-to-do"
+id="toc-what-you-will-be-able-to-do">What You Will Be Able to
+Do</a></li>
+<li><a href="#before-you-start" id="toc-before-you-start">Before You
+Start</a>
+<ul>
+<li><a href="#get-the-data-files" id="toc-get-the-data-files">Get the
+data files</a></li>
+<li><a href="#where-is-your-data-file"
+id="toc-where-is-your-data-file">Where is your data file?</a></li>
+<li><a href="#packages-you-need" id="toc-packages-you-need">Packages you
+need</a></li>
+</ul></li>
+<li><a href="#comma-separated-files"
+id="toc-comma-separated-files">Comma Separated Files</a>
+<ul>
+<li><a href="#base-r-no-package-needed"
+id="toc-base-r-no-package-needed">Base R (no package needed)</a></li>
+<li><a href="#use-of-readr-package" id="toc-use-of-readr-package">Use of
+<code>readr</code> Package</a></li>
+<li><a href="#use-of-data.table-package"
+id="toc-use-of-data.table-package">Use of <code>data.table</code>
+Package</a></li>
+</ul></li>
+<li><a href="#compare-the-three-results"
+id="toc-compare-the-three-results">Compare the Three Results</a></li>
+<li><a href="#learn-about-the-data" id="toc-learn-about-the-data">Learn
+About the Data</a>
+<ul>
+<li><a href="#worked-example-on-a-tiny-dataset"
+id="toc-worked-example-on-a-tiny-dataset">Worked example on a tiny
+dataset</a></li>
+<li><a href="#your-turn-activity-4.1-the-origins-of-the-superrich"
+id="toc-your-turn-activity-4.1-the-origins-of-the-superrich">Your Turn:
+Activity 4.1, The Origins of the Superrich</a></li>
+</ul></li>
+<li><a href="#reading-excel-files" id="toc-reading-excel-files">Reading
+Excel Files</a></li>
+<li><a href="#common-errors" id="toc-common-errors">Common
+Errors</a></li>
+<li><a href="#messy-data-what-can-go-wrong"
+id="toc-messy-data-what-can-go-wrong">Messy Data: What Can Go Wrong</a>
+<ul>
+<li><a href="#rows-that-arent-data" id="toc-rows-that-arent-data">1.
+Rows that aren’t data</a></li>
+<li><a href="#numbers-stored-as-text" id="toc-numbers-stored-as-text">2.
+Numbers stored as text</a></li>
+<li><a href="#hidden-missing-values" id="toc-hidden-missing-values">3.
+Hidden missing values</a></li>
+<li><a href="#inconsistent-entries" id="toc-inconsistent-entries">4.
+Inconsistent entries</a></li>
+<li><a href="#duplicate-or-not" id="toc-duplicate-or-not">5. Duplicate
+or not?</a></li>
+</ul></li>
+<li><a href="#your-turn-activity-4.2-the-crime-data"
+id="toc-your-turn-activity-4.2-the-crime-data">Your Turn: Activity 4.2,
+The Crime Data</a></li>
+<li><a href="#recap" id="toc-recap">Recap</a>
+<ul>
+<li><a href="#check-your-understanding"
+id="toc-check-your-understanding">Check your understanding</a></li>
+</ul></li>
+</ul>
+</nav>
+<main>
+<header>
+<h1 class="title">Importing Data and Understanding the Basics of It</h1>
+<h3 class="subtitle">ITAO 30250 – Data Wrangling With R</h3>
+</header>
+<div class="callout why">
+<p><span class="callout-title">Why start here</span> Every analysis
+begins the same way: get the data into R, then look at it before you do
+anything else. Most of the trouble that shows up later (a numeric column
+stored as text, missing values nobody noticed, duplicated rows) could
+have been caught in the first ten minutes. This lesson is about those
+ten minutes.</p>
+</div>
+<section id="what-you-will-be-able-to-do" class="level2">
+<h2>What You Will Be Able to Do</h2>
+<p>By the end of this lesson you should be able to:</p>
+<ol type="1">
+<li>Read a CSV file into R three different ways and say how the results
+differ.</li>
+<li>Read one sheet of an Excel workbook into R.</li>
+<li>Check a new dataset for size, structure, data types, missing values,
+and duplicates.</li>
+<li>Spot five common messy-data problems (rows that aren’t data, numbers
+stored as text, hidden missing values, inconsistent entries, duplicates)
+and know which function helps.</li>
+</ol>
+<p><strong>How to use this file:</strong> Run a code chunk by clicking
+the green arrow in its top-right corner, or place your cursor on a line
+and press <code>Ctrl + Enter</code> (Mac: <code>Cmd + Enter</code>).
+Type your answers in the empty chunks under each task.</p>
+<div class="callout tip">
+<p><span class="callout-title">How to use this document outside of
+class</span> Run every code chunk yourself, in order, and read the
+output before moving on. Change something and run it again to see what
+happens. If a chunk gives an error, read the message slowly. It usually
+tells you exactly what is wrong. The “Common Errors” section near the
+end covers the ones you are most likely to hit.</p>
+</div>
+</section>
+<section id="before-you-start" class="level2">
+<h2>Before You Start</h2>
+<section id="get-the-data-files" class="level3">
+<h3>Get the data files</h3>
+<p>This lesson uses three files. Download them from the
+<code>data</code> folder on the course website, <a
+href="https://jsakosa.github.io/data-wrangling-r/data/"
+class="uri">https://jsakosa.github.io/data-wrangling-r/data/</a>, and
+save them in a folder called <code>Data</code> next to this
+<code>.Rmd</code> file.</p>
+<table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 64%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>billionaires.csv</code></td>
+<td style="text-align: left;">Billionaires from the Forbes lists, 1996
+to 2014 (used in class)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>baseball_salaries.xlsx</code></td>
+<td style="text-align: left;">MLB player salaries, one sheet per season
+(used in class)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>crime.csv</code></td>
+<td style="text-align: left;">Offenses known to law enforcement by city,
+2019 (Activity 4.2)</td>
+</tr>
+</tbody>
+</table>
+<p>The “About the data” notes in the same folder say where each file
+comes from. The class copies have been edited for teaching.</p>
+</section>
+<section id="where-is-your-data-file" class="level3">
+<h3>Where is your data file?</h3>
+<p>When you write a path like <code>"./Data/billionaires.csv"</code>,
+the <code>./</code> means “start in the folder where this R Markdown
+file lives.” So the file has to be in a folder called <code>Data</code>
+next to this <code>.Rmd</code> file. If R can’t find your file, this is
+the first thing to check.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Which folder is R currently working in?</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># What files does R see in the Data folder? (Your file should be listed.)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">list.files</span>(<span class="st">&quot;./Data&quot;</span>)</span></code></pre></div>
+</section>
+<section id="packages-you-need" class="level3">
+<h3>Packages you need</h3>
+<p>Base R can read CSV files on its own. The other methods below use
+packages, which are add-ons you install once and then load whenever you
+need them.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run this once per computer, then never again</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;readr&quot;</span>, <span class="st">&quot;data.table&quot;</span>, <span class="st">&quot;readxl&quot;</span>))</span></code></pre></div>
+</section>
+</section>
+<section id="comma-separated-files"
+class="level2 tabset tabset-fade tabset-pills">
+<h2 class="tabset tabset-fade tabset-pills">Comma Separated Files</h2>
+<p>A CSV file is a plain text file. Each line is one row of the table,
+and the values in that row are separated by commas. You can open one in
+a text editor and read it, which is a big reason nearly every program
+can read and write them. Below are three ways of reading one into R.
+Click through the tabs to compare them.</p>
+<section id="base-r-no-package-needed" class="level3">
+<h3>Base R (no package needed)</h3>
+<p><code>read.csv()</code> comes with R, so it always works. It returns
+a <strong>data frame</strong>, R’s standard table-like object, where
+each column is a variable and each row is an observation.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>billionaires_base <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/billionaires.csv&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Examine the data type</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(billionaires_base)</span></code></pre></div>
+<pre><code>## [1] &quot;data.frame&quot;</code></pre>
+<p>What to notice: the object is stored under the name on the left of
+<code>&lt;-</code>. Reading a file does not print it. It only saves it
+in R’s memory. From here on, <code>billionaires_base</code> is how you
+refer to the data.</p>
+</section>
+<section id="use-of-readr-package" class="level3">
+<h3>Use of <code>readr</code> Package</h3>
+<p><code>read_csv()</code> is from the <code>readr</code> package. It
+returns a <strong>tibble</strong>, which is a data frame with a few
+friendlier behaviors, such as printing only the first rows instead of
+flooding your screen.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>billionaires_readr <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="st">&quot;./Data/billionaires.csv&quot;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Examine the structure of the data</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(billionaires_readr)</span></code></pre></div>
+<pre><code>## [1] &quot;spec_tbl_df&quot; &quot;tbl_df&quot;      &quot;tbl&quot;         &quot;data.frame&quot; </code></pre>
+<p>What to notice: when you run this in RStudio, <code>readr</code>
+prints a message listing the type it guessed for each column. Skim it.
+It is a quick way to catch a column that should be numeric but was read
+as text.</p>
+<div class="callout tip">
+<p><span class="callout-title">Tip: calling a function without loading
+the package</span> Write the package name, two colons, and then the
+function, as in <code>readr::read_csv()</code>. Nothing gets loaded, and
+it’s clear where the function comes from.</p>
+</div>
+</section>
+<section id="use-of-data.table-package" class="level3">
+<h3>Use of <code>data.table</code> Package</h3>
+<p><code>fread()</code> (short for “fast read”) is from the
+<code>data.table</code> package. It returns a
+<strong>data.table</strong>, another kind of data frame that is built
+for speed on large datasets. It also works out on its own what separator
+the file uses.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load package data.table</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>billionaires_dt <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">&quot;./Data/billionaires.csv&quot;</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Examine the structure of the data</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(billionaires_dt)</span></code></pre></div>
+<pre><code>## [1] &quot;data.table&quot; &quot;data.frame&quot;</code></pre>
+<p>What to notice: unlike the other two, this chunk uses
+<code>library(data.table)</code> first. That loads the whole package, so
+you can call <code>fread()</code> without the <code>data.table::</code>
+prefix.</p>
+<div class="callout tip">
+<p><span class="callout-title">Tip: speed</span> <code>fread()</code> is
+worth knowing about. On large files it is much faster than
+<code>read.csv()</code>.</p>
+</div>
+</section>
+</section>
+<section id="compare-the-three-results" class="level2 unnumbered">
+<h2 class="unnumbered">Compare the Three Results</h2>
+<div class="callout check">
+<p><span class="callout-title">Look back at the three
+<code>class()</code> outputs</span> It’s the same file, but you didn’t
+get the same kind of object back each time. Keep that in mind, because
+it affects how some functions behave later.</p>
+</div>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Base R</th>
+<th style="text-align: left;"><code>readr</code></th>
+<th style="text-align: left;"><code>data.table</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Function</td>
+<td style="text-align: left;"><code>read.csv()</code></td>
+<td style="text-align: left;"><code>read_csv()</code></td>
+<td style="text-align: left;"><code>fread()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Needs a package?</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Object you get</td>
+<td style="text-align: left;">data frame</td>
+<td style="text-align: left;">tibble</td>
+<td style="text-align: left;">data.table</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good for</td>
+<td style="text-align: left;">Simple, always available</td>
+<td style="text-align: left;">Clear messages about column types</td>
+<td style="text-align: left;">Very large files</td>
+</tr>
+</tbody>
+</table>
+<p>All three are also data frames underneath, so for this course the
+differences are small. What matters is that you can recognize each one
+and know that they exist.</p>
+</section>
+<section id="learn-about-the-data" class="level2">
+<h2>Learn About the Data</h2>
+<p>For the rest of this lesson we’ll stick with base R.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>billionaires_df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/billionaires.csv&quot;</span>)</span></code></pre></div>
+<div class="callout check">
+<p><span class="callout-title">A checklist for any new
+dataset</span></p>
+<ul>
+<li>how many rows and columns there are</li>
+<li>what the first and last few rows look like</li>
+<li>what type R assigned to each variable</li>
+<li>what’s missing</li>
+<li>summary statistics for each variable</li>
+<li>whether there are duplicate rows or columns</li>
+</ul>
+</div>
+<p>Here is each checklist item matched to the function that does it, and
+what you should be looking for:</p>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 32%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">How big is it?</td>
+<td style="text-align: left;"><code>dim()</code></td>
+<td style="text-align: left;">Two numbers: rows, then columns. Does that
+match what you expected?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">What does it look like?</td>
+<td style="text-align: left;"><code>head()</code>,
+<code>tail()</code></td>
+<td style="text-align: left;">The first and last 6 rows. Look for
+headers or notes that ended up in the data.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">What type is each column?</td>
+<td style="text-align: left;"><code>str()</code></td>
+<td style="text-align: left;"><code>int</code>/<code>num</code> for
+numbers, <code>chr</code> for text, <code>Factor</code> for categories.
+Numbers stored as <code>chr</code> are a red flag.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">What is missing?</td>
+<td style="text-align: left;"><code>is.na()</code>,
+<code>colSums()</code></td>
+<td style="text-align: left;">Counts of <code>NA</code> (R’s symbol for
+a missing value) in each column.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">How much is missing?</td>
+<td style="text-align: left;"><code>colMeans(is.na(...))</code></td>
+<td style="text-align: left;">The share of each column that is missing.
+Multiply by 100 for percent.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Does anything look odd?</td>
+<td style="text-align: left;"><code>summary()</code></td>
+<td style="text-align: left;">Minimum, maximum, and mean. Impossible
+values (a negative age, for example) show up here.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Are there repeats?</td>
+<td style="text-align: left;"><code>duplicated()</code></td>
+<td style="text-align: left;"><code>TRUE</code> for any row that is an
+exact copy of an earlier row.</td>
+</tr>
+</tbody>
+</table>
+<section id="worked-example-on-a-tiny-dataset" class="level3">
+<h3>Worked example on a tiny dataset</h3>
+<p>Before you try this on the billionaires data, watch each function
+work on a small table where we already know the problems. This table has
+five people. It has a missing age, a missing city, a salary column that
+was accidentally stored as text, and one person listed twice.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>demo_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">name   =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>, <span class="st">&quot;Dee&quot;</span>, <span class="st">&quot;Ben&quot;</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">age    =</span> <span class="fu">c</span>(<span class="dv">34</span>, <span class="dv">29</span>, <span class="cn">NA</span>, <span class="dv">41</span>, <span class="dv">29</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">city   =</span> <span class="fu">c</span>(<span class="st">&quot;Chicago&quot;</span>, <span class="st">&quot;Austin&quot;</span>, <span class="st">&quot;Austin&quot;</span>, <span class="cn">NA</span>, <span class="st">&quot;Austin&quot;</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">salary =</span> <span class="fu">c</span>(<span class="st">&quot;52000&quot;</span>, <span class="st">&quot;48000&quot;</span>, <span class="st">&quot;61000&quot;</span>, <span class="st">&quot;75000&quot;</span>, <span class="st">&quot;48000&quot;</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p><strong>1. Size.</strong> <code>dim()</code> returns rows first, then
+columns.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(demo_df)</span></code></pre></div>
+<pre><code>## [1] 5 4</code></pre>
+<p><strong>2. A first look.</strong> <code>head()</code> shows the first
+rows and <code>tail()</code> the last. You can pass a number to choose
+how many.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(demo_df, <span class="dv">3</span>)</span></code></pre></div>
+<pre><code>##   name age    city salary
+## 1  Ana  34 Chicago  52000
+## 2  Ben  29  Austin  48000
+## 3   Cy  NA  Austin  61000</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(demo_df, <span class="dv">2</span>)</span></code></pre></div>
+<pre><code>##   name age   city salary
+## 4  Dee  41   &lt;NA&gt;  75000
+## 5  Ben  29 Austin  48000</code></pre>
+<p><strong>3. Data types.</strong> <code>str()</code> lists every column
+with its type and a preview of the values. Look at <code>salary</code>.
+It says <code>chr</code>, meaning text, even though it holds numbers. R
+can’t average text, so we’d have to fix that before doing anything with
+salary.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(demo_df)</span></code></pre></div>
+<pre><code>## &#39;data.frame&#39;:    5 obs. of  4 variables:
+##  $ name  : chr  &quot;Ana&quot; &quot;Ben&quot; &quot;Cy&quot; &quot;Dee&quot; ...
+##  $ age   : num  34 29 NA 41 29
+##  $ city  : chr  &quot;Chicago&quot; &quot;Austin&quot; &quot;Austin&quot; NA ...
+##  $ salary: chr  &quot;52000&quot; &quot;48000&quot; &quot;61000&quot; &quot;75000&quot; ...</code></pre>
+<p><strong>4. Missing values.</strong> <code>is.na(demo_df)</code> gives
+a table of <code>TRUE</code>/<code>FALSE</code>, with <code>TRUE</code>
+wherever a value is missing. <code>colSums()</code> adds up the
+<code>TRUE</code>s in each column (R counts <code>TRUE</code> as 1).</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(demo_df))</span></code></pre></div>
+<pre><code>##   name    age   city salary 
+##      0      1      1      0 </code></pre>
+<p><strong>5. Percent missing.</strong> <code>colMeans()</code> gives
+the average of each column, and the average of
+<code>TRUE</code>/<code>FALSE</code> values is the proportion of
+<code>TRUE</code>s. Multiply by 100 to get a percent.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(<span class="fu">is.na</span>(demo_df)) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div>
+<pre><code>##   name    age   city salary 
+##      0     20     20      0 </code></pre>
+<p><strong>6. Summary statistics.</strong> Numeric columns get a
+minimum, quartiles, mean, and maximum, plus a count of <code>NA</code>s.
+Text columns just show how many values there are and that they are
+<code>character</code>.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(demo_df)</span></code></pre></div>
+<pre><code>##      name                age            city              salary         
+##  Length:5           Min.   :29.00   Length:5           Length:5          
+##  Class :character   1st Qu.:29.00   Class :character   Class :character  
+##  Mode  :character   Median :31.50   Mode  :character   Mode  :character  
+##                     Mean   :33.25                                        
+##                     3rd Qu.:35.75                                        
+##                     Max.   :41.00                                        
+##                     NA&#39;s   :1                                            </code></pre>
+<p><strong>7. Duplicates.</strong> <code>duplicated()</code> marks a row
+<code>TRUE</code> if it exactly matches a row above it. Wrapping it in
+<code>sum()</code> counts them.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">duplicated</span>(demo_df)</span></code></pre></div>
+<pre><code>## [1] FALSE FALSE FALSE FALSE  TRUE</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">duplicated</span>(demo_df))</span></code></pre></div>
+<pre><code>## [1] 1</code></pre>
+<p><strong>8. Fixing a data type.</strong> <code>as.numeric()</code>
+converts text to numbers. Run <code>str()</code> afterwards to confirm
+it worked.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>demo_df<span class="sc">$</span>salary <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(demo_df<span class="sc">$</span>salary)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(demo_df)</span></code></pre></div>
+<pre><code>## &#39;data.frame&#39;:    5 obs. of  4 variables:
+##  $ name  : chr  &quot;Ana&quot; &quot;Ben&quot; &quot;Cy&quot; &quot;Dee&quot; ...
+##  $ age   : num  34 29 NA 41 29
+##  $ city  : chr  &quot;Chicago&quot; &quot;Austin&quot; &quot;Austin&quot; NA ...
+##  $ salary: num  52000 48000 61000 75000 48000</code></pre>
+<div class="callout warn">
+<p><span class="callout-title">Careful with conversions</span> If a text
+column contains something that isn’t a number, <code>as.numeric()</code>
+turns it into <code>NA</code> and gives a warning. Always check with
+<code>str()</code> and <code>summary()</code> after you convert, and
+read any warning R gives you.</p>
+</div>
+</section>
+<section id="your-turn-activity-4.1-the-origins-of-the-superrich"
+class="level3">
+<h3>Your Turn: Activity 4.1, The Origins of the Superrich</h3>
+<p>Use the same steps on <code>billionaires_df</code>. Compare what you
+find with what you’d expect.</p>
+<p><strong>Task 1:</strong> How many rows and columns does
+<code>billionaires_df</code> have? Look at the first and last few
+rows.</p>
+<p><strong>Task 2:</strong> Look at the structure of the data. Is each
+variable stored as the right data type? Are the variable names written
+in a consistent style? If not, how would you fix that?</p>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+<p><strong>Task 3:</strong> Count the missing records in each
+variable.</p>
+<p><strong>Task 4:</strong> Compute the percentage of missing records
+for each variable.</p>
+<p><strong>Task 5:</strong> Get summary statistics for the data. Do any
+values look odd? Are there any duplicate rows?</p>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+</section>
+</section>
+<section id="reading-excel-files" class="level2">
+<h2>Reading Excel Files</h2>
+<div class="callout why">
+<p><span class="callout-title">One difference from CSV</span> Excel
+workbooks can hold several sheets, so besides the file name you also
+have to tell <code>read_excel()</code> which sheet you want.</p>
+</div>
+<p>The code below does the following, in order:</p>
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 33%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Step</th>
+<th style="text-align: left;">Code</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><code>library(readxl)</code></td>
+<td style="text-align: left;">Loads the package that can read
+<code>.xlsx</code> files.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td
+style="text-align: left;"><code>read_excel(..., sheet = "Salaries 2012")</code></td>
+<td style="text-align: left;">Reads one sheet, by name, into a tibble
+called <code>bb_salaries</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><code>head()</code>,
+<code>str()</code></td>
+<td style="text-align: left;">Look at the first rows and the structure,
+as in the checklist above.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><code>as.factor()</code></td>
+<td style="text-align: left;">Converts <code>Position</code> and
+<code>Team</code> from text to <strong>factors</strong>, R’s type for
+categories with a fixed set of values.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;"><code>summary()</code>,
+<code>table()</code></td>
+<td style="text-align: left;"><code>summary()</code> gives overall
+statistics. <code>table()</code> counts how many rows fall in each
+category.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"><code>barplot(table(...))</code></td>
+<td style="text-align: left;">Draws those counts as a bar chart.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>bb_salaries <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">&quot;./Data/baseball_salaries.xlsx&quot;</span>,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>                          <span class="at">sheet =</span> <span class="st">&quot;Salaries 2012&quot;</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bb_salaries)</span></code></pre></div>
+<pre><code>## # A tibble: 6 × 4
+##   Name           Team               Position        Salary
+##   &lt;chr&gt;          &lt;chr&gt;              &lt;chr&gt;            &lt;dbl&gt;
+## 1 Vernon Wells   Los Angeles Angels Outfielder    24187500
+## 2 Johan Santana  New York Mets      Pitcher       23145011
+## 3 Mark Teixeira  New York Yankees   First baseman 23125000
+## 4 Prince Fielder Detroit Tigers     First baseman 23000000
+## 5 Joe Mauer      Minnesota Twins    First baseman 23000000
+## 6 CC Sabathia    New York Yankees   Pitcher       23000000</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Examine the structure of the data</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(bb_salaries)</span></code></pre></div>
+<pre><code>## tibble [832 × 4] (S3: tbl_df/tbl/data.frame)
+##  $ Name    : chr [1:832] &quot;Vernon Wells&quot; &quot;Johan Santana&quot; &quot;Mark Teixeira&quot; &quot;Prince Fielder&quot; ...
+##  $ Team    : chr [1:832] &quot;Los Angeles Angels&quot; &quot;New York Mets&quot; &quot;New York Yankees&quot; &quot;Detroit Tigers&quot; ...
+##  $ Position: chr [1:832] &quot;Outfielder&quot; &quot;Pitcher&quot; &quot;First baseman&quot; &quot;First baseman&quot; ...
+##  $ Salary  : num [1:832] 24187500 23145011 23125000 23000000 23000000 ...</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Address some data type issues</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>bb_salaries<span class="sc">$</span>Position <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(bb_salaries<span class="sc">$</span>Position)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>bb_salaries<span class="sc">$</span>Team <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(bb_salaries<span class="sc">$</span>Team)</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Perform some basic summary analysis</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(bb_salaries)</span></code></pre></div>
+<pre><code>##      Name                             Team               Position       Salary        
+##  Length:832         Boston Red Sox      : 32   Pitcher       :409   Min.   :  480000  
+##  Class :character   Los Angeles Dodgers : 31   Outfielder    :148   1st Qu.:  489100  
+##  Mode  :character   Detroit Tigers      : 30   Catcher       : 65   Median : 1057500  
+##                     Toronto Blue Jays   : 30   Second baseman: 60   Mean   : 3372146  
+##                     Washington Nationals: 30   First baseman : 49   3rd Qu.: 4500000  
+##                     Colorado Rockies    : 29   Shortstop     : 48   Max.   :24187500  
+##                     (Other)             :650   (Other)       : 53                     </code></pre>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(bb_salaries<span class="sc">$</span>Position)</span></code></pre></div>
+<pre><code>## 
+##           Catcher Designated hitter     First baseman        Outfielder           Pitcher 
+##                65                 8                49               148               409 
+##    Second baseman         Shortstop     Third baseman 
+##                60                48                45 </code></pre>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A quick visual</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">table</span>(bb_salaries<span class="sc">$</span>Position))</span></code></pre></div>
+<p><img
+src="data:image/png;base64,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AAAqEYABAABUIgADAACoRAAGAABQiQAMAACgEgEYAABAJQIwAACASgRgAAAAlQjAAAAAKhGAAQAAVCIAAwAAqEQABgAAUIkADAAAoJKRQ/E5N910U/njH/9YRo8eXXbaaaey/PLL99rtY489Vv7whz+Ue++9t2yzzTZlrbXWmuZjr7rqqnL55ZeX1VdfvWy33XZl1KhRQ3FoAAAAw8agR8COP/748rKXvaz88pe/LKecckoTXF188cU9J3jfffeVLbbYonziE58o5557btl0003Laaed1isBjjrqqLLjjjs2QdxBBx1Udt111/Lkk08Om0QCAAAYCiM6nU7n+e7ov//9b1lqqaXKhRde2ARZ8fa3v73cddddzYhXHHrooeX2228vZ599dplnnnnKOeecU974xjeWe+65pyy22GLlhhtuKJtsskm5+uqry9prr92MliVIO+SQQ8rBBx88w0NLoLbggguWJ554oiywwAIzfD8AzKy2jkkHYmZ58NxNnjy5jBs3Tj0N8H8GNQK20EILNYFUG3xFRsOeeeaZngQ+44wzygc+8IEm+IpddtmlrLTSSuXnP/958/vpp59edt555yb4ioUXXrgceOCB04yStaZMmdJUiN0/AAAAc4JBBWAjR44syy67bMkg2o033li+8Y1vlBNOOKG85z3vac79wQcfbEbJNtxww15pscEGG5Q77rijee0f//jHgNv7Ou6445oRr/YnI3AAAABzgkEFYK2MRmXhjEwZzGhYRrni/vvvb/5dfPHFe6XFkksu2bMt7+lv+wMPPFCeffbZadLwyCOPbKYxtD8J8gAAAOYEQxKAZTQqi2088sgjZYklligbb7xxM1VwmWWWadLg4Ycf7pUW//nPf3q25T39bc/IVjttsVtWR8x3vbp/AAAA5gSDCsAyCpWl5VsJxI455phyyy23lFtvvbUsvfTSZZFFFinXXHNNr7TI7y95yUua11ZZZZUBtwMAAMwtBhWAXXnllWXs2LHlzjvv7EmPrIiYUaq8Hm9961ubperb6YRZDTGrJO6xxx4927MyYr5DFo8++miznP2+++47t6QxAABAY1APYt56663LPvvsU1760pc2D1jO97Guu+668tWvfrVZzTA+/vGPlx122KFZaGPllVcuF1xwQbM9S9DH+uuvXw4//PCy5ZZbNt8j++tf/1rWWGONsv/++7tEAADAXGVQzwFrZSTsqquuar6Xte222zaBVrc82+v8889vvieWoG3NNdecJhHz9/lZbbXVmmAuo2gzw3PAAJhVPAds8DwHDKC3IQnAZicBGACzigBs8ARgAL0N6jtgAAAAzDwBGAAAQCUCMAAAgEoEYAAAAJUIwAAAACoRgAEAAFQiAAMAAKhEAAYAAFCJAAwAAKASARgAAEAlAjAAAIBKBGAAAACVCMAAAAAqEYABAABUIgADAACoRAAGAABQiQAMAACgEgEYAABAJQIwAACASgRgAAAAlQjAAAAAKhGAAQAAVCIAAwAAqEQABgAAUIkADAAAoBIBGAAAQCUCMAAAgEoEYAAAAJUIwAAAACoRgAEAAFQiAAMAAKhEAAYAAFCJAAwAAKASARgAAEAlAjAAAIBKBGAAAACVCMAAAAAqEYABAABUIgADAACoRAAGAABQiQAMAACgEgEYAABAJQIwAACASgRgAAAAlQjAAAAAKhGAAQAAVCIAAwAAqEQABgAAUIkADAAAoBIBGAAAQCUCMAAAgEoEYAAAAJUIwAAAACoRgAEAAFQiAAMAAKhEAAYAAFCJAAwAAKASARgAAEAlAjAAAIBKBGAAAACVCMAAAAAqEYABAABUIgADAACoRAAGAABQiQAMAACgEgEYAABAJQIwAACASgRgAAAAlQjAAAAAKhGAAQAAVCIAAwAAqEQABgAAUIkADAAAoBIBGAAAQCUCMAAAgEoEYAAAAJUIwAAAACoRgAEAAFQiAAMAAKhkSAKwqVOnlhtuuKH8/e9/L51Op99Df+CBB5r3PPvss/1unzJlSrnmmmvKI488UunUAQAA6hp0AHbttdeWtdZaq7ziFa8o6623Xtlkk03K3Xff3XMWCaz23Xffsvzyy5ftttuurLDCCuUvf/lLr7M8++yzy5JLLlnGjRtXllpqqXLUUUfVTQUAAIAKBh2A7bfffmXbbbct9913X7n//vvLGmusUQ477LCeQ//CF75Qrr766nLPPfc07znkkEPK7rvv3oyaRV7ba6+9yqmnnlr+9a9/leuuu66cfPLJ5Re/+EWF0wcAAKhnUAFYgqh11123HHHEEWWBBRYoiy66aNljjz2agKt1yimnlI9//ONl6aWXLiNGjGje+8wzz5Szzjqrect3vvOdstlmm5U999yz+T2jaQcddFDzd/3JiNqTTz7Z6wcAAGBOMKgAbOTIkeX0008vq6++es+5nnvuuWWjjTZqfn/00UfLXXfdVbbaaque7fPOO2/Zcsstm++DxfXXX99re2y99dY92/s67rjjyoILLtjzkymLAAAAc4JBBWB9/fznPy9nnnlmEyRFphTGMsss0+ut+T1TEtv39Ld90qRJ/S7YceSRR5Ynnnii5+fBBx+cE9IZAACgjByqNLjsssua74OdccYZZc0112x2u/DCCzf/JmCab775ej7q8ccfL2PGjOl5T7Z3y/aFFlqozDPPtPHhqFGjmh8AAIA5zZCMgGU64a677lqOP/74Mn78+J40ePGLX9xMU7ztttt6pcvtt9/erIYY+be/7SuuuOKclpYAAAADGnQANnHixLLTTjuVj370o+WAAw7o9WH5vlcCs+9+97s9r99yyy3liiuuKLvttlvzWgK2CRMmlIcffrj5Pc8RO+2003oFcgAAAHODQU1BzNTBHXbYoQm0HnrooWa1w1a+qzX//PM3r22//fbN6oWrrrpqs8T8wQcfXFZeeeXmrTvuuGPZeOONm/e85S1vKRdddFEzIpapjAAAAHOTQY2APf30083oV57rlRGs7p+MZEWCq0suuaQstthizVTFo48+upx44ok9aZil6fMg5jysOQ9o3mCDDcqll17a8x0xAACAucWIThspzaHyTLAsS5/RuDyLDACGSlvH5BEro0ePHqrdvqBMnjy5jBs3Tj0N8H8GNQIGAADAzBOAAQAAVCIAAwAAqEQABgAAUIkADAAAoBIBGAAAQCUCMAAAgEoEYAAAAJUIwAAAACoRgAEAAFQiAAMAAKhEAAYAAFCJAAwAAKASARgAAEAlAjAAAIBKBGAAAACVCMAAAAAqEYABAABUIgADAACoRAAGAABQiQAMAACgEgEYAABAJQIwAACASgRgAAAAlQjAAAAAKhGAAQAAVCIAAwAAqEQABgAAUIkADAAAoBIBGAAAQCUCMAAAgEoEYAAAAJUIwAAAACoRgAEAAFQiAAMAAKhEAAYAAFCJAAwAAKASARgAAEAlAjAAAIBKRlb6HACeoylTppSpU6c+x7+i28iRI8uoUaMkCgDDhgAMYBhK8DV27NgyadKkYXh0c44xY8aUiRMnCsIAGDYEYADDUEa+EnxNmDChjB49ehge4fA3efLkMn78+CYtjYIBMFwIwACGsQRfAjAAmHtYhAMAAKASARgAAEAlAjAAAIBKBGAAAACVCMAAAAAqEYABAABUIgADAACoRAAGAABQiQAMAACgEgEYAABAJQIwAACASgRgAAAAlQjAAAAAKhGAAQAAVCIAAwAAqEQABgAAUIkADAAAoBIBGAAAQCUCMAAAgEoEYAAAAJUIwAAAACoRgAEAAFQiAAMAAKhEAAYAAFCJAAwAAKASARgAAEAlAjAAAIBKBGAAAACVCMAAAAAqEYABAABUIgADAACoRAAGAABQiQAMAACgEgEYAABAJQIwAACASgRgAAAAlQjAAAAAKhnSAOy8884r66yzTnn1q1/d6/C//e1vl/XWW68ss8wyZe+99y4PPfRQr+133HFHec1rXlOWWGKJsummm5bf/OY3lU4fAACgniELwD7zmc+UN7zhDWXttdcu99xzT88ZnHnmmeXwww8vxx57bLngggvKk08+WXbZZZee7fl9q622Kquvvnq57LLLyjvf+c6yxx57lKuvvrpeKgAAAFQwcqg+Y9KkSU3QdOGFF5brr7++Z7ef//zny9FHH11e+9rXNq99//vfL8suu2y59NJLyxZbbFF++MMflkUWWaScdNJJzfY111yz2c+JJ55YTj/99GkOb8qUKWXq1Kk9ryeAAwAAmBMM2QhYAqZVVlml1zlPnjy5XHnllb1GvBZeeOGyzTbblEsuuaR578UXX1x23nnnXn+XEbJ2e1/HHXdcWXDBBXt+llpqqTkhnQEAAIYuAOtPOxVx+eWX77U5v//zn/9sXrv77rv73Z6/7XQ60+z2yCOPLE888UTPz4MPPugyAgAAc4Qhm4L4XCSwmmee6Q++tYHXiBEjptntqFGjmh8AAIA5zZBNQexPO/KVUa5uGd1aYYUVmpfy70DbAQAA5hazNAAbPXp0efnLX15+9atf9aTXI488Uv70pz+VV77ylc1r+ffss8/uNd0w72+3AwAAzC1maQAWRxxxRDnmmGOa1Q6vuOKKZqn6BGWbb755s32fffYpTz31VDnggAPKX/7yl/KlL32pee/73//+uSWNAQAAGkP+HbDFF1+8eaZX6/Wvf32zYMYJJ5xQ7rvvvrL99ts3Kya25p9//mYlxPe+971l9913L6uttlo555xzyoYbbugSAQAAc5URnf6WGpyD5DlgWZY+Qd4CCywwBx05wPS1Zdu5557bTOfmucuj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ww3NCGfSIoFpCoo0ED/96U8P+nB33HHH8u53v3vQ+5mRDTfcsPz617+e0dum6+yzz25GEfq6//77y+9+97vp/l2Cs6233rrZnscwvOc97+l5bx5i/rWvfe15H1N/UlHmURC5Vu1Prlm8+tWvLgceeODz+rwEbt/4xjf6/ds8SkJhPnh/+MMfyiabbNIEPSl/XvKSlzQdHkcfffRM73yttdYq559/fs/7v/KVr5QddtiheTTImmuuWV73utc1+5yRKVOmlJ/+9KfTDR7+9a9/9fqcF5Lrr7++eQZm7q9x48Y1abvppps2QWm88Y1vLG94wxua///85z8vm2+++UwlT1YUTjAwJ0nQmDpz4YUXbsq61VdfvbzmNa95zh0Hs9pA+fn2228vf/7zn2f1Icyx0gm0xx57lFVXXbW5xnnmZ/J0rn2kod/+fyicfvrpTftiZuRe++IXvzgzb53tUka0dfK1115bFllkkZ7f00GWciRl7vTsu+++zftn1r333lvOO++8ft9++eWXl1tvvXVmd0U/Zvsy9HOTNCLTOD711FPLnnvu2ZxaRsBSke66665N5l9ooYWagvyKK65obqA0kNK4yZL7aYCmAv3Tn/7UBG6pmCOjA3lt3nnnLbvttltZbLHFeiVbRtyyv4033rhpfHVLhZ5FTlLwpfHcymflvfnbPA38udyUz9fYsWN7NdwSNL3sZS9rKtuNNtqo2e3TTz/d3PDtA7rXXnvtno+bOnVqOeecc8qDDz5Ytt9++2bENJIuCRhaed9vf/vbcs8995Sddtqp2dfiiy9e1llnnXLZZZc1Ff18881XLrzwwqayT49cK5+f96SBlF7/FOIZnU0jKMFTji3BdZuWt912W7OfXJNc42xr5f05juzz9a9//QyT7eGHH+5pdKSR2z4fL3km+SPXMr2G6Yk97bTTmgI3DyzP8WbqbnsNc95pQI8cObIJepKXIueU5+7l95xH8mrSrj8p6PtrZHendfJlzn+11VZrAtP05C+55JJNY+SCCy4oK620UhM45jza65FGSo47gWN/8ly/pHWOPfmie8rbI4880ozGZP+pvJN3Wgk4EuDm73Ntkh7d17S/PJV0zGflWH7xi1+UpZdeurnnUulkX2kk5JxyLJFRiNxn11xzTVlxxRWb42vTL50myWt//etfmxGo5Jvc2zUlnyU4zsPqMwLfSt5LWqVMWnfddZvyIGXQZptt1rwlaZZK+21ve1vTgZR0zvVKz3CCpDSM0vlwxhlnNO/JY0C6n92Y+y3pmw6WV7ziFQOuYJu0S3596Utf2m/SZFvek3uvDfpjwoQJzTVPQy3HlXJwTpfyq73Hkq7ptc8IcxqPKUdS7mTEPPfSAw880NzzuZ+TT3P9kua5B1/+8pdPU+6nLEkglrRKWZK83Mq+Eqin3E8eftGLXtRsymfdcccdTb5NgzmjFSk3Z7XcOyk706MeaainjMi5tWaUxzJ6mA7JlMPJG935M/dzysOUoak32vNNx1fKo+Sz5Pekad+0St2RdE5Dt7uemJ68P2VhHq+TtG3Ljsi9lGNMvZBtKR9bOZakeT4n5VdbZkfquxxDyrj83bLLLtu8nvRJAzh1ZOrzlNm5z3O/5v3pSEnnZCtlf8rPlNl5X3v/P/roo029mnIwHYHJO6lL+rYzBiN597DDDusZfck1Tt5KWdldx998883loosuao49QXm31H1p9Cdtk0apwyNlbsrm/J7Ow6TRxRdf3Fz3fG7OK5+V8inpkr/PtUybIfdB0jHl+M9+9rOeenpm8kzqjuwj5f5QptVAutMko4a5ht31dOr+SF5Jnk5ey+yg1MuRcqV9jFMWvGvrr+SLtmM37dKUw+lsm5nZNUn/XJesXL7FFlv0Ovzcl9lXrk3uy+58nW251inrt9xyy16z31LHp12V+yFlQ3s/53Py/xxXjjnbch+lfZx6LflivfXW6zmGPNIqeSHt6lynVVZZpdmW/d91111NmzDplDZh0ml67aFZJotwMDR++tOfdtZaa61+d3bppZd2Hnnkkc7kyZM7r3jFKzprr71258ADD+ysttpqnQMOOKD5m09/+tOdZZddtrPjjjt2vvjFLzav/exnP+ssvfTSnbe97W3N6yuttFLngQceaLbtuuuunZ133rnz8pe/vLP77rt3Ro0a1fnRj37U8/mHHXZYs/+DDz64s8EGG3Re97rX9WzbcMMNO9tss03nZS97WeeEE04YmgQYwMc+9rHOnnvuOc073vGOd3Q++MEPNq8nfXI82223XZM2SYuvf/3rzbapU6c26bblllt23vve93aWX375zo9//ONm21e+8pXO+PHjm/8//fTTna222qo5v+xjo402av7mC1/4QrM9ryUd8nqOZ/To0Z3jjz++2fbEE080r6+//vrN+1ZeeeXOBz7wgWbb0Ucf3VlyySU7u+yyS+erX/1q89r3vve9zotf/OLOu971rs4OO+zQWXPNNTsPP/xws+0f//hHZ4UVVuiMGzeus//++3de9apXdZZYYonOVVddNU0anHfeeZ0VV1yxs+2223be9KY3dZZbbrnmmJ999tnmva985Sub65r8tfHGG3fWWWedziGHHNL58pe/3Bzj1ltv3fnUpz7VvDf7etGLXtR5+9vf3tljjz06Y8aM6dxxxx3Nts985jOdTTfdtDN27NjO3nvv3aRVf/J5SdP+nHLKKU2+ixxTjmXVVVft7LXXXp177rmn89vf/rY5z3e/+93N5yefP/nkk50TTzyxybs5x+OOO26aXf/tb3/rLLrook06Jb2SbkmTpGObnjmX/H3yzFJLLdU57bTTmm2PP/54cxz526RL8k3SIQbKU3fffXdnvvnm67zlLW9pPjPH94lPfKKzySabdN75znc26fTWt7612U/yX/a/xhprNHkj93muVSv54M1vfnNzj+baLbDAAp3rr7++3zScVS6++OKmrMix9rXPPvt0jjrqqOblD3/4w006te68887O/5/p1mnu08UWW6zz2te+tskDeV/yWNK9/Zu8J2kQubY53+SZgw46qMm7bdmVeyH7feyxx5r3Jg/k+FLeZX+vec1rmrRupZzKPZR/11133SaPtpLeKa+Sf6eXN+ckuQbd5xdf+tKXmjSJ97///U25eMUVVzSvLbPMMk36515OeiYdNt988ybfJr9/7Wtfa/7uj3/8Y1M2pgxN/sz/875nnnmm2f7Xv/61uUbZlnyf69GWSSnPku4veclLOm94wxs69957b5UkzbGnnpo4cWK/nzdQHouTTjqpSYPcs1tssUVThj/11FPNtgsvvLBJu5zvG9/4xqZsvOyyy5ptuV9Sdr361a9utqe8SX5s0yrbU5blOmV7yv7u/NwteTJlc37aeif1UFvGnn322U359vrXv75J2+z3mmuuaXZx4403Nr/neuy3335NOfevf/2r2Xbttdc21zDHkLIo5d7ll1/ebEv5m3oudU/+LvtInZDzT/mfz2vrz5TNKd9yr+b+S5q09dhtt93W/G3K6xxbrkXSJfXhUEmdnfv3P//5T7+7zLXLeeTYk0apl1NetD772c826ZK6NueQdP7vf//bbE55lLZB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"
+style="width:100.0%" /></p>
+<div class="callout tip">
+<p><span class="callout-title">Why convert to a factor?</span> A team
+name like “Boston Red Sox” is a label, not a number or a sentence.
+Storing it as a factor tells R it’s a category. Then
+<code>summary()</code> counts each team instead of just saying
+“character,” and later modeling and plotting functions treat it
+correctly.</p>
+</div>
+<p><strong>Task 6:</strong> Read the <code>"Salaries 2018"</code> sheet
+into an object called <code>bb_2018</code>. How many players are in it?
+Convert <code>Position</code> to a factor and count the players in each
+position. Compare the position labels with the 2012 sheet. What is
+different, and why would that be a problem if you combined the two
+years?</p>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+</section>
+<section id="common-errors" class="level2">
+<h2>Common Errors</h2>
+<p>If something goes wrong, check this table first.</p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 34%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What you see</th>
+<th style="text-align: left;">Most likely cause</th>
+<th style="text-align: left;">What to try</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td
+style="text-align: left;"><code>cannot open file './Data/...': No such file or directory</code></td>
+<td style="text-align: left;">R is looking in the wrong folder, or the
+filename is misspelled.</td>
+<td style="text-align: left;">Run <code>getwd()</code> and
+<code>list.files("./Data")</code>. Check spelling and
+capitalization.</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><code>could not find function "read_excel"</code>
+(or <code>fread</code>, <code>read_csv</code>)</td>
+<td style="text-align: left;">The package isn’t loaded.</td>
+<td style="text-align: left;">Run <code>library(readxl)</code> (or the
+right package). If that fails, install it first.</td>
+</tr>
+<tr class="odd">
+<td
+style="text-align: left;"><code>there is no package called 'readxl'</code></td>
+<td style="text-align: left;">The package isn’t installed.</td>
+<td style="text-align: left;">Run
+<code>install.packages("readxl")</code> once.</td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><code>object 'billionaires_df' not found</code></td>
+<td style="text-align: left;">You skipped the chunk that creates
+it.</td>
+<td style="text-align: left;">Run the chunks above it, in order.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A number column shows as <code>chr</code>
+in <code>str()</code></td>
+<td style="text-align: left;">Some value in the column isn’t a plain
+number (a <code>$</code>, a comma, or text).</td>
+<td style="text-align: left;">Look at the odd values, clean them, then
+convert with <code>as.numeric()</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>NAs introduced by coercion</code>
+warning</td>
+<td style="text-align: left;"><code>as.numeric()</code> hit a value it
+couldn’t convert.</td>
+<td style="text-align: left;">That value is now <code>NA</code>. Find it
+and decide how to handle it.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="messy-data-what-can-go-wrong" class="level2">
+<h2>Messy Data: What Can Go Wrong</h2>
+<p>The checklist tells you <em>what</em> to look at. This section is
+about what you will often <em>find</em>. Real data is rarely tidy, and
+the same five problems show up again and again. The small table below
+packs them in (they all came from the class data).</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>messy_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">name  =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>, <span class="st">&quot;Dee&quot;</span>, <span class="st">&quot;Dee&quot;</span>),</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">type  =</span> <span class="fu">c</span>(<span class="st">&quot;new&quot;</span>, <span class="st">&quot;acquired&quot;</span>, <span class="st">&quot; new&quot;</span>, <span class="st">&quot;aquired&quot;</span>, <span class="st">&quot;aquired&quot;</span>),</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">worth =</span> <span class="fu">c</span>(<span class="st">&quot;$18.50&quot;</span>, <span class="st">&quot;$2.10&quot;</span>, <span class="st">&quot;1,250&quot;</span>, <span class="st">&quot;$1.30&quot;</span>, <span class="st">&quot;$1.30&quot;</span>),</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">age   =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">0</span>, <span class="dv">65</span>, <span class="sc">-</span><span class="dv">7</span>, <span class="sc">-</span><span class="dv">7</span>),</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">city  =</span> <span class="fu">c</span>(<span class="st">&quot;Austin&quot;</span>, <span class="st">&quot;&quot;</span>, <span class="st">&quot;Chicago&quot;</span>, <span class="st">&quot;Boston&quot;</span>, <span class="st">&quot;Boston&quot;</span>)</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 28%" />
+<col style="width: 21%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Problem</th>
+<th style="text-align: left;">What it looks like</th>
+<th style="text-align: left;">How to spot it</th>
+<th style="text-align: left;">First fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Rows that aren’t data</td>
+<td style="text-align: left;">Titles or notes above the header; footnote
+marks stuck to values (<code>"Alabama3"</code>)</td>
+<td style="text-align: left;"><code>head()</code> shows sentences;
+<code>names()</code> shows <code>X</code>, <code>X.1</code>, …</td>
+<td style="text-align: left;"><code>read.csv(..., skip = n)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Numbers stored as text</td>
+<td style="text-align: left;"><code>"$18.50"</code>,
+<code>"1,250"</code></td>
+<td style="text-align: left;"><code>str()</code> says
+<code>chr</code></td>
+<td style="text-align: left;">remove the symbols with
+<code>gsub()</code>, then <code>as.numeric()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Hidden missing values</td>
+<td style="text-align: left;">blanks (<code>""</code>), or codes such as
+<code>0</code> or <code>-7</code> for “unknown”</td>
+<td style="text-align: left;"><code>colSums(df == "")</code>,
+<code>summary()</code></td>
+<td style="text-align: left;">set them to <code>NA</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4. Inconsistent entries</td>
+<td style="text-align: left;"><code>"new"</code> and
+<code>" new"</code>; <code>"acquired"</code> and
+<code>"aquired"</code></td>
+<td style="text-align: left;"><code>unique()</code>,
+<code>table()</code></td>
+<td style="text-align: left;"><code>trimws()</code>,
+<code>tolower()</code>, fix typos by hand</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5. Duplicate rows</td>
+<td style="text-align: left;">the same row twice</td>
+<td style="text-align: left;"><code>duplicated()</code></td>
+<td style="text-align: left;">keep one copy</td>
+</tr>
+</tbody>
+</table>
+<section id="rows-that-arent-data" class="level3">
+<h3>1. Rows that aren’t data</h3>
+<p>Many files that come from reports start with a title, notes, or blank
+lines before the real column names. If you read them as usual, the notes
+become rows of data and the columns get names like <code>X</code>,
+<code>X.1</code>, <code>X.2</code>. Open the file in a text editor (or
+look at <code>head()</code>), count the lines above the header, and skip
+them:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Skip the 3 lines above the column names</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>my_data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;./Data/my_file.csv&quot;</span>, <span class="at">skip =</span> <span class="dv">3</span>)</span></code></pre></div>
+<p>Also watch for footnote marks stuck to values: to R,
+<code>"Alabama3"</code> and <code>"Alabama"</code> are different
+states.</p>
+</section>
+<section id="numbers-stored-as-text" class="level3">
+<h3>2. Numbers stored as text</h3>
+<p>One <code>$</code> sign or comma is enough for R to read the whole
+column as text. Converting it directly gives <code>NA</code>s and a
+warning:</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(messy_df<span class="sc">$</span>worth)</span></code></pre></div>
+<pre><code>##  chr [1:5] &quot;$18.50&quot; &quot;$2.10&quot; &quot;1,250&quot; &quot;$1.30&quot; &quot;$1.30&quot;</code></pre>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(messy_df<span class="sc">$</span>worth)</span></code></pre></div>
+<pre><code>## Warning: NAs introduced by coercion
+## [1] NA NA NA NA NA</code></pre>
+<p>Remove the symbols first. <code>gsub()</code> replaces text: here it
+replaces every <code>$</code> or <code>,</code> with nothing
+(<code>""</code>). We will see more of it in Lesson 5.</p>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>messy_df<span class="sc">$</span>worth <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">gsub</span>(<span class="st">&quot;[$,]&quot;</span>, <span class="st">&quot;&quot;</span>, messy_df<span class="sc">$</span>worth))</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>messy_df<span class="sc">$</span>worth</span></code></pre></div>
+<pre><code>## [1]   18.5    2.1 1250.0    1.3    1.3</code></pre>
+</section>
+<section id="hidden-missing-values" class="level3">
+<h3>3. Hidden missing values</h3>
+<p><code>is.na()</code> only finds <code>NA</code>. In text columns, an
+empty cell is read as <code>""</code>, and some datasets use codes such
+as <code>0</code> or <code>-7</code> to mean “unknown”:</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(messy_df))   <span class="co"># finds nothing</span></span></code></pre></div>
+<pre><code>##  name  type worth   age  city 
+##     0     0     0     0     0 </code></pre>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(messy_df <span class="sc">==</span> <span class="st">&quot;&quot;</span>)    <span class="co"># blanks</span></span></code></pre></div>
+<pre><code>##  name  type worth   age  city 
+##     0     0     0     0     1 </code></pre>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(messy_df<span class="sc">$</span>age)      <span class="co"># an age of 0 or -7?</span></span></code></pre></div>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##    -7.0    -7.0     0.0    18.2    40.0    65.0 </code></pre>
+</section>
+<section id="inconsistent-entries" class="level3">
+<h3>4. Inconsistent entries</h3>
+<p>R compares text exactly, so a space, a capital letter, or a typo
+creates a new category. Here there are really two types,
+<code>"new"</code> and <code>"acquired"</code>, but R sees four:</p>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(messy_df<span class="sc">$</span>type)</span></code></pre></div>
+<pre><code>## [1] &quot;new&quot;      &quot;acquired&quot; &quot; new&quot;     &quot;aquired&quot; </code></pre>
+<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="co"># trimws() removes extra spaces, tolower() makes everything lower case</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(<span class="fu">tolower</span>(<span class="fu">trimws</span>(messy_df<span class="sc">$</span>type)))</span></code></pre></div>
+<pre><code>## [1] &quot;new&quot;      &quot;acquired&quot; &quot;aquired&quot; </code></pre>
+<p>The spaces are gone, but the typo <code>"aquired"</code> is still
+there. Typos have to be fixed by hand (Lesson 5).</p>
+</section>
+<section id="duplicate-or-not" class="level3">
+<h3>5. Duplicate or not?</h3>
+<p><code>duplicated()</code> flags a row only if <em>every</em> value
+matches an earlier row:</p>
+<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">duplicated</span>(messy_df)</span></code></pre></div>
+<pre><code>## [1] FALSE FALSE FALSE FALSE  TRUE</code></pre>
+<p>Before removing rows, ask what one row stands for. In the
+billionaires data, Bill Gates appears three times, once for each year
+(1996, 2001, 2014). Those rows are not duplicates.</p>
+</section>
+</section>
+<section id="your-turn-activity-4.2-the-crime-data" class="level2">
+<h2>Your Turn: Activity 4.2, The Crime Data</h2>
+<div class="callout task">
+<p><span class="callout-title">Activity</span> Now do the same thing
+with a dataset you haven’t seen: offenses known to law enforcement in
+U.S. cities in 2019. Download <code>crime.csv</code> from the course
+website’s <code>data</code> folder (see “Before You Start”) and save it
+in your <code>Data</code> folder.</p>
+</div>
+<p><strong>Task 7:</strong> Import the crime dataset into R. Then get to
+know the data:</p>
+<ul>
+<li>dimensions</li>
+<li>head and tail</li>
+<li>the data type of each variable</li>
+<li>missing data</li>
+<li>summary statistics for each variable</li>
+</ul>
+<p><strong>Task 8:</strong> Answer these, using what you found:</p>
+<ol type="a">
+<li>How many rows and columns are there?</li>
+<li>Is anything missing? For each variable, what percentage of the
+records is missing, and which variable is worst?</li>
+<li>Which of the five messy-data problems (see “Messy Data: What Can Go
+Wrong”) do you find? Give an example of each one you find, and say how
+you would fix it.</li>
+</ol>
+<p><span style="color:green"> <strong>Answer:</strong> </span></p>
+<div class="callout tip">
+<p><span class="callout-title">Hints</span> Read the file with the same
+method you used for the billionaires file, then look at what you got
+before going further. Work down the checklist in order. To find which
+variable has the most missing values, look at your percent-missing
+output and find the largest number. For part c, go through the five
+problems one at a time and check for each.</p>
+</div>
+</section>
+<section id="recap" class="level2">
+<h2>Recap</h2>
+<ul>
+<li>Reading a file only stores it in R’s memory under a name. Use
+<code>class()</code>, <code>head()</code>, and <code>str()</code> to see
+what you actually got.</li>
+<li><code>read.csv()</code>, <code>read_csv()</code>, and
+<code>fread()</code> all read CSV files, and each returns a slightly
+different kind of table.</li>
+<li>Excel files need a package (<code>readxl</code>) and the name of the
+sheet you want.</li>
+<li>Before analyzing anything, run through the checklist: size, first
+and last rows, data types, missing values, summary statistics,
+duplicates.</li>
+<li>Fix data-type problems early with functions like
+<code>as.numeric()</code> and <code>as.factor()</code>, and check the
+result with <code>str()</code>.</li>
+</ul>
+<section id="check-your-understanding" class="level3">
+<h3>Check your understanding</h3>
+<p>Try to answer these without looking back. Then look back to
+check.</p>
+<ol type="1">
+<li>What does the <code>./</code> at the start of
+<code>"./Data/billionaires.csv"</code> mean?</li>
+<li>You run <code>str()</code> and see that a column of prices is type
+<code>chr</code>. What does that tell you, and what would you do about
+it?</li>
+<li>What is the difference between <code>colSums(is.na(df))</code> and
+<code>colMeans(is.na(df))</code>?</li>
+<li>Why does <code>duplicated()</code> mark the second copy of a
+repeated row but not the first?</li>
+<li>Why might a data analyst prefer <code>fread()</code> over
+<code>read.csv()</code> for a file with 50 million rows?</li>
+</ol>
+</section>
+</section>
+</main>
+</div>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#TOC a'));
+  var targets = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+  function spy() {
+    var current = 0;
+    targets.forEach(function (t, i) { if (t && t.offsetParent !== null && t.getBoundingClientRect().top < 120) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', spy); spy();
+})();
+</script>
+<script>
+document.querySelectorAll('section.tabset').forEach(function (ts) {
+  var panes = Array.prototype.filter.call(ts.children, function (c) { return c.tagName === 'SECTION'; });
+  var nav = document.createElement('div'); nav.className = 'tabset-nav';
+  panes.forEach(function (p, i) {
+    var b = document.createElement('button'); b.innerHTML = p.querySelector('h3').innerHTML;
+    b.onclick = function () { panes.forEach(function (q, k) { q.classList.toggle('active', k === i); });
+      nav.querySelectorAll('button').forEach(function (x, k) { x.classList.toggle('active', k === i); }); };
+    nav.appendChild(b); if (i === 0) { b.classList.add('active'); p.classList.add('active'); }
+  });
+  ts.insertBefore(nav, panes[0]);
+});
+</script>
+</body>
+</html>
