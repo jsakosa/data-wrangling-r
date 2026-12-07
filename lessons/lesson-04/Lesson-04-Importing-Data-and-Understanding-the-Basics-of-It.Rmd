@@ -1,0 +1,513 @@
+---
+title: \Huge Importing Data and Understanding the Basics of It
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tabs */
+.nav-pills > li > a { font-weight: 600; }
+.tab-content { padding: 10px 4px 0; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why start here</span>
+Every analysis begins the same way: get the data into R, then look at it before you do anything else. Most of the trouble that shows up later (a numeric column stored as text, missing values nobody noticed, duplicated rows) could have been caught in the first ten minutes. This lesson is about those ten minutes.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Read a CSV file into R three different ways and say how the results differ.
+2.  Read one sheet of an Excel workbook into R.
+3.  Check a new dataset for size, structure, data types, missing values, and duplicates.
+4.  Spot five common messy-data problems (rows that aren't data, numbers stored as text, hidden missing values, inconsistent entries, duplicates) and know which function helps.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks under each task.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and read the output before moving on. Change something and run it again to see what happens. If a chunk gives an error, read the message slowly. It usually tells you exactly what is wrong. The "Common Errors" section near the end covers the ones you are most likely to hit.
+:::
+
+## Before You Start
+
+### Get the data files
+
+Download `billionaires.csv`, `baseball_salaries.xlsx`, and `crime.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save them in a folder called `Data` next to this `.Rmd` file.
+
+### Where is your data file?
+
+When you write a path like `"./Data/billionaires.csv"`, the `./` means "start in the folder where this R Markdown file lives." So the file has to be in a folder called `Data` next to this `.Rmd` file. If R can't find your file, this is the first thing to check.
+
+```{r check_wd, eval=FALSE}
+# Which folder is R currently working in?
+getwd()
+
+# What files does R see in the Data folder? (Your file should be listed.)
+list.files("./Data")
+```
+
+### Packages you need
+
+Base R can read CSV files on its own. The other methods below use packages, which are add-ons you install once and then load whenever you need them.
+
+```{r install_packages, eval=FALSE}
+# Run this once per computer, then never again
+install.packages(c("readr", "data.table", "readxl"))
+```
+
+## Comma Separated Files {.tabset .tabset-fade .tabset-pills}
+
+A CSV file is a plain text file. Each line is one row of the table, and the values in that row are separated by commas. You can open one in a text editor and read it, which is a big reason nearly every program can read and write them. Below are three ways of reading one into R. Click through the tabs to compare them.
+
+### Base R (no package needed)
+
+`read.csv()` comes with R, so it always works. It returns a **data frame**, R's standard table-like object, where each column is a variable and each row is an observation.
+
+```{r data_import_base}
+billionaires_base <- read.csv("./Data/billionaires.csv")
+
+# Examine the data type
+class(billionaires_base)
+```
+
+What to notice: the object is stored under the name on the left of `<-`. Reading a file does not print it. It only saves it in R's memory. From here on, `billionaires_base` is how you refer to the data.
+
+### Use of `readr` Package
+
+`read_csv()` is from the `readr` package. It returns a **tibble**, which is a data frame with a few friendlier behaviors, such as printing only the first rows instead of flooding your screen.
+
+```{r data_import_readr, message=FALSE}
+billionaires_readr <- readr::read_csv("./Data/billionaires.csv")
+
+# Examine the structure of the data
+class(billionaires_readr)
+```
+
+What to notice: when you run this in RStudio, `readr` prints a message listing the type it guessed for each column. Skim it. It is a quick way to catch a column that should be numeric but was read as text.
+
+::: {.callout .tip}
+<span class="callout-title">Tip: calling a function without loading the package</span>
+Write the package name, two colons, and then the function, as in `readr::read_csv()`. Nothing gets loaded, and it's clear where the function comes from.
+:::
+
+### Use of `data.table` Package
+
+`fread()` (short for "fast read") is from the `data.table` package. It returns a **data.table**, another kind of data frame that is built for speed on large datasets. It also works out on its own what separator the file uses.
+
+```{r data_import_dt}
+# Load package data.table
+library(data.table)
+billionaires_dt <- fread("./Data/billionaires.csv")
+
+# Examine the structure of the data
+class(billionaires_dt)
+```
+
+What to notice: unlike the other two, this chunk uses `library(data.table)` first. That loads the whole package, so you can call `fread()` without the `data.table::` prefix.
+
+::: {.callout .tip}
+<span class="callout-title">Tip: speed</span>
+`fread()` is worth knowing about. On large files it is much faster than `read.csv()`.
+:::
+
+## Compare the Three Results {.unnumbered}
+
+::: {.callout .check}
+<span class="callout-title">Look back at the three `class()` outputs</span>
+It's the same file, but you didn't get the same kind of object back each time. Keep that in mind, because it affects how some functions behave later.
+:::
+
+| | Base R | `readr` | `data.table` |
+|:--------------|:----------------|:----------------|:----------------|
+| Function | `read.csv()` | `read_csv()` | `fread()` |
+| Needs a package? | No | Yes | Yes |
+| Object you get | data frame | tibble | data.table |
+| Good for | Simple, always available | Clear messages about column types | Very large files |
+
+All three are also data frames underneath, so for this course the differences are small. What matters is that you can recognize each one and know that they exist.
+
+## Learn About the Data
+
+For the rest of this lesson we'll stick with base R.
+
+```{r read_base}
+billionaires_df <- read.csv("./Data/billionaires.csv")
+```
+
+::: {.callout .check}
+<span class="callout-title">A checklist for any new dataset</span>
+
+-   how many rows and columns there are
+-   what the first and last few rows look like
+-   what type R assigned to each variable
+-   what's missing
+-   summary statistics for each variable
+-   whether there are duplicate rows or columns
+:::
+
+Here is each checklist item matched to the function that does it, and what you should be looking for:
+
+| Question | Function | What to look for |
+|:-------------------|:-------------------------|:----------------------------------|
+| How big is it? | `dim()` | Two numbers: rows, then columns. Does that match what you expected? |
+| What does it look like? | `head()`, `tail()` | The first and last 6 rows. Look for headers or notes that ended up in the data. |
+| What type is each column? | `str()` | `int`/`num` for numbers, `chr` for text, `Factor` for categories. Numbers stored as `chr` are a red flag. |
+| What is missing? | `is.na()`, `colSums()` | Counts of `NA` (R's symbol for a missing value) in each column. |
+| How much is missing? | `colMeans(is.na(...))` | The share of each column that is missing. Multiply by 100 for percent. |
+| Does anything look odd? | `summary()` | Minimum, maximum, and mean. Impossible values (a negative age, for example) show up here. |
+| Are there repeats? | `duplicated()` | `TRUE` for any row that is an exact copy of an earlier row. |
+
+### Worked example on a tiny dataset
+
+Before you try this on the billionaires data, watch each function work on a small table where we already know the problems. This table has five people. It has a missing age, a missing city, a salary column that was accidentally stored as text, and one person listed twice.
+
+```{r demo_data}
+demo_df <- data.frame(
+  name   = c("Ana", "Ben", "Cy", "Dee", "Ben"),
+  age    = c(34, 29, NA, 41, 29),
+  city   = c("Chicago", "Austin", "Austin", NA, "Austin"),
+  salary = c("52000", "48000", "61000", "75000", "48000"),
+  stringsAsFactors = FALSE
+)
+```
+
+**1. Size.** `dim()` returns rows first, then columns.
+
+```{r demo_dim}
+dim(demo_df)
+```
+
+**2. A first look.** `head()` shows the first rows and `tail()` the last. You can pass a number to choose how many.
+
+```{r demo_head}
+head(demo_df, 3)
+tail(demo_df, 2)
+```
+
+**3. Data types.** `str()` lists every column with its type and a preview of the values. Look at `salary`. It says `chr`, meaning text, even though it holds numbers. R can't average text, so we'd have to fix that before doing anything with salary.
+
+```{r demo_str}
+str(demo_df)
+```
+
+**4. Missing values.** `is.na(demo_df)` gives a table of `TRUE`/`FALSE`, with `TRUE` wherever a value is missing. `colSums()` adds up the `TRUE`s in each column (R counts `TRUE` as 1).
+
+```{r demo_missing}
+colSums(is.na(demo_df))
+```
+
+**5. Percent missing.** `colMeans()` gives the average of each column, and the average of `TRUE`/`FALSE` values is the proportion of `TRUE`s. Multiply by 100 to get a percent.
+
+```{r demo_pct}
+colMeans(is.na(demo_df)) * 100
+```
+
+**6. Summary statistics.** Numeric columns get a minimum, quartiles, mean, and maximum, plus a count of `NA`s. Text columns just show how many values there are and that they are `character`.
+
+```{r demo_summary}
+summary(demo_df)
+```
+
+**7. Duplicates.** `duplicated()` marks a row `TRUE` if it exactly matches a row above it. Wrapping it in `sum()` counts them.
+
+```{r demo_dup}
+duplicated(demo_df)
+sum(duplicated(demo_df))
+```
+
+**8. Fixing a data type.** `as.numeric()` converts text to numbers. Run `str()` afterwards to confirm it worked.
+
+```{r demo_fix}
+demo_df$salary <- as.numeric(demo_df$salary)
+str(demo_df)
+```
+
+::: {.callout .warn}
+<span class="callout-title">Careful with conversions</span>
+If a text column contains something that isn't a number, `as.numeric()` turns it into `NA` and gives a warning. Always check with `str()` and `summary()` after you convert, and read any warning R gives you.
+:::
+
+### Your Turn: Activity 4.1, The Origins of the Superrich
+
+Use the same steps on `billionaires_df`. Compare what you find with what you'd expect.
+
+**Task 1:** How many rows and columns does `billionaires_df` have? Look at the first and last few rows.
+
+```{r}
+
+```
+
+**Task 2:** Look at the structure of the data. Is each variable stored as the right data type? Are the variable names written in a consistent style? If not, how would you fix that?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+**Task 3:** Count the missing records in each variable.
+
+```{r}
+
+```
+
+**Task 4:** Compute the percentage of missing records for each variable.
+
+```{r}
+
+```
+
+**Task 5:** Get summary statistics for the data. Do any values look odd? Are there any duplicate rows?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+## Reading Excel Files
+
+::: {.callout .why}
+<span class="callout-title">One difference from CSV</span>
+Excel workbooks can hold several sheets, so besides the file name you also have to tell `read_excel()` which sheet you want.
+:::
+
+The code below does the following, in order:
+
+| Step | Code | What it does |
+|:---|:------------------------|:--------------------------------------------|
+| 1 | `library(readxl)` | Loads the package that can read `.xlsx` files. |
+| 2 | `read_excel(..., sheet = "Salaries 2012")` | Reads one sheet, by name, into a tibble called `bb_salaries`. |
+| 3 | `head()`, `str()` | Look at the first rows and the structure, as in the checklist above. |
+| 4 | `as.factor()` | Converts `Position` and `Team` from text to **factors**, R's type for categories with a fixed set of values. |
+| 5 | `summary()`, `table()` | `summary()` gives overall statistics. `table()` counts how many rows fall in each category. |
+| 6 | `barplot(table(...))` | Draws those counts as a bar chart. |
+
+```{r import_excel}
+library(readxl)
+bb_salaries <- read_excel("./Data/baseball_salaries.xlsx",
+                          sheet = "Salaries 2012")
+head(bb_salaries)
+
+# Examine the structure of the data
+str(bb_salaries)
+```
+
+```{r excel_factors}
+# Address some data type issues
+bb_salaries$Position <- as.factor(bb_salaries$Position)
+bb_salaries$Team <- as.factor(bb_salaries$Team)
+
+# Perform some basic summary analysis
+summary(bb_salaries)
+
+table(bb_salaries$Position)
+```
+
+```{r excel_barplot, fig.width=9, fig.height=4.5}
+# A quick visual
+barplot(table(bb_salaries$Position))
+```
+
+::: {.callout .tip}
+<span class="callout-title">Why convert to a factor?</span>
+A team name like "Boston Red Sox" is a label, not a number or a sentence. Storing it as a factor tells R it's a category. Then `summary()` counts each team instead of just saying "character," and later modeling and plotting functions treat it correctly.
+:::
+
+**Task 6:** Read the `"Salaries 2018"` sheet into an object called `bb_2018`. How many players are in it? Convert `Position` to a factor and count the players in each position. Compare the position labels with the 2012 sheet. What is different, and why would that be a problem if you combined the two years?
+
+```{r}
+
+```
+
+<span style="color:green"> **Answer:** </span>
+
+## Common Errors
+
+If something goes wrong, check this table first.
+
+| What you see | Most likely cause | What to try |
+|:---------------------------|:---------------------------|:------------------------|
+| `cannot open file './Data/...': No such file or directory` | R is looking in the wrong folder, or the filename is misspelled. | Run `getwd()` and `list.files("./Data")`. Check spelling and capitalization. |
+| `could not find function "read_excel"` (or `fread`, `read_csv`) | The package isn't loaded. | Run `library(readxl)` (or the right package). If that fails, install it first. |
+| `there is no package called 'readxl'` | The package isn't installed. | Run `install.packages("readxl")` once. |
+| `object 'billionaires_df' not found` | You skipped the chunk that creates it. | Run the chunks above it, in order. |
+| A number column shows as `chr` in `str()` | Some value in the column isn't a plain number (a `$`, a comma, or text). | Look at the odd values, clean them, then convert with `as.numeric()`. |
+| `NAs introduced by coercion` warning | `as.numeric()` hit a value it couldn't convert. | That value is now `NA`. Find it and decide how to handle it. |
+
+## Messy Data: What Can Go Wrong
+
+The checklist tells you *what* to look at. This section is about what you will often *find*. Real data is rarely tidy, and the same five problems show up again and again. The small table below packs them in (they all came from the class data).
+
+```{r messy_data}
+messy_df <- data.frame(
+  name  = c("Ana", "Ben", "Cy", "Dee", "Dee"),
+  type  = c("new", "acquired", " new", "aquired", "aquired"),
+  worth = c("$18.50", "$2.10", "1,250", "$1.30", "$1.30"),
+  age   = c(40, 0, 65, -7, -7),
+  city  = c("Austin", "", "Chicago", "Boston", "Boston")
+)
+```
+
+| Problem | What it looks like | How to spot it | First fix |
+|:--------------------|:---------------------------|:--------------------|:--------------------------|
+| 1. Rows that aren't data | Titles or notes above the header; footnote marks stuck to values (`"Alabama3"`) | `head()` shows sentences; `names()` shows `X`, `X.1`, ... | `read.csv(..., skip = n)` |
+| 2. Numbers stored as text | `"$18.50"`, `"1,250"` | `str()` says `chr` | remove the symbols with `gsub()`, then `as.numeric()` |
+| 3. Hidden missing values | blanks (`""`), or codes such as `0` or `-7` for "unknown" | `colSums(df == "")`, `summary()` | set them to `NA` |
+| 4. Inconsistent entries | `"new"` and `" new"`; `"acquired"` and `"aquired"` | `unique()`, `table()` | `trimws()`, `tolower()`, fix typos by hand |
+| 5. Duplicate rows | the same row twice | `duplicated()` | keep one copy |
+
+### 1. Rows that aren't data
+
+Many files that come from reports start with a title, notes, or blank lines before the real column names. If you read them as usual, the notes become rows of data and the columns get names like `X`, `X.1`, `X.2`. Open the file in a text editor (or look at `head()`), count the lines above the header, and skip them:
+
+```{r messy_skip, eval=FALSE}
+# Skip the 3 lines above the column names
+my_data <- read.csv("./Data/my_file.csv", skip = 3)
+```
+
+Also watch for footnote marks stuck to values: to R, `"Alabama3"` and `"Alabama"` are different states.
+
+### 2. Numbers stored as text
+
+One `$` sign or comma is enough for R to read the whole column as text. Converting it directly gives `NA`s and a warning:
+
+```{r messy_text}
+str(messy_df$worth)
+as.numeric(messy_df$worth)
+```
+
+Remove the symbols first. `gsub()` replaces text: here it replaces every `$` or `,` with nothing (`""`). We will see more of it in Lesson 5.
+
+```{r messy_fix}
+messy_df$worth <- as.numeric(gsub("[$,]", "", messy_df$worth))
+messy_df$worth
+```
+
+### 3. Hidden missing values
+
+`is.na()` only finds `NA`. In text columns, an empty cell is read as `""`, and some datasets use codes such as `0` or `-7` to mean "unknown":
+
+```{r messy_missing}
+colSums(is.na(messy_df))   # finds nothing
+colSums(messy_df == "")    # blanks
+summary(messy_df$age)      # an age of 0 or -7?
+```
+
+### 4. Inconsistent entries
+
+R compares text exactly, so a space, a capital letter, or a typo creates a new category. Here there are really two types, `"new"` and `"acquired"`, but R sees four:
+
+```{r messy_inconsistent}
+unique(messy_df$type)
+
+# trimws() removes extra spaces, tolower() makes everything lower case
+unique(tolower(trimws(messy_df$type)))
+```
+
+The spaces are gone, but the typo `"aquired"` is still there. Typos have to be fixed by hand (Lesson 5).
+
+### 5. Duplicate or not?
+
+`duplicated()` flags a row only if *every* value matches an earlier row:
+
+```{r messy_dup}
+duplicated(messy_df)
+```
+
+Before removing rows, ask what one row stands for. In the billionaires data, Bill Gates appears three times, once for each year (1996, 2001, 2014). Those rows are not duplicates.
+
+## Your Turn: Activity 4.2, The Crime Data
+
+::: {.callout .task}
+<span class="callout-title">Activity</span>
+Now do the same thing with a dataset you haven't seen: offenses known to law enforcement in U.S. cities in 2019. If you haven't yet, download `crime.csv` (see "Before You Start") and save it in your `Data` folder.
+:::
+
+**Task 7:** Import the crime dataset into R. Then get to know the data:
+
+* dimensions
+* head and tail
+* the data type of each variable
+* missing data
+* summary statistics for each variable
+
+```{r activity_2}
+
+```
+
+**Task 8:** Answer these, using what you found:
+
+a. How many rows and columns are there?
+b. Is anything missing? For each variable, what percentage of the records is missing, and which variable is worst?
+c. Which of the five messy-data problems (see "Messy Data: What Can Go Wrong") do you find? Give an example of each one you find, and say how you would fix it.
+
+<span style="color:green"> **Answer:** </span>
+
+::: {.callout .tip}
+<span class="callout-title">Hints</span>
+Read the file with the same method you used for the billionaires file, then look at what you got before going further. Work down the checklist in order. To find which variable has the most missing values, look at your percent-missing output and find the largest number. For part c, go through the five problems one at a time and check for each.
+:::
+
+## Recap
+
+-   Reading a file only stores it in R's memory under a name. Use `class()`, `head()`, and `str()` to see what you actually got.
+-   `read.csv()`, `read_csv()`, and `fread()` all read CSV files, and each returns a slightly different kind of table.
+-   Excel files need a package (`readxl`) and the name of the sheet you want.
+-   Before analyzing anything, run through the checklist: size, first and last rows, data types, missing values, summary statistics, duplicates.
+-   Fix data-type problems early with functions like `as.numeric()` and `as.factor()`, and check the result with `str()`.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  What does the `./` at the start of `"./Data/billionaires.csv"` mean?
+2.  You run `str()` and see that a column of prices is type `chr`. What does that tell you, and what would you do about it?
+3.  What is the difference between `colSums(is.na(df))` and `colMeans(is.na(df))`?
+4.  Why does `duplicated()` mark the second copy of a repeated row but not the first?
+5.  Why might a data analyst prefer `fread()` over `read.csv()` for a file with 50 million rows?
