@@ -1,6 +1,7 @@
 ---
 title: \Huge Writing Efficient Code II
 subtitle: "ITAO 30250 -- Data Wrangling With R "
+date:  "`r Sys.Date()`"
 output:
 
   html_document:
