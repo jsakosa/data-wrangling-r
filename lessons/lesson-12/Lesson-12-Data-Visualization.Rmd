@@ -1,0 +1,684 @@
+---
+title: \Huge Data Visualization
+subtitle: "ITAO 30250 -- Data Wrangling With R "
+output:
+
+  html_document:
+    theme: cerulean
+    toc: yes
+    toc_float: yes
+    highlight: pygments
+fontsize: 11pt
+linestretch: 1.15
+geometry: margin=0.7in
+urlcolor: blue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+options(width = 90, scipen = 4, digits = 4, pillar.sigfig = 7)
+```
+
+```{css, echo=FALSE}
+/* Page rhythm */
+body { font-size: 16px; line-height: 1.7; }
+.main-container { max-width: 1000px; }
+h2 { margin-top: 2.2em; padding-bottom: .3em; border-bottom: 2px solid #2780e3; }
+h3 { margin-top: 1.6em; }
+p, ul, ol { margin-bottom: 1.1em; }
+
+/* Code chunks */
+pre { border-radius: 8px; padding: 12px 14px; margin: 1em 0 1.4em; }
+pre.r { background: #f6f8fa; border: 1px solid #d0d7de; }
+pre:not(.r) { background: #fbfbfb; border-left: 4px solid #2780e3; }
+
+/* Callout boxes */
+.callout { border-radius: 8px; padding: 14px 20px; margin: 1.5em 0; border-left: 6px solid; }
+.callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+.callout .callout-title { display: block; font-weight: 700; margin-bottom: .4em; font-size: 1.05em; }
+.why    { background: #eaf3fc; border-color: #2780e3; }
+.tip    { background: #eef8ee; border-color: #3fb618; }
+.check  { background: #fff7e6; border-color: #ff7518; }
+.task   { background: #f3eefa; border-color: #7a3fb5; }
+.warn   { background: #fdecea; border-color: #d9534f; }
+
+/* Tables and links */
+table { margin: 1em 0 1.6em; }
+a { text-decoration: underline; }
+```
+
+::: {.callout .why}
+<span class="callout-title">Why this lesson</span>
+So far you have cleaned, reshaped, and summarised data. Today you turn data into pictures. A good chart shows a pattern at a glance that a table hides, and it is often the fastest way to find problems in your data. You will build plots with **ggplot2**, the plotting package that comes with the tidyverse, one layer at a time.
+:::
+
+## What You Will Be Able to Do
+
+By the end of this lesson you should be able to:
+
+1.  Name the layers of a ggplot2 plot: data, aesthetics, geoms, and the optional extras.
+2.  Build a plot step by step with `ggplot()`, `aes()`, and `+`.
+3.  Pick a geom that fits your variables: histogram, bar, column, boxplot, points, or line.
+4.  Map a variable to colour, size, or shape, or set a fixed look for every point.
+5.  Polish a plot with labels, scales, themes, and facets, and save it to a file.
+6.  Wrangle first, then plot, to answer questions about the billionaires, crime, and accidents data.
+
+**How to use this file:** Run a code chunk by clicking the green arrow in its top-right corner, or place your cursor on a line and press `Ctrl + Enter` (Mac: `Cmd + Enter`). Type your answers in the empty chunks and under the numbered comments. Plots appear right under each chunk.
+
+::: {.callout .tip}
+<span class="callout-title">How to use this document outside of class</span>
+Run every code chunk yourself, in order, and look at each plot before moving on. Change one thing, such as a colour, a geom, or a binwidth, and run it again to see what happens.
+:::
+
+## Before You Start
+
+Download `billionaires.csv`, `crime.csv`, and `accidents.csv` from the course data page, <https://jsakosa.github.io/data-wrangling-r/data/>, and save them in a folder called `Data` next to this `.Rmd` file. They are the same files you used in Lessons 4 to 11. Also create an empty folder called `Graphics` next to this file; you will save plots there.
+
+You need the `tidyverse` and `janitor` packages. If you haven't installed them yet, run these lines once in the Console (not in this file):
+
+```{r, eval = FALSE}
+install.packages("tidyverse")
+install.packages("janitor")
+```
+
+### Load the Packages and the Data
+
+`library(tidyverse)` also loads **ggplot2**, so there is nothing new to install.
+
+The code below reads the billionaires data and cleans it the way you did in Lessons 5 to 7: it removes duplicate rows, shortens some names, turns the worth into a number (in billions of dollars), and turns codes that mean "missing" into `NA`.
+
+```{r load, message = FALSE}
+library(tidyverse)
+library(janitor)
+
+main_cats <- c("Financial", "New Sectors", "Non-Traded Sectors",
+               "Resource Related", "Traded Sectors")
+
+billionaires_df <- read.csv("./Data/billionaires.csv",
+                            na.strings = c("", "NA")) |>
+  clean_names() |>
+  distinct() |>
+  rename(company = company_name,
+         age = demographics_age,
+         gender = demographics_gender,
+         citizenship = location_citizenship,
+         country_code = location_country_code,
+         wealth_worth = wealth_worth_in_billions) |>
+  mutate(wealth_worth = parse_number(wealth_worth),
+         age = if_else(age > 0, age, NA),
+         location_region = na_if(location_region, "0"),
+         wealth_how_category = if_else(
+           wealth_how_category %in% main_cats,
+           wealth_how_category, NA))
+
+dim(billionaires_df)
+sum(is.na(billionaires_df$age))
+```
+
+You should see 2,614 rows and 385 missing ages (ages of 0 or below are not real ages).
+
+## Why Visualize?
+
+Here are the number of billionaires in each region, first as a table and then as a chart. Which one shows the gap between North America and the rest faster?
+
+```{r why}
+billionaires_df |>
+  count(location_region, sort = TRUE)
+
+billionaires_df |>
+  filter(!is.na(location_region)) |>
+  count(location_region) |>
+  ggplot(aes(x = n, y = reorder(location_region, n))) +
+  geom_col() +
+  labs(x = "count", y = NULL)
+```
+
+North America (992) has more billionaires than all of Asia and Africa combined (741). You will learn every piece of that plot code today.
+
+## The Grammar of Graphics
+
+The **grammar of graphics**, which ggplot2 is built on, says that every plot is made from the same layers:
+
+| Layer | What it does |
+|:--|:--|
+| **Data** | The data frame you plot |
+| **Aesthetics** | Which column goes to x, y, colour, size, ... (set with `aes()`) |
+| **Geometries** | The shapes that are drawn: points, bars, lines, boxes (`geom_*()`) |
+| Labels | Titles and axis names (`labs()`) |
+| Scales | How values become axis positions and colours (`scale_*()`) |
+| Coordinates | The space the plot is drawn in |
+| Facets | Small panels, one per group (`facet_wrap()`, `facet_grid()`) |
+| Themes | The look: background, grid, fonts (`theme_*()`) |
+
+Every plot needs the first three; ggplot2 fills in good defaults for the rest.
+
+### Step 1: Data, a Blank Canvas
+
+`ggplot()` opens an empty canvas for your data. Nothing is drawn yet, because you have not said what to draw.
+
+```{r canvas}
+ggplot(data = billionaires_df)
+```
+
+**Task 1:** Write the same blank canvas with the pipe: start with `billionaires_df |>`.
+
+```{r task1}
+
+```
+
+### Step 2: Aesthetics, Map Variables to the Axes
+
+`aes()` maps columns to visual properties. Common aesthetics are `x`, `y`, `color`, `size`, `shape`, and `fill`. Numeric variables usually go to `x` and `y`; categorical variables usually go to `color`, `shape`, or `fill`.
+
+```{r aes}
+billionaires_df |>
+  ggplot() +
+  aes(x = age, y = wealth_worth)
+```
+
+Now the axes have names and ranges, but there are still no points.
+
+**Task 2:** Write the same plot with `aes()` *inside* `ggplot()`. This is the usual way to write it.
+
+```{r task2}
+
+```
+
+### Step 3: Geometries, Draw the Data
+
+A **geom** draws the data. Add it with `+`.
+
+```{r geom}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth)) +
+  geom_point()
+```
+
+ggplot2 warns that it *removed 385 rows containing missing values*: those are the billionaires with no age. The warning is normal.
+
+::: {.callout .warn}
+<span class="callout-title">`+` adds layers, `|>` feeds data</span>
+Use the pipe `|>` *before* `ggplot()` to hand it the data. After `ggplot()`, join layers with `+`, and put the `+` at the **end** of a line, never at the start of the next one. Run the two chunks below and read the error messages.
+:::
+
+```{r plus_errors}
+# + at the start of a line
+ggplot(billionaires_df, aes(age, wealth_worth))
+  + geom_point()
+
+# |> instead of +
+ggplot(billionaires_df, aes(age, wealth_worth)) |>
+  geom_point()
+```
+
+## Choosing a Geom
+
+The right geom depends on the question and on the type of each variable:
+
+| You want to show | Variables | Geom |
+|:--|:--|:--|
+| Distribution | one numeric | `geom_histogram()`, `geom_density()`, `geom_freqpoly()` |
+| Counts | one categorical | `geom_bar()` |
+| Values you already have | categorical + number | `geom_col()` |
+| Compare groups | numeric + categorical | `geom_boxplot()` |
+| Relationship | two numeric | `geom_point()`, `geom_smooth()` |
+| Change over time | time + numeric | `geom_line()` |
+
+### One Numeric Variable
+
+A histogram cuts the values into bins and counts the rows in each bin. Always try a few values for `binwidth`; without it, ggplot2 uses 30 bins and tells you so.
+
+```{r histogram}
+billionaires_df |>
+  ggplot(aes(x = wealth_worth)) +
+  geom_histogram(binwidth = 2)
+```
+
+The worth is **skewed right**: most billionaires (85.5%) are worth \$5 billion or less, and a few are worth more than \$50 billion.
+
+A frequency polygon and a density curve show the same shape in a different way:
+
+```{r three_ways}
+billionaires_df |>
+  ggplot(aes(x = age)) +
+  geom_freqpoly(binwidth = 5)
+
+billionaires_df |>
+  ggplot(aes(x = age)) +
+  geom_density()
+```
+
+### One Categorical Variable
+
+`geom_bar()` counts the rows in each group for you. Missing values get their own `NA` bar.
+
+```{r bar}
+billionaires_df |>
+  ggplot(aes(x = wealth_how_category)) +
+  geom_bar()
+```
+
+When you already have the counts (for example from `count()`), use `geom_col()` and map the counts to `y`. The two charts below are the same. `factor(year)` treats each year as a group, so each year gets one bar.
+
+```{r bar_vs_col}
+billionaires_df |>
+  ggplot(aes(x = factor(year))) +
+  geom_bar()
+
+billionaires_df |>
+  count(year) |>
+  ggplot(aes(x = factor(year), y = n)) +
+  geom_col()
+```
+
+### Numeric and Categorical
+
+A boxplot shows the median (middle line), the middle half of the values (the box), typical values (the whiskers), and unusual values (the dots). Put the groups on the y-axis when their names are long.
+
+```{r boxplot}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_type)) +
+  geom_boxplot()
+```
+
+### Two Numeric Variables
+
+With many points, make them see-through with `alpha` so crowded areas look darker. `geom_smooth(method = "lm")` adds a straight trend line with a grey band of uncertainty.
+
+```{r scatter_smooth, message = FALSE}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm")
+```
+
+### Change Over Time
+
+Wrangle first, then plot. Here `count(year)` makes one row per year, and two geoms draw the line and the points. Because `year` is a number, the gap from 2001 to 2014 is drawn longer than the gap from 1996 to 2001.
+
+```{r line}
+billionaires_df |>
+  count(year) |>
+  ggplot(aes(x = year, y = n)) +
+  geom_line() +
+  geom_point()
+```
+
+## Your Turn: Activity 12.1, Picture the Superrich
+
+**Tasks 3 to 6:** Create an appropriate plot for each of these variables in `billionaires_df`:
+
+3. how much (in billions of dollars) the billionaire is worth (`wealth_worth`)
+4. where the billionaire's money came from (`wealth_how_category`)
+5. how much the billionaire is worth (`wealth_worth`) and how they inherited their wealth (`wealth_how_inherited`)
+6. how much the billionaire is worth (`wealth_worth`) and how old they are (`age`)
+
+```{r task3_6}
+# 3. one numeric variable
+
+# 4. one categorical variable
+
+# 5. numeric and categorical
+
+# 6. two numeric variables
+```
+
+**Task 7:** Create a histogram of the billionaires' ages (`age`) with `binwidth = 5`. Which bar is the tallest?
+
+```{r task7}
+
+```
+
+**Task 8:** Create a chart that shows the number of billionaires in each region of the world (`location_region`).
+
+```{r task8}
+
+```
+
+**Task 9:** What insights do you see in these two plots?
+
+## Map It or Set It
+
+### The Blue-Points Mystery
+
+**Task 10:** Run the code below. Why are the points not blue?
+
+```{r task10}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth, color = "blue")) +
+  geom_point()
+```
+
+### Set It: One Look for Every Point
+
+Arguments set in the geom, outside `aes()`, give every point the same look. They do not show any information about a variable.
+
+| Argument | Example |
+|:--|:--|
+| `color` | `"blue"` or a hex code such as `"#005AB4"` |
+| `fill` | inside colour of bars and boxes |
+| `size` | `2` (the default is 1.5) |
+| `shape` | `16` is a dot, `17` a triangle |
+| `alpha` | `0` (clear) to `1` (solid) |
+
+**Task 11:** Investigate what each argument in the first plot does. Then colour the points by wealth type (`wealth_type`) by moving `color` inside `aes()`.
+
+```{r task11}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth)) +
+  geom_point(color = "blue", size = 2, shape = 17, alpha = 0.5)
+
+# Colour the points by wealth_type
+```
+
+You can learn more about all aesthetics in the aesthetic specifications vignette at <https://ggplot2.tidyverse.org/articles/ggplot2-specs.html>.
+
+### fill and Bar Positions
+
+For bars and boxes, `color` draws the outline and `fill` paints the inside. When bars are filled by a second variable, `position` decides how the pieces are placed: `"stack"` piles the counts up (the default), `"dodge"` puts them side by side, and `"fill"` shows shares that add up to 100%.
+
+```{r positions}
+billionaires_df |>
+  ggplot(aes(x = factor(year), fill = wealth_type)) +
+  geom_bar(position = "stack")
+
+billionaires_df |>
+  ggplot(aes(x = factor(year), fill = wealth_type)) +
+  geom_bar(position = "dodge")
+
+billionaires_df |>
+  ggplot(aes(x = factor(year), fill = wealth_type)) +
+  geom_bar(position = "fill")
+```
+
+### Global or Local Aesthetics
+
+Aesthetics in `ggplot()` apply to **every** layer. Aesthetics in a geom apply to **that layer only**. Compare the trend lines:
+
+```{r global_local, message = FALSE}
+# color only for the points: one trend line
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth)) +
+  geom_point(aes(color = wealth_type)) +
+  geom_smooth(method = "lm")
+
+# color for every layer: one trend line per wealth type
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth, color = wealth_type)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+## Your Turn: Activity 12.2, Map It or Set It
+
+**Task 12:** Map a continuous variable (`location_gdp`) to `color`, then a categorical variable (`wealth_type`). How do the colours and the legends differ?
+
+```{r task12}
+# Map a continuous variable to color
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth, color = location_gdp)) +
+  geom_point()
+
+# Map a categorical variable to color
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth, color = wealth_type)) +
+  geom_point()
+```
+
+**Task 13:** What happens if you map the same variable to two aesthetics?
+
+```{r task13}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth, color = wealth_type, size = wealth_type)) +
+  geom_point()
+```
+
+**Task 14:** What happens if you map an aesthetic to something other than a variable name, like `aes(color = age < 40)`? Which colour are the billionaires under 40?
+
+```{r task14}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth, color = age < 40)) +
+  geom_point()
+```
+
+## Polish and Share
+
+### Labels
+
+`labs()` sets the title, subtitle, caption, and the name of every aesthetic you used.
+
+```{r labels}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth, color = wealth_type)) +
+  geom_point() +
+  labs(
+    title = "Older is not much richer",
+    subtitle = "Forbes billionaires, 1996-2014",
+    x = "Age (years)",
+    y = "Worth ($ billions)",
+    color = "Wealth type",
+    caption = "Source: billionaires.csv"
+  )
+```
+
+### Scales
+
+Scales control how values become positions and colours. A log scale stretches skewed values so you can compare the boxes:
+
+```{r scales}
+billionaires_df |>
+  ggplot(aes(x = wealth_worth, y = wealth_how_inherited)) +
+  geom_boxplot()
+
+billionaires_df |>
+  ggplot(aes(x = wealth_worth, y = wealth_how_inherited)) +
+  geom_boxplot() +
+  scale_x_log10()
+```
+
+### Long Labels
+
+When labels overlap, you can tilt them with `theme()`. You might need to adjust `hjust` and `vjust` so the labels line up with their bars. Or you can turn the bars sideways and sort them with `reorder()`.
+
+```{r modify_axis_labels}
+# Tilt the labels 45 degrees
+billionaires_df |>
+  ggplot(aes(x = wealth_how_category)) +
+  geom_bar() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1))
+
+# Turn and sort the bars
+billionaires_df |>
+  filter(!is.na(wealth_how_category)) |>
+  count(wealth_how_category) |>
+  ggplot(aes(x = n, y = reorder(wealth_how_category, n))) +
+  geom_col() +
+  labs(y = NULL)
+```
+
+### Themes
+
+A theme changes the look of the plot, not the data. Add it as the last layer. Common themes are `theme_minimal()`, `theme_classic()`, `theme_bw()`, and `theme_dark()`; the default is `theme_gray()`.
+
+```{r themes}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth)) +
+  geom_point() +
+  theme_minimal()
+```
+
+### Facets
+
+Facets split a plot into small panels, one per group.
+
+* `facet_wrap(~ a)` makes one panel per value of `a` and wraps the panels into rows. Use `nrow` or `ncol` to set the layout. It only makes panels for groups that have data.
+* `facet_grid(b ~ a)` makes a grid with the values of `b` as rows and the values of `a` as columns. It makes a panel for every pair, even when the pair has no data.
+
+```{r facets}
+billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth)) +
+  geom_point() +
+  facet_wrap(~ location_region, nrow = 2)
+```
+
+### Saving a Plot
+
+`ggsave()` saves a plot to a file. The file ending (`.png`, `.pdf`, `.jpg`) sets the file type, and `width` and `height` are in inches. Leave out `plot =` and it saves the last plot you made. The base R way opens a file, prints the plot into it, and closes it; don't forget `dev.off()`, or the file stays empty. The `Graphics` folder must exist before you save.
+
+```{r save, eval = FALSE}
+age_plot <- billionaires_df |>
+  ggplot(aes(x = age, y = wealth_worth)) +
+  geom_point()
+
+# ggplot2 way
+ggsave("Graphics/age_worth.png", plot = age_plot, width = 6, height = 4)
+
+# Base R way: open the file, plot, close the file
+jpeg("Graphics/age_worth.jpg")
+print(age_plot)
+dev.off()
+```
+
+## Your Turn: Activity 12.3, Polish and Facet
+
+**Task 15:** Create a scatter plot with the billionaires' age (`age`) on the x-axis, their worth (`wealth_worth`) on the y-axis, and wealth type (`wealth_type`) as colour. Add a title and clear names for the axes and the legend.
+
+```{r task15}
+
+```
+
+**Task 16:** Try two different themes on your plot from Task 15. Which do you prefer for a slide, and why?
+
+```{r task16}
+
+```
+
+**Task 17:** Save your favourite version to your `Graphics` folder with `ggsave()`.
+
+```{r task17, eval = FALSE}
+
+```
+
+**Task 18:** Create a scatter plot of `age` (x-axis) and `wealth_worth` (y-axis) with one panel for each industry the billionaire profited from (`wealth_how_industry`).
+
+```{r task18}
+
+```
+
+**Task 19:** Make the same scatter plot with panels for gender (`gender`) and region (`location_region`), first with `facet_wrap()` and then with `facet_grid()`. Which one shows empty panels?
+
+```{r task19}
+
+```
+
+**Task 20:** Create the scatter plot of `age` and `wealth_worth` with panels for wealth type (`wealth_type`) as rows and where the money came from (`wealth_how_category`) as columns.
+
+```{r task20}
+
+```
+
+## Putting It Together
+
+Real questions usually need wrangling first and a plot second: `filter()`, `count()`, or `summarise()`, then pipe the result into `ggplot()`.
+
+### Billionaires: Who Is Joining the List?
+
+```{r together_billionaires}
+billionaires_df |>
+  filter(!is.na(wealth_type)) |>
+  count(year, wealth_type) |>
+  ggplot(aes(x = year, y = n, color = wealth_type)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Year", y = "Billionaires", color = "Wealth type")
+```
+
+Heirs still lead (506 in 2014), but founders outside finance grew fastest, from 87 in 1996 to 467 in 2014.
+
+### Crime: Where Is Violent Crime Highest?
+
+The crime data are cleaned as in Lesson 11; this time the footnote digits are also removed from the city names.
+
+```{r together_crime}
+crime_df <- read.csv("./Data/crime.csv", skip = 12) |>
+  clean_names() |>
+  rename(violent = violent_crime,
+         murder = murder_and_nonnegligent_manslaughter,
+         assault = aggravated_assualt,
+         property = property_crime,
+         vehicle_theft = motor_vehicle_theft) |>
+  mutate(state = str_remove(state, "[0-9]+"),
+         city = str_remove(city, "[0-9]+"),
+         across(c(population, violent, rape:arson), parse_number))
+
+crime_df |>
+  filter(population >= 100000) |>
+  mutate(violent_rate = violent / population * 100000) |>
+  slice_max(violent_rate, n = 10) |>
+  ggplot(aes(x = violent_rate, y = reorder(city, violent_rate))) +
+  geom_col(fill = "#BE1E2D") +
+  labs(x = "Violent crimes per 100,000 people", y = NULL)
+```
+
+Among the 295 cities with at least 100,000 people, Detroit (1,965.3) and St. Louis (1,927.3) have the highest violent crime rates, and three of the top ten are in Missouri.
+
+## Your Turn: Activity 12.4, Accident Analysis
+
+The code below rebuilds the drivers data from Lessons 8 and 9: one row per driver, with the status split into `status` and `severity`, and the birth year taken from the date of birth.
+
+```{r drivers}
+drivers_df <- read.csv("./Data/accidents.csv") |>
+  pivot_longer(cols = -accident_id,
+               names_to = c("driver", ".value"),
+               names_sep = "_") |>
+  separate(status, into = c("status", "severity"), sep = "\\(") |>
+  mutate(severity = parse_number(severity),
+         birth_year = year(mdy(dob)))
+
+glimpse(drivers_df)
+```
+
+**Task 21:** Create a bar chart of `severity` filled by `status`. (Hint: use `factor(severity)` so each severity gets its own bar.) What do you notice?
+
+```{r task21}
+
+```
+
+**Task 22:** Compute the number of drivers, the number of deaths, and the death rate (in %) for each number of `passengers`. Then show the death rate with `geom_col()`.
+
+```{r task22}
+
+```
+
+**Task 23:** Do the same for `birth_year`, and show the death rate over the birth years with `geom_line()` and `geom_point()`.
+
+```{r task23}
+
+```
+
+**Task 24:** Polish one of your plots: add a title and a theme, add `facet_wrap(~ birth_year)` to the plot from Task 21, and save it to your `Graphics` folder.
+
+```{r task24}
+
+```
+
+## Recap
+
+-   Every plot needs **data**, **aesthetics** (`aes()`), and a **geom**. Use `|>` to hand the data to `ggplot()` and `+` to add each layer, at the end of a line.
+-   Pick the geom from the variables: a histogram, density, or frequency polygon for one numeric variable; `geom_bar()` for counts; `geom_col()` for values you already have; a boxplot for numbers by group; points and a smooth for two numbers; a line for change over time.
+-   Map a column to `color`, `size`, `shape`, or `fill` **inside** `aes()`; set a fixed look **outside** it, in the geom. Numbers get a gradient, groups get distinct colours.
+-   Aesthetics in `ggplot()` apply to every layer; aesthetics in a geom apply to that layer only.
+-   Polish with `labs()`, scales such as `scale_x_log10()`, themes, and facets, then save with `ggsave()`.
+-   Wrangle first (`filter()`, `count()`, `summarise()`), then pipe the result into `ggplot()`.
+
+### Check your understanding
+
+Try to answer these without looking back. Then look back to check.
+
+1.  Which three layers does every ggplot2 plot need?
+2.  Why does `+ geom_point()` at the start of a new line give an error?
+3.  Which geom would you use for the number of billionaires in each region? For their worth by region?
+4.  What is the difference between `geom_bar()` and `geom_col()`?
+5.  Why does `aes(color = "blue")` not give blue points?
+6.  What is the difference between `facet_wrap()` and `facet_grid()`?
+7.  What does `position = "fill"` show in a bar chart?
